@@ -27,6 +27,7 @@ import {
   EyeOff
 } from 'lucide-react';
 import { useAppStore } from '../../stores/useAppStore';
+import { ClinicBillingPanel } from '../billing/Billing';
 import {
   apiGetGoogleStatus,
   apiGetGoogleConnectUrl,
@@ -74,10 +75,16 @@ export const EnterpriseSettingsView: React.FC = () => {
       type: 'info',
     });
   };
+  const adminOnlyNote = (
+    <div className="w-full py-2 px-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-500 flex items-center gap-1.5">
+      <Lock className="w-3.5 h-3.5 shrink-0" />
+      <span>Géré par l’administrateur (console Super Admin)</span>
+    </div>
+  );
 
   const [emergencyPhone, setEmergencyPhone] = useState('');
   const [openingHours, setOpeningHours] = useState('08:30 - 17:30');
-  const [activeSection, setActiveSection] = useState<'all' | 'ai' | 'google' | 'cabinet'>('all');
+  const [activeSection, setActiveSection] = useState<'all' | 'ai' | 'google' | 'cabinet' | 'billing'>(() => { try { const v = sessionStorage.getItem('medilaw_settings_section'); if (v === 'billing') { sessionStorage.removeItem('medilaw_settings_section'); return 'billing'; } } catch { /* stockage indisponible */ } return 'all'; });
 
   // État RÉEL de l'intégration Google (boîte centrale Gmail + agenda) — renvoyé par le serveur
   const [googleStatus, setGoogleStatus] = useState<{
@@ -427,7 +434,7 @@ export const EnterpriseSettingsView: React.FC = () => {
         </div>
 
         {/* Onglets rapides */}
-        <div className="flex items-center gap-1.5 p-1 bg-[#F7F9FC] rounded-2xl border border-[#E5EAF2] shrink-0">
+        <div className="flex items-center gap-1.5 p-1 bg-[#F7F9FC] rounded-2xl border border-[#E5EAF2] max-w-full overflow-x-auto">
           <button
             onClick={() => setActiveSection('all')}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
@@ -459,6 +466,14 @@ export const EnterpriseSettingsView: React.FC = () => {
             }`}
           >
             Cabinet
+          </button>
+          <button
+            onClick={() => setActiveSection('billing')}
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+              activeSection === 'billing' ? 'bg-[#2563EB] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            Abonnement
           </button>
         </div>
       </div>
@@ -541,7 +556,8 @@ export const EnterpriseSettingsView: React.FC = () => {
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            {!canManageMailbox && adminOnlyNote}
+            {canManageMailbox && <div className="flex items-center gap-2">
               <button
                 onClick={openGoogleConfig}
                 className="px-3.5 py-2 bg-white hover:bg-slate-50 border border-[#E5EAF2] text-[#14213D] rounded-xl text-xs font-bold shadow-2xs flex items-center gap-1.5 transition-all"
@@ -556,7 +572,7 @@ export const EnterpriseSettingsView: React.FC = () => {
                 <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
                 <span>Config WhatsApp API</span>
               </button>
-            </div>
+            </div>}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -598,7 +614,7 @@ export const EnterpriseSettingsView: React.FC = () => {
               </div>
 
               <div className="space-y-2">
-                {googleStatus.connected ? (
+                {!canManageMailbox ? adminOnlyNote : googleStatus.connected ? (
                   <div className="flex gap-2">
                     <button
                       onClick={openGoogleConfig}
@@ -676,15 +692,15 @@ export const EnterpriseSettingsView: React.FC = () => {
                       <RefreshCw className={`w-3.5 h-3.5 text-[#2563EB] ${isSyncing ? 'animate-spin' : ''}`} />
                       <span>{isSyncing ? 'Lecture…' : 'Lire la boîte maintenant'}</span>
                     </button>
-                    <button
+                    {canManageMailbox && <button
                       onClick={openGoogleConfig}
                       className="p-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-xl transition-colors"
                       title="Configurer Google Calendar"
                     >
                       <Settings2 className="w-3.5 h-3.5" />
-                    </button>
+                    </button>}
                   </div>
-                ) : (
+                ) : !canManageMailbox ? adminOnlyNote : (
                   <button
                     onClick={openGoogleConfig}
                     className="w-full py-2 bg-[#2563EB] hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors"
@@ -735,7 +751,7 @@ export const EnterpriseSettingsView: React.FC = () => {
               </div>
 
               <div>
-                {whatsAppStatus.connected ? (
+                {!canManageMailbox ? adminOnlyNote : whatsAppStatus.connected ? (
                   <div className="flex gap-2">
                     <button
                       onClick={() => setShowWhatsAppModal(true)}
@@ -766,6 +782,9 @@ export const EnterpriseSettingsView: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* SECTION : Abonnement & paiement (mode test) */}
+      {activeSection === 'billing' && <ClinicBillingPanel />}
 
       {/* SECTION 3 : Structure & Informations du Cabinet */}
       {(activeSection === 'all' || activeSection === 'cabinet') && (

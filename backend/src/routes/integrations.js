@@ -184,7 +184,7 @@ router.get('/whatsapp/config', protect, authorize('PRATICIEN', 'ADMIN', 'SUPER_A
  * POST /api/integrations/whatsapp/config
  * Enregistre la configuration WhatsApp Business
  */
-router.post('/whatsapp/config', protect, authorize('PRATICIEN', 'ADMIN', 'SUPER_ADMIN'), async (req, res) => {
+router.post('/whatsapp/config', protect, authorize(...CENTRAL_MAILBOX_ADMINS), async (req, res) => {
   try {
     const { phoneNumber, metaAccessToken, businessAccountId, phoneNumberId, enabled } = req.body;
 
@@ -712,7 +712,7 @@ router.get('/whatsapp/status', protect, authorize('PRATICIEN', 'ADMIN', 'SUPER_A
  * POST /api/integrations/whatsapp/connect
  * Enregistre et active le numéro WhatsApp Business pour les rappels de consultation et alertes
  */
-router.post('/whatsapp/connect', protect, authorize('PRATICIEN', 'ADMIN', 'SUPER_ADMIN'), async (req, res) => {
+router.post('/whatsapp/connect', protect, authorize(...CENTRAL_MAILBOX_ADMINS), async (req, res) => {
   try {
     const { phoneNumber, metaAccountId, webhookSecret } = req.body;
 
@@ -766,7 +766,7 @@ router.post('/whatsapp/connect', protect, authorize('PRATICIEN', 'ADMIN', 'SUPER
  * DELETE /api/integrations/whatsapp/disconnect
  * Déconnecte le service WhatsApp
  */
-router.delete('/whatsapp/disconnect', protect, authorize('PRATICIEN', 'ADMIN', 'SUPER_ADMIN'), async (req, res) => {
+router.delete('/whatsapp/disconnect', protect, authorize(...CENTRAL_MAILBOX_ADMINS), async (req, res) => {
   try {
     let doctor = await Doctor.findOne({ userId: req.user._id });
     if (!doctor) {
