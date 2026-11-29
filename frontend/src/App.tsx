@@ -116,6 +116,24 @@ export default function App() {
       });
       window.history.replaceState({}, document.title, window.location.pathname);
     }
+    // Retour d'une page de paiement test (Stripe Checkout / PayPal sandbox)
+    const billing = params.get('billing');
+    if (billing) {
+      const toAdmin = params.get('ret') !== 'app';
+      setInAppMode(true);
+      setCurrentTab('settings');
+      try {
+        if (toAdmin) sessionStorage.setItem('medilaw_admin_tab', 'payments');
+        else sessionStorage.setItem('medilaw_settings_section', 'billing');
+      } catch { /* stockage indisponible */ }
+      const invoice = params.get('invoice');
+      showToast(billing === 'success'
+        ? { title: 'Paiement accepté (mode test)', message: invoice ? `Facture ${invoice} générée, abonnement activé.` : 'Abonnement activé.', type: 'success' }
+        : billing === 'cancel'
+          ? { title: 'Paiement annulé', message: 'Aucun montant n’a été débité.', type: 'warning' }
+          : { title: 'Paiement non abouti', message: 'Le prestataire de paiement a refusé ou n’a pas confirmé la transaction.', type: 'danger' });
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
     return () => window.removeEventListener('medilaw:session-expired', onExpired);
   }, []);
 

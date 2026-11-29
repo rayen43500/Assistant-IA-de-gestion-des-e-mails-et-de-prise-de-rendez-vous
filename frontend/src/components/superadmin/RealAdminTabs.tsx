@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Building2, Stethoscope, Users, CalendarDays, Mail, AlertTriangle, CheckCircle2, XCircle,
-  RefreshCw, Plus, ShieldCheck, Server, Database, Bot, Workflow, ExternalLink, CreditCard,
+  RefreshCw, Plus, ShieldCheck, Server, Database, Bot, Workflow, ExternalLink,
 } from 'lucide-react';
 import { apiClient, apiErrorMessage, N8N_UI_URL, SERVER_LABEL } from '../../services/apiClient';
 import { useAppStore } from '../../stores/useAppStore';
@@ -190,7 +190,7 @@ export const RealAdminClinics: React.FC = () => {
             <input required placeholder="Nom du cabinet *" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className={inputCls} />
             <select value={form.type} onChange={e => setForm({ ...form, type: e.target.value })} className={inputCls}>
               <option value="MEDICAL">Cabinet médical</option>
-              <option value="LEGAL">Cabinet juridique</option>
+              <option value="JURIDIQUE">Cabinet juridique</option>
             </select>
             <input placeholder="Ville" value={form.city} onChange={e => setForm({ ...form, city: e.target.value })} className={inputCls} />
             <input placeholder="Téléphone" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} className={inputCls} />
@@ -209,7 +209,7 @@ export const RealAdminClinics: React.FC = () => {
               {data?.map(c => (
                 <tr key={c.id}>
                   <td className="p-3 font-bold text-[#14213D]">{c.name}<div className="text-[10px] text-slate-400 font-normal">{c.address?.city || ''}</div></td>
-                  <td className="p-3">{c.type === 'LEGAL' ? 'Juridique' : 'Médical'}</td>
+                  <td className="p-3">{c.type === 'JURIDIQUE' || c.type === 'LEGAL' ? 'Juridique' : 'Médical'}</td>
                   <td className="p-3 text-slate-600">{c.phone || '—'}<div className="text-[10px] text-slate-400">{c.email || ''}</div></td>
                   <td className="p-3 font-mono">{c.doctors}</td>
                   <td className="p-3 font-mono">{c.users}</td>
@@ -489,22 +489,6 @@ export const RealAdminAutomations: React.FC = () => {
     </div>
   );
 };
-
-/* ───────────────────────── Facturation (non activée) ───────────────────────── */
-
-export const RealAdminBilling: React.FC<{ kind: 'subscriptions' | 'payments' }> = ({ kind }) => (
-  <div className="space-y-4">
-    <PageHeader title={kind === 'subscriptions' ? 'Abonnements' : 'Paiements'} subtitle="Gestion de la facturation des cabinets" />
-    <Card className="p-8 text-center space-y-3">
-      <CreditCard className="w-10 h-10 text-slate-300 mx-auto" />
-      <h2 className="text-sm font-black text-[#14213D]">Module de facturation non activé</h2>
-      <p className="text-xs text-slate-500 max-w-md mx-auto">
-        Aucun prestataire de paiement n’est configuré : aucun abonnement ni paiement n’est enregistré.
-        Les tarifs affichés sur la page d’accueil sont indicatifs.
-      </p>
-    </Card>
-  </div>
-);
 
 /* ───────────────────────── Paramètres plateforme ───────────────────────── */
 

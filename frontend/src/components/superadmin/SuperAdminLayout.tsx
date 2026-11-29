@@ -11,9 +11,9 @@ import {
   RealAdminMonitoring,
   RealAdminSecurity,
   RealAdminAutomations,
-  RealAdminBilling,
   RealAdminSettings,
 } from './RealAdminTabs';
+import { RealAdminSubscriptions, RealAdminPayments } from '../billing/Billing';
 
 interface SuperAdminLayoutProps {
   onExitSuperAdmin?: () => void;
@@ -61,8 +61,8 @@ export const SuperAdminLayout: React.FC<SuperAdminLayoutProps> = ({ onExitSuperA
             {currentTab === 'cabinets' && <RealAdminClinics />}
             {currentTab === 'doctors' && <RealAdminDoctors />}
             {currentTab === 'users' && <RealAdminUsers />}
-            {currentTab === 'subscriptions' && <RealAdminBilling kind="subscriptions" />}
-            {currentTab === 'payments' && <RealAdminBilling kind="payments" />}
+            {currentTab === 'subscriptions' && <RealAdminSubscriptions />}
+            {currentTab === 'payments' && <RealAdminPayments />}
             {currentTab === 'ai-supervision' && <RealAdminAiSupervision />}
             {currentTab === 'automations' && <RealAdminAutomations />}
             {currentTab === 'monitoring' && <RealAdminMonitoring />}

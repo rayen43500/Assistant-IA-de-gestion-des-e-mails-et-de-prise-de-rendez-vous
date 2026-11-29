@@ -165,7 +165,7 @@ router.post('/clinics', authorize('SUPER_ADMIN'), async (req, res) => {
     if (!name) return res.status(400).json({ message: 'Le nom du cabinet est obligatoire.' });
     const clinic = await Clinic.create({
       name: String(name).trim(),
-      type: type === 'LEGAL' ? 'LEGAL' : 'MEDICAL',
+      type: type === 'LEGAL' || type === 'JURIDIQUE' ? 'JURIDIQUE' : 'MEDICAL',
       phone, email,
       address: city ? { city } : undefined,
     });
