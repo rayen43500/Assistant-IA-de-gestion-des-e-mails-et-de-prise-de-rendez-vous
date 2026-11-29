@@ -509,6 +509,11 @@ export async function processIncomingEmail({
   if (['UNCERTAIN', 'ADMINISTRATIVE'].includes(intent) || aiResult.isFallback || (intent === 'EMERGENCY' && localIntent)) {
     intent = localIntent || intent;
   }
+  // Annulation / déplacement : la détection locale est plus précise que le service IA,
+  // qui range « déplacer / reporter » parmi les annulations (sinon un report annulerait le RDV)
+  if (['CANCEL', 'RESCHEDULE'].includes(localIntent) && intent !== 'EMERGENCY') {
+    intent = localIntent;
+  }
   // Une réponse dans un fil de prise de RDV reste une demande de RDV (« le premier », « Dr Nadia », « 15h »)
   if (isFollowUp && !['CANCEL', 'RESCHEDULE'].includes(localIntent) && (bookingContext.awaiting || existingThread?.status === 'WAITING_FOR_REPLY')) {
     intent = 'APPOINTMENT';
