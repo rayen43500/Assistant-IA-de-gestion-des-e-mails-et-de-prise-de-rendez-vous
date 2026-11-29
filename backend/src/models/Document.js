@@ -1,5 +1,7 @@
 import mongoose from 'mongoose';
 
+export const DOCUMENT_CATEGORIES = ['TARIFS_CNAM', 'PROTOCOLES', 'ORDONNANCES', 'CONSENTEMENT', 'ADMINISTRATIF', 'TARIFS', 'HORAIRES', 'PROCEDURES', 'PIECES_REQUISES', 'SPECIALITES', 'AUTRE'];
+
 const DocumentSchema = new mongoose.Schema({
   clinicId: {
     type: mongoose.Schema.Types.ObjectId,
@@ -13,8 +15,8 @@ const DocumentSchema = new mongoose.Schema({
   },
   category: {
     type: String,
-    enum: ['TARIFS', 'HORAIRES', 'PROCEDURES', 'PIECES_REQUISES', 'SPECIALITES', 'AUTRE'],
-    default: 'PROCEDURES',
+    enum: DOCUMENT_CATEGORIES,
+    default: 'AUTRE',
   },
   content: {
     type: String,

@@ -1,92 +1,97 @@
 import express from 'express';
 import { validateObjectIdParam } from '../middleware/validateId.js';
-import Document from '../models/Document.js';
+import Document, { DOCUMENT_CATEGORIES } from '../models/Document.js';
 import AuditLog from '../models/AuditLog.js';
 import { protect, authorize } from '../middleware/auth.js';
-import { queryKnowledgeRAG } from '../services/aiClient.js';
+import { answerQuestion, chunkText } from '../services/ragService.js';
 
 const router = express.Router();
 router.param('id', validateObjectIdParam);
 
-// GET /api/knowledge - Liste des documents indexés
+const MAX_CONTENT = 50_000;
+
+function validateDoc(body = {}, partial = false) {
+  const { title, category, content } = body;
+  const out = {};
+  if (title !== undefined || !partial) {
+    if (typeof title !== 'string' || !title.trim()) throw Object.assign(new Error('Le titre est obligatoire.'), { status: 400 });
+    out.title = title.trim().slice(0, 200);
+  }
+  if (content !== undefined || !partial) {
+    if (typeof content !== 'string' || content.trim().length < 10) throw Object.assign(new Error('Le contenu doit comporter au moins 10 caractères.'), { status: 400 });
+    if (content.length > MAX_CONTENT) throw Object.assign(new Error('Contenu trop long (50 000 caractères maximum).'), { status: 400 });
+    out.content = content.trim();
+    out.chunks = chunkText(out.content).map((text, index) => ({ text, index }));
+  }
+  if (category !== undefined) {
+    out.category = DOCUMENT_CATEGORIES.includes(category) ? category : 'AUTRE';
+  }
+  return out;
+}
+
+const fail = (res, error, fallback) => res.status(error.status || 500).json({ message: error.status ? error.message : fallback, error: error.status ? undefined : error.message });
+
+// GET /api/knowledge - Documents certifiés du cabinet (base RAG)
 router.get('/', protect, async (req, res) => {
   try {
-    const documents = await Document.find({ clinicId: req.clinicId }).sort({ createdAt: -1 });
-    res.json(documents);
+    const documents = await Document.find({ clinicId: req.clinicId }).select('-chunks.embedding').sort({ updatedAt: -1 }).lean();
+    res.json(documents.map((d) => ({ ...d, chunksCount: d.chunks?.length || chunkText(d.content).length, chunks: undefined })));
   } catch (error) {
-    res.status(500).json({ message: 'Erreur lors de la récupération des documents', error: error.message });
+    fail(res, error, 'Erreur lors de la récupération des documents');
   }
 });
 
-// POST /api/knowledge - Ajouter un document / procédure / tarif
-router.post('/', protect, authorize('ADMIN', 'PRATICIEN'), async (req, res) => {
+// POST /api/knowledge - Ajouter un document (indexé immédiatement pour le RAG)
+router.post('/', protect, authorize('ADMIN', 'PRATICIEN', 'SUPER_ADMIN'), async (req, res) => {
   try {
-    const { title, category, content } = req.body;
-
-    // Découpage simple en chunks pour la base de connaissances
-    const rawChunks = content.split('\n\n').filter(c => c.trim().length > 0);
-    const chunks = rawChunks.map((text, index) => ({
-      text: text.trim(),
-      index,
-    }));
-
-    const doc = await Document.create({
-      clinicId: req.clinicId,
-      title,
-      category: category || 'PROCEDURES',
-      content,
-      chunks,
-      uploadedBy: req.user._id,
-    });
-
+    const data = validateDoc(req.body);
+    const doc = await Document.create({ clinicId: req.clinicId, category: data.category || 'AUTRE', ...data, uploadedBy: req.user._id });
     await AuditLog.create({
-      clinicId: req.clinicId,
-      userId: req.user._id,
-      action: 'KNOWLEDGE_DOCUMENT_CREATED',
-      resource: 'Document',
-      resourceId: doc._id.toString(),
-      details: { title, chunksCount: chunks.length },
-    });
-
-    res.status(201).json(doc);
+      clinicId: req.clinicId, userId: req.user._id, action: 'KNOWLEDGE_DOCUMENT_CREATED', resource: 'Document',
+      resourceId: doc._id.toString(), details: { title: doc.title, chunksCount: doc.chunks.length },
+    }).catch(() => {});
+    res.status(201).json({ ...doc.toObject(), chunksCount: doc.chunks.length, chunks: undefined });
   } catch (error) {
-    res.status(500).json({ message: 'Erreur lors de l’ajout du document', error: error.message });
+    fail(res, error, 'Erreur lors de l’ajout du document');
   }
 });
 
-// POST /api/knowledge/ask - Interrogation RAG pour tester l'agent IA
+// PUT /api/knowledge/:id - Modifier un document (ré-indexé)
+router.put('/:id', protect, authorize('ADMIN', 'PRATICIEN', 'SUPER_ADMIN'), async (req, res) => {
+  try {
+    const data = validateDoc(req.body, true);
+    const doc = await Document.findOneAndUpdate({ _id: req.params.id, clinicId: req.clinicId }, { $set: data }, { new: true });
+    if (!doc) return res.status(404).json({ message: 'Document introuvable.' });
+    await AuditLog.create({ clinicId: req.clinicId, userId: req.user._id, action: 'KNOWLEDGE_DOCUMENT_UPDATED', resource: 'Document', resourceId: String(doc._id), details: { title: doc.title } }).catch(() => {});
+    res.json({ ...doc.toObject(), chunksCount: doc.chunks.length, chunks: undefined });
+  } catch (error) {
+    fail(res, error, 'Erreur lors de la modification du document');
+  }
+});
+
+// POST /api/knowledge/ask - Assistant RAG : réponse fondée uniquement sur les documents et l'agenda
 router.post('/ask', protect, async (req, res) => {
   try {
-    const { question } = req.body;
-    if (!question) {
+    const { question } = req.body || {};
+    if (typeof question !== 'string' || !question.trim()) {
       return res.status(400).json({ message: 'Question requise' });
     }
-
-    // Récupérer les documents du cabinet
-    const docs = await Document.find({ clinicId: req.clinicId });
-    const localContext = docs.map(d => `[${d.category} - ${d.title}]: ${d.content}`).join('\n\n');
-
-    // Appel au microservice IA Python RAG
-    const ragAnswer = await queryKnowledgeRAG(question, req.clinicId);
-
-    res.json({
-      question,
-      answer: ragAnswer.reply || 'D’après les documents du cabinet...',
-      sources: ragAnswer.sources || docs.map(d => d.title),
-      contextLength: localContext.length,
-    });
+    const result = await answerQuestion({ question, clinicId: req.clinicId, user: req.user });
+    res.json({ question: question.trim(), ...result });
   } catch (error) {
-    res.status(500).json({ message: 'Erreur lors de l’interrogation RAG', error: error.message });
+    fail(res, error, 'Erreur lors de l’interrogation RAG');
   }
 });
 
 // DELETE /api/knowledge/:id
-router.delete('/:id', protect, authorize('ADMIN', 'PRATICIEN'), async (req, res) => {
+router.delete('/:id', protect, authorize('ADMIN', 'PRATICIEN', 'SUPER_ADMIN'), async (req, res) => {
   try {
-    await Document.findOneAndDelete({ _id: req.params.id, clinicId: req.clinicId });
+    const doc = await Document.findOneAndDelete({ _id: req.params.id, clinicId: req.clinicId });
+    if (!doc) return res.status(404).json({ message: 'Document introuvable.' });
+    await AuditLog.create({ clinicId: req.clinicId, userId: req.user._id, action: 'KNOWLEDGE_DOCUMENT_DELETED', resource: 'Document', resourceId: String(doc._id), details: { title: doc.title } }).catch(() => {});
     res.json({ message: 'Document supprimé' });
   } catch (error) {
-    res.status(500).json({ message: 'Erreur de suppression', error: error.message });
+    fail(res, error, 'Erreur de suppression');
   }
 });
 

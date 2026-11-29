@@ -23,7 +23,9 @@ import { normalizeText, parseDateFromText, parseTimeFromText, formatDateFr } fro
 
 const STOPWORDS = new Set(('a au aux avec ce ces cet cette dans de des du elle en et est etre il ils je la le les leur lui ma mais me mes moi mon ne nos notre nous on ou par pas pour qu que quel quelle quelles quels qui sa se ses son sont sur ta te tes toi ton tu un une vos votre vous y '
   + 'c d j l m n s t qu est-ce quoi comment combien quand ou est sont ai as avons avez ont fait faire peut peux puis dois doit bien tres plus moins tout tous toute toutes '
-  + 'the of and to in is for what how').split(/\s+/));
+  + 'the of and to in is for what how '
+  // mots trop génériques dans un cabinet : ils ne doivent pas suffire à rendre un document pertinent
+  + 'patient patients patiente demande demander demandent rendez rdv cabinet docteur dr bonjour merci souhaite voudrais veut mon mes actuel actuelle actuelles').split(/\s+/));
 
 /** Synonymes métier : la question du praticien n'emploie pas toujours les mots du document */
 const SYNONYMS = {

@@ -37,6 +37,8 @@ const ClinicSchema = new mongoose.Schema({
     priceTND: Number,
     description: String,
   }],
+  // Date d'ajout des documents certifiés de départ (base RAG) : ajoutés une seule fois
+  knowledgeDefaultsAt: Date,
   aiSettings: {
     autonomyLevel: {
       type: String,

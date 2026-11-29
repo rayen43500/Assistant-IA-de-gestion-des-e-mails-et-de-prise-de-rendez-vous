@@ -22,6 +22,7 @@ import scheduleRoutes from './routes/schedule.js';
 import adminRoutes from './routes/admin.js';
 import billingRoutes from './routes/billing.js';
 import { seedInitialData } from './config/seed.js';
+import { ensureDefaultKnowledge } from './config/defaultKnowledge.js';
 import { startGmailPolling } from './services/gmailPollingService.js';
 
 dotenv.config();
@@ -155,6 +156,7 @@ const startServer = async () => {
   connectDB().then(async () => {
     try {
       await seedInitialData();
+      await ensureDefaultKnowledge().catch((e) => console.warn('[RAG] Documents de départ non créés :', e.message));
     } catch (seedErr) {
       console.warn('[Seed] Différé :', seedErr.message);
     }
