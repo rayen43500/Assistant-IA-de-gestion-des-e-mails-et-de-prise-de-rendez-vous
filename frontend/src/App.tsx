@@ -17,7 +17,6 @@ import { MedicalAvailabilityView } from './components/medical/MedicalAvailabilit
 import { MedicalDocumentsView } from './components/medical/MedicalDocumentsView';
 import { MedicalNotificationsCenterView } from './components/medical/MedicalNotificationsCenterView';
 import { PatientPortalLayout } from './components/patient/PatientPortalLayout';
-import KnowledgeView from './components/KnowledgeView.jsx';
 import N8nAutomationsView from './components/N8nAutomationsView.jsx';
 import { ToastNotification } from './components/common/ToastNotification';
 import { useAppStore } from './stores/useAppStore';
@@ -32,29 +31,6 @@ export default function App() {
   const [authModalMode, setAuthModalMode] = useState<'LOGIN' | 'REGISTER'>('LOGIN');
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [currentTab, setCurrentTab] = useState<string>('dashboard');
-  const [documents, setDocuments] = useState([
-    {
-      id: 'doc-1',
-      title: 'Grille Tarifaire et Conventions CNAM 2026',
-      category: 'TARIFS',
-      content: 'Consultation cardiologique : 70 TND. Électrocardiogramme : 50 TND. Échocardiographie Doppler : 140 TND. Prise en charge CNAM filière privée (remboursement AP1).',
-      updatedAt: '2026-11-03',
-    },
-    {
-      id: 'doc-2',
-      title: 'Horaires d’Ouverture et Garde',
-      category: 'HORAIRES',
-      content: 'Du lundi au vendredi de 08h30 à 17h30. Samedi de 08h30 à 13h00. Fermé le dimanche.',
-      updatedAt: '2026-11-02',
-    },
-    {
-      id: 'doc-3',
-      title: 'Protocole d’Urgence et Redirection SAMU 190',
-      category: 'URGENCES',
-      content: 'Toute douleur thoracique persistante, détresse respiratoire ou perte de conscience impose un appel immédiat au 190 (SAMU) ou 198 (Protection Civile).',
-      updatedAt: '2026-11-01',
-    }
-  ]);
 
   const { addEmail, checkConnection, restoreSession, loadAllData, currentUser, logout, showToast, isAuthenticated } = useAppStore();
   // L'espace professionnel exige une session authentifiée ; l'espace patient public est accessible sans compte
@@ -321,15 +297,7 @@ export default function App() {
                 <MedicalDocumentsView />
               )}
 
-              {currentTab === 'knowledge' && (
-                <KnowledgeView
-                  documents={documents}
-                  onAddDocument={(doc: any) => setDocuments([...documents, doc])}
-                  onQueryRag={async (q: string) => {
-                    return `Selon la base certifiée : ${documents[0].content}`;
-                  }}
-                />
-              )}
+              {currentTab === 'knowledge' && <MedicalDocumentsView />}
 
               {currentTab === 'notifications' && (
                 <MedicalNotificationsCenterView
