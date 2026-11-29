@@ -107,6 +107,8 @@ export default function App() {
       const email = params.get('doctor_email') || '';
       setInAppMode(true);
       setCurrentTab('settings');
+      // La boîte centrale est configurée depuis la console Super Admin : y revenir sur « Paramètres »
+      try { sessionStorage.setItem('medilaw_admin_tab', 'settings'); } catch { /* stockage indisponible */ }
       showToast({
         title: 'Google Workspace connecté !',
         message: `Compte Google synchronisé avec succès${email ? ` (${email})` : ''}.`,

@@ -16,7 +16,7 @@ export default defineConfig({
     ['json', { outputFile: './reports/e2e-results.json' }],
   ],
   use: {
-    baseURL: process.env.QA_FRONTEND_URL || 'http://localhost:4173',
+    baseURL: process.env.QA_FRONTEND_URL || 'http://127.0.0.1:4173',
     locale: 'fr-FR',
     timezoneId: 'Africa/Tunis',
     screenshot: 'only-on-failure',

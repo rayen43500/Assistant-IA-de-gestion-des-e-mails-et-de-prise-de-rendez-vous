@@ -15,13 +15,15 @@ import {
   storeGmailTokens,
   clearGmailTokens,
   hasStoredGmailTokens,
+  getCentralMailboxEmail,
 } from '../services/googleAuthService.js';
 import { getPollingStatus, pollGmailOnce } from '../services/gmailPollingService.js';
+import { dataFile } from '../config/paths.js';
 
 const router = express.Router();
 
 // Chemin vers la persistance fichier garantie
-const CONFIG_FILE_PATH = path.resolve('data/integrations_config.json');
+const CONFIG_FILE_PATH = process.env.INTEGRATIONS_CONFIG_PATH ? path.resolve(process.env.INTEGRATIONS_CONFIG_PATH) : dataFile('integrations_config.json');
 
 const readLocalIntegrationsConfig = () => {
   try {
@@ -70,20 +72,25 @@ setInterval(() => {
  * GET /api/integrations/google/config
  * Récupère les identifiants configurés pour Google Workspace
  */
-router.get('/google/config', protect, authorize('PRATICIEN', 'ADMIN', 'SUPER_ADMIN'), async (req, res) => {
+// Boîte centrale unique du cabinet : configuration réservée à l'administration de la plateforme
+const CENTRAL_MAILBOX_ADMINS = ['ADMIN', 'SUPER_ADMIN'];
+
+router.get('/google/config', protect, authorize(...CENTRAL_MAILBOX_ADMINS), async (req, res) => {
   try {
     const fileCfg = readLocalIntegrationsConfig();
     const googleCfg = fileCfg.googleWorkspace || {};
+    // Valeurs réelles (jamais le secret lui-même)
+    const { clientId, clientSecret, redirectUri } = getGoogleClientCredentials(req);
     return res.json({
-      clientId: googleCfg.clientId || '531458977181-vmvhvudmd4njd9brog0sjk301cs8168s.apps.googleusercontent.com',
-      redirectUri: googleCfg.redirectUri || `${req.protocol}://${req.get('host')}/api/integrations/google/callback`,
+      clientId,
+      redirectUri,
       gmailEnabled: googleCfg.gmailEnabled !== false,
       calendarEnabled: googleCfg.calendarEnabled !== false,
-      isConfigured: true,
-      hasSecret: true,
-      doctorEmail: googleCfg.doctorEmail || 'rayen.9b7@gmail.com',
-      doctorName: googleCfg.doctorName || 'Dr. Rayen B.',
-      doctorId: 'doc-rayen'
+      isConfigured: Boolean(clientId && clientSecret),
+      hasSecret: Boolean(clientSecret),
+      secretFromEnv: Boolean(process.env.GOOGLE_CLIENT_SECRET),
+      doctorEmail: getCentralMailboxEmail(),
+      connected: hasStoredGmailTokens() && googleCfg.connectionStatus === 'CONNECTED',
     });
   } catch (error) {
     res.status(500).json({ message: 'Erreur récupération config Google', error: error.message });
@@ -95,7 +102,7 @@ router.get('/google/config', protect, authorize('PRATICIEN', 'ADMIN', 'SUPER_ADM
  * Enregistre les identifiants réels Google Workspace (Client ID, Secret, Redirect URI)
  * et associe l'e-mail propre au médecin.
  */
-router.post('/google/config', protect, authorize('PRATICIEN', 'ADMIN', 'SUPER_ADMIN'), async (req, res) => {
+router.post('/google/config', protect, authorize(...CENTRAL_MAILBOX_ADMINS), async (req, res) => {
   try {
     const { clientId, clientSecret, redirectUri, gmailEnabled, calendarEnabled, doctorEmail } = req.body;
     const fileCfg = readLocalIntegrationsConfig();
@@ -104,7 +111,7 @@ router.post('/google/config', protect, authorize('PRATICIEN', 'ADMIN', 'SUPER_AD
     // Persistance fichier garantie instantanée
     writeLocalIntegrationsConfig({
       googleWorkspace: {
-        clientId: clientId?.trim() || fileCfg.googleWorkspace?.clientId || '531458977181-vmvhvudmd4njd9brog0sjk301cs8168s.apps.googleusercontent.com',
+        clientId: clientId?.trim() || fileCfg.googleWorkspace?.clientId,
         redirectUri: redirectUri?.trim() || `${req.protocol}://${req.get('host')}/api/integrations/google/callback`,
         gmailEnabled: gmailEnabled !== false,
         calendarEnabled: calendarEnabled !== false,
@@ -123,7 +130,7 @@ router.post('/google/config', protect, authorize('PRATICIEN', 'ADMIN', 'SUPER_AD
         if (clinic) {
           if (!clinic.integrationsConfig) clinic.integrationsConfig = {};
           clinic.integrationsConfig.googleWorkspace = {
-            clientId: clientId?.trim() || '531458977181-vmvhvudmd4njd9brog0sjk301cs8168s.apps.googleusercontent.com',
+            clientId: clientId?.trim(),
             encryptedClientSecret: clientSecret ? encryptData(clientSecret.trim()) : '',
             redirectUri: redirectUri?.trim() || `${req.protocol}://${req.get('host')}/api/integrations/google/callback`,
             gmailEnabled: gmailEnabled !== false,
@@ -293,7 +300,7 @@ router.get('/doctors', protect, authorize('PRATICIEN', 'ADMIN', 'SUPER_ADMIN'), 
  * GET /api/integrations/google/connect
  * Génère une URL d'autorisation Google OAuth 2.0 unique et sécurisée pour le médecin authentifié
  */
-router.get('/google/connect', protect, authorize('PRATICIEN', 'ADMIN', 'SUPER_ADMIN'), async (req, res) => {
+router.get('/google/connect', protect, authorize(...CENTRAL_MAILBOX_ADMINS), async (req, res) => {
   try {
     const { clientId, clientSecret, redirectUri } = getGoogleClientCredentials(req);
     if (!clientId || !clientSecret) {
@@ -348,7 +355,7 @@ router.get('/google/connect', protect, authorize('PRATICIEN', 'ADMIN', 'SUPER_AD
  * POST /api/integrations/google/direct-connect
  * Active directement l'intégration Google pour le médecin spécifié
  */
-router.post('/google/direct-connect', protect, authorize('PRATICIEN', 'ADMIN', 'SUPER_ADMIN'), async (req, res) => {
+router.post('/google/direct-connect', protect, authorize(...CENTRAL_MAILBOX_ADMINS), async (req, res) => {
   try {
     const { email } = req.body;
     const fileCfg = readLocalIntegrationsConfig();
@@ -602,7 +609,7 @@ router.get('/google/status', protect, async (req, res) => {
  * DELETE /api/integrations/google/disconnect
  * Déconnecte le compte Google du médecin et révoque les accès
  */
-router.delete('/google/disconnect', protect, authorize('PRATICIEN', 'ADMIN', 'SUPER_ADMIN'), async (req, res) => {
+router.delete('/google/disconnect', protect, authorize(...CENTRAL_MAILBOX_ADMINS), async (req, res) => {
   try {
     clearGmailTokens();
 
@@ -729,7 +736,7 @@ router.post('/whatsapp/connect', protect, authorize('PRATICIEN', 'ADMIN', 'SUPER
       connectedAt: new Date()
     });
 
-    const integration = await Integration.findOneAndUpdate(
+    await Integration.findOneAndUpdate(
       { doctorId: doctor._id, provider: 'WHATSAPP' },
       {
         tenantId: req.clinicId,
@@ -794,7 +801,7 @@ router.delete('/whatsapp/disconnect', protect, authorize('PRATICIEN', 'ADMIN', '
  */
 router.post('/whatsapp/send-notification', internalOnly, async (req, res) => {
   try {
-    const { recipient, message, template, type } = req.body || {};
+    const { recipient, message, template } = req.body || {};
     const fileCfg = readLocalIntegrationsConfig();
     const docPhone = fileCfg.whatsapp?.phoneNumber || '+216 98 111 222';
 

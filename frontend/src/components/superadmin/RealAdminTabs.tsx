@@ -508,16 +508,176 @@ export const RealAdminBilling: React.FC<{ kind: 'subscriptions' | 'payments' }> 
 
 /* ───────────────────────── Paramètres plateforme ───────────────────────── */
 
+/* ───────────── Boîte e-mail centrale (une seule pour tout le cabinet) ───────────── */
+
+const CentralMailboxCard: React.FC<{ onChanged: () => void }> = ({ onChanged }) => {
+  const cfg = useApi<any>('/api/integrations/google/config');
+  const status = useApi<any>('/api/integrations/google/status');
+  const [email, setEmail] = useState('');
+  const [clientId, setClientId] = useState('');
+  const [clientSecret, setClientSecret] = useState('');
+  const [busy, setBusy] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+
+  useEffect(() => {
+    if (cfg.data) {
+      setEmail(cfg.data.doctorEmail || '');
+      setClientId(cfg.data.clientId || '');
+    }
+  }, [cfg.data]);
+
+  const refresh = () => { cfg.reload(); status.reload(); onChanged(); };
+  const run = async (label: string, fn: () => Promise<string | void>) => {
+    setBusy(label);
+    setMessage(null);
+    try {
+      const text = await fn();
+      if (text) setMessage({ ok: true, text });
+      refresh();
+    } catch (err: any) {
+      setMessage({ ok: false, text: apiErrorMessage(err) });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const save = () => run('save', async () => {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) throw new Error('Adresse e-mail de la boîte centrale invalide.');
+    if (!clientId.trim()) throw new Error('Le Client ID Google est obligatoire.');
+    await apiClient.post('/api/integrations/google/config', {
+      doctorEmail: email.trim(),
+      clientId: clientId.trim(),
+      clientSecret: clientSecret.trim() || undefined,
+    });
+    setClientSecret('');
+    return 'Configuration enregistrée. Cliquez maintenant sur « Connecter avec Google ».';
+  });
+
+  const connect = () => run('connect', async () => {
+    const { data } = await apiClient.get('/api/integrations/google/connect');
+    const url = data?.authUrl || data?.url;
+    if (!url) throw new Error('URL d’autorisation Google non reçue.');
+    window.location.href = url; // retour automatique ici après le consentement
+  });
+
+  const pollNow = () => run('poll', async () => {
+    const { data } = await apiClient.post('/api/integrations/google/poll-now');
+    const n = data?.processed ?? data?.result?.processed ?? 0;
+    return `Boîte relevée : ${n} nouvel(s) e-mail(s) traité(s).`;
+  });
+
+  const disconnect = () => {
+    if (!window.confirm('Déconnecter la boîte centrale ? Les e-mails des patients ne seront plus traités.')) return;
+    run('disconnect', async () => {
+      await apiClient.delete('/api/integrations/google/disconnect');
+      return 'Boîte déconnectée.';
+    });
+  };
+
+  const connected = Boolean(status.data?.connected);
+  const configured = Boolean(cfg.data?.isConfigured);
+  const redirectUri = cfg.data?.redirectUri || '';
+  const input = 'w-full px-3 py-2 bg-[#F7F9FC] border border-[#E5EAF2] rounded-xl text-xs font-mono text-[#14213D] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB]';
+  const btn = 'px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed';
+
+  return (
+    <Card className="p-5 space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center shrink-0"><Mail className="w-5 h-5" /></div>
+          <div>
+            <h2 className="text-sm font-black text-[#14213D]">Boîte e-mail centrale du cabinet</h2>
+            <p className="text-[11px] text-slate-500 mt-0.5 max-w-xl">
+              Adresse unique à laquelle les patients écrivent. L’IA lit chaque e-mail, réserve le rendez-vous auprès du bon praticien
+              et répond depuis cette boîte. Les rappels automatiques partent aussi de cette adresse.
+            </p>
+          </div>
+        </div>
+        <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider whitespace-nowrap ${connected ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}`}>
+          {connected ? '● Connectée' : configured ? '● À connecter' : '● Non configurée'}
+        </span>
+      </div>
+
+      {connected && (
+        <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-800">
+          <b>{status.data?.email}</b> est connectée. Relève automatique toutes les {status.data?.polling?.intervalSeconds || 30} s
+          {status.data?.polling?.lastPollAt ? ` · dernière relève ${new Date(status.data.polling.lastPollAt).toLocaleTimeString('fr-FR')}` : ''}.
+          {status.data?.canSendEmails ? ' Envoi des réponses autorisé.' : ' ⚠ Envoi non autorisé : reconnectez en acceptant Gmail.'}
+        </div>
+      )}
+
+      <div className="grid sm:grid-cols-2 gap-3 text-xs">
+        <div className="sm:col-span-2">
+          <label className="block font-bold text-slate-700 mb-1">Adresse Gmail de la boîte centrale</label>
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="rdv@votre-cabinet.tn" className={input} />
+        </div>
+        <div>
+          <label className="block font-bold text-slate-700 mb-1">Google Client ID</label>
+          <input value={clientId} onChange={(e) => setClientId(e.target.value)} placeholder="xxxx.apps.googleusercontent.com" className={input} />
+        </div>
+        <div>
+          <label className="block font-bold text-slate-700 mb-1">
+            Google Client Secret {cfg.data?.hasSecret && <span className="text-emerald-600 font-semibold">(déjà enregistré)</span>}
+          </label>
+          <input
+            type="password"
+            value={clientSecret}
+            onChange={(e) => setClientSecret(e.target.value)}
+            placeholder={cfg.data?.hasSecret ? '•••••••• laisser vide pour conserver' : 'GOCSPX-…'}
+            autoComplete="off"
+            className={input}
+          />
+        </div>
+        <div className="sm:col-span-2">
+          <label className="block font-bold text-slate-700 mb-1">URI de redirection à déclarer dans Google Cloud Console</label>
+          <div className="flex gap-2">
+            <input readOnly value={redirectUri} className={`${input} text-slate-500`} />
+            <button type="button" onClick={() => navigator.clipboard?.writeText(redirectUri)} className={`${btn} bg-white border border-[#E5EAF2] text-slate-700 hover:bg-slate-50`}>Copier</button>
+          </div>
+        </div>
+      </div>
+
+      {message && (
+        <div className={`p-3 rounded-xl text-[11px] border ${message.ok ? 'bg-blue-50 border-blue-200 text-blue-800' : 'bg-rose-50 border-rose-200 text-rose-700'}`}>{message.text}</div>
+      )}
+
+      <div className="flex flex-wrap gap-2 pt-1">
+        <button onClick={save} disabled={!!busy} className={`${btn} bg-white border border-[#E5EAF2] text-slate-700 hover:bg-slate-50`}>
+          {busy === 'save' ? 'Enregistrement…' : '1. Enregistrer la configuration'}
+        </button>
+        <button onClick={connect} disabled={!!busy || !configured} title={configured ? '' : 'Enregistrez d’abord le Client ID et le Client Secret'} className={`${btn} bg-[#2563EB] text-white hover:bg-blue-700`}>
+          <ExternalLink className="w-3.5 h-3.5" /> {busy === 'connect' ? 'Redirection…' : connected ? '2. Reconnecter avec Google' : '2. Connecter avec Google'}
+        </button>
+        {connected && (
+          <>
+            <button onClick={pollNow} disabled={!!busy} className={`${btn} bg-white border border-[#E5EAF2] text-slate-700 hover:bg-slate-50`}>
+              <RefreshCw className="w-3.5 h-3.5" /> {busy === 'poll' ? 'Relève…' : 'Relever la boîte maintenant'}
+            </button>
+            <button onClick={disconnect} disabled={!!busy} className={`${btn} bg-white border border-rose-200 text-rose-700 hover:bg-rose-50`}>
+              Déconnecter
+            </button>
+          </>
+        )}
+      </div>
+      <p className="text-[10px] text-slate-400">
+        Le secret est chiffré (AES-256) côté serveur et n’est jamais réaffiché. Dans Google Cloud Console : activez Gmail API et Google Calendar API,
+        et ajoutez l’adresse de la boîte dans « Utilisateurs test » de l’écran de consentement.
+      </p>
+    </Card>
+  );
+};
+
 export const RealAdminSettings: React.FC = () => {
   const google = useApi<any>('/api/integrations/google/status');
   const mode = useApi<any>('/api/integrations/ai-settings');
   return (
     <div className="space-y-4">
-      <PageHeader title="Paramètres de la plateforme" subtitle="Configuration effective (les secrets ne sont jamais affichés)" onRefresh={() => { google.reload(); mode.reload(); }} />
+      <PageHeader title="Paramètres de la plateforme" subtitle="Boîte e-mail centrale et configuration effective (les secrets ne sont jamais affichés)" onRefresh={() => { google.reload(); mode.reload(); }} />
+      <CentralMailboxCard onChanged={() => google.reload()} />
       <Card className="divide-y divide-slate-100 text-xs">
         {[
           ['Serveur API', SERVER_LABEL, true],
-          ['Client OAuth Google configuré', google.data?.configured ? 'Oui' : 'Non (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET)', Boolean(google.data?.configured)],
+          ['Client OAuth Google configuré', google.data?.configured ? 'Oui' : 'Non - renseignez le formulaire ci-dessus', Boolean(google.data?.configured)],
           ['Boîte Gmail centrale', google.data?.connected ? google.data.email : 'Non connectée', Boolean(google.data?.connected)],
           ['Envoi d’e-mails autorisé', google.data?.canSendEmails ? 'Oui (scope gmail.send)' : 'Non', Boolean(google.data?.canSendEmails)],
           ['Mode de réponse', mode.data?.autoReplyMode === 'hitl' ? 'Supervisé (validation humaine)' : 'Automatique', true],
@@ -530,7 +690,7 @@ export const RealAdminSettings: React.FC = () => {
         ))}
       </Card>
       <Card className="p-4 text-[11px] text-slate-500">
-        Les clés d’API (JWT_SECRET, INTERNAL_API_KEY, GOOGLE_CLIENT_SECRET, ENCRYPTION_MASTER_KEY) se définissent dans les variables d’environnement du serveur (voir backend/.env.example).
+        Les autres clés (JWT_SECRET, INTERNAL_API_KEY, ENCRYPTION_MASTER_KEY) se définissent dans les variables d’environnement du serveur (voir backend/.env.example). Le Client Secret Google peut aussi y être placé (GOOGLE_CLIENT_SECRET) : il est alors prioritaire.
       </Card>
     </div>
   );

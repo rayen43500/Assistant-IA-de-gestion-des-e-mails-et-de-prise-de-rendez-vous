@@ -232,7 +232,7 @@ const collection = {
     schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
   },
   variable: [
-    { key: 'baseUrl', value: 'http://localhost:5050' },
+    { key: 'baseUrl', value: 'http://127.0.0.1:5050' },
     { key: 'internalKey', value: 'qa-internal-key-0123456789' },
   ],
   item: folders,

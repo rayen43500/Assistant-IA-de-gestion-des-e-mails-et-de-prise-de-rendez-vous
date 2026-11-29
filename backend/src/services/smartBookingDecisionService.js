@@ -89,6 +89,7 @@ export function parseDateDetailed(text = '', now = new Date()) {
   }
 
   // 26 novembre (2026), 1er décembre
+  // eslint-disable-next-line security/detect-non-literal-regexp -- construite à partir de la table interne MONTHS
   const monthRe = new RegExp(`\\b(\\d{1,2})(?:er|st|nd|rd|th)?\\s+(?:de\\s+)?(${Object.keys(MONTHS).join('|')})\\b(?:\\s+(20\\d{2}))?`);
   m = t.match(monthRe);
   if (m) {
@@ -104,6 +105,7 @@ export function parseDateDetailed(text = '', now = new Date()) {
   // Jour de la semaine (prochaine occurrence, jamais aujourd'hui)
   const todayIdx = new Date(`${today}T12:00:00Z`).getUTCDay();
   for (const [name, idx] of Object.entries(WEEKDAYS)) {
+    // eslint-disable-next-line security/detect-non-literal-regexp -- nom de jour issu de la table interne WEEKDAYS
     if (new RegExp(`\\b${name}\\b`).test(t)) {
       let diff = idx - todayIdx;
       if (diff <= 0) diff += 7;

@@ -60,8 +60,20 @@ export const EnterpriseSettingsView: React.FC = () => {
     setAiAutonomyLevel,
     confidenceThreshold,
     setConfidenceThreshold,
-    showToast
+    showToast,
+    currentUser
   } = useAppStore();
+
+  // Boîte e-mail centrale unique : configurée uniquement depuis la console Super Admin / Admin
+  const canManageMailbox = ['ADMIN', 'SUPER_ADMIN'].includes(String(currentUser?.role || ''));
+  const openGoogleConfig = () => {
+    if (canManageMailbox) { setShowGoogleModal(true); return; }
+    showToast({
+      title: 'Boîte e-mail centrale',
+      message: 'La boîte Gmail du cabinet est configurée par l’administrateur (console Super Admin > Paramètres).',
+      type: 'info',
+    });
+  };
 
   const [emergencyPhone, setEmergencyPhone] = useState('');
   const [openingHours, setOpeningHours] = useState('08:30 - 17:30');
@@ -531,7 +543,7 @@ export const EnterpriseSettingsView: React.FC = () => {
 
             <div className="flex items-center gap-2">
               <button
-                onClick={() => setShowGoogleModal(true)}
+                onClick={openGoogleConfig}
                 className="px-3.5 py-2 bg-white hover:bg-slate-50 border border-[#E5EAF2] text-[#14213D] rounded-xl text-xs font-bold shadow-2xs flex items-center gap-1.5 transition-all"
               >
                 <Settings2 className="w-3.5 h-3.5 text-[#2563EB]" />
@@ -589,7 +601,7 @@ export const EnterpriseSettingsView: React.FC = () => {
                 {googleStatus.connected ? (
                   <div className="flex gap-2">
                     <button
-                      onClick={() => setShowGoogleModal(true)}
+                      onClick={openGoogleConfig}
                       className="flex-1 py-2 bg-[#F7F9FC] hover:bg-slate-100 border border-[#E5EAF2] text-slate-700 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
                     >
                       <Settings2 className="w-3.5 h-3.5 text-[#2563EB]" />
@@ -605,7 +617,7 @@ export const EnterpriseSettingsView: React.FC = () => {
                   </div>
                 ) : (
                   <button
-                    onClick={() => setShowGoogleModal(true)}
+                    onClick={openGoogleConfig}
                     className="w-full py-2 bg-[#2563EB] hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors"
                   >
                     <Settings2 className="w-3.5 h-3.5" />
@@ -665,7 +677,7 @@ export const EnterpriseSettingsView: React.FC = () => {
                       <span>{isSyncing ? 'Lecture…' : 'Lire la boîte maintenant'}</span>
                     </button>
                     <button
-                      onClick={() => setShowGoogleModal(true)}
+                      onClick={openGoogleConfig}
                       className="p-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-xl transition-colors"
                       title="Configurer Google Calendar"
                     >
@@ -674,7 +686,7 @@ export const EnterpriseSettingsView: React.FC = () => {
                   </div>
                 ) : (
                   <button
-                    onClick={() => setShowGoogleModal(true)}
+                    onClick={openGoogleConfig}
                     className="w-full py-2 bg-[#2563EB] hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors"
                   >
                     <Settings2 className="w-3.5 h-3.5" />
@@ -796,7 +808,7 @@ export const EnterpriseSettingsView: React.FC = () => {
       {/* ======================================================== */}
       {/* MODAL 1 : CONFIGURATION GOOGLE WORKSPACE (Clés réelles)   */}
       {/* ======================================================== */}
-      {showGoogleModal && (
+      {showGoogleModal && canManageMailbox && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs font-sans animate-in fade-in">
           <div className="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-[#E8EDF4] space-y-5 max-h-[90vh] overflow-y-auto">
             {/* Header */}

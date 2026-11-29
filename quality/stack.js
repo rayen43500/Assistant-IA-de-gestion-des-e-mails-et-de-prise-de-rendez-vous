@@ -23,8 +23,8 @@ export const QA = {
   internalKey: 'qa-internal-key-0123456789',
   jwtSecret: 'qa-jwt-secret-0123456789-abcdefghijklmnop',
 };
-QA.backendUrl = `http://localhost:${QA.backendPort}`;
-QA.frontendUrl = `http://localhost:${QA.frontendPort}`;
+QA.backendUrl = `http://127.0.0.1:${QA.backendPort}`; // IPv4 explicite (localhost peut résoudre en ::1)
+QA.frontendUrl = `http://127.0.0.1:${QA.frontendPort}`;
 
 const children = [];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -90,7 +90,7 @@ export function backendEnv(extra = {}) {
     MONGO_URI: QA.mongoUri,
     JWT_SECRET: QA.jwtSecret,
     INTERNAL_API_KEY: QA.internalKey,
-    CORS_ORIGIN: `${QA.frontendUrl},http://127.0.0.1:${QA.frontendPort}`,
+    CORS_ORIGIN: `${QA.frontendUrl},http://localhost:${QA.frontendPort}`,
     FRONTEND_URL: QA.frontendUrl,
     RATE_LIMIT_MAX: '100000',
     EMAIL_SENDING_DISABLED: 'true',
@@ -133,9 +133,9 @@ export async function startBackend() {
 export async function startFrontend() {
   if (await portOpen(QA.frontendPort)) throw new Error(`Le port ${QA.frontendPort} est déjà utilisé.`);
   const env = { ...process.env, VITE_API_BASE_URL: QA.backendUrl, VITE_DEMO_MODE: 'false' };
-  const build = spawnSync('npm', ['run', 'build'], { cwd: path.join(ROOT, 'frontend'), env, shell: true, encoding: 'utf8' });
+  const build = spawnSync('npm run build', { cwd: path.join(ROOT, 'frontend'), env, shell: true, encoding: 'utf8' });
   if (build.status !== 0) throw new Error('Build frontend en échec :\n' + (build.stdout || '') + (build.stderr || ''));
-  launch('frontend', 'npx', ['vite', 'preview', '--port', String(QA.frontendPort), '--strictPort'], { cwd: path.join(ROOT, 'frontend'), env });
+  launch('frontend', 'npx', ['vite', 'preview', '--host', '127.0.0.1', '--port', String(QA.frontendPort), '--strictPort'], { cwd: path.join(ROOT, 'frontend'), env });
   await waitFor(() => portOpen(QA.frontendPort), 'Frontend', 30000);
 }
 

@@ -79,7 +79,11 @@ const processes = [];
 
 services.forEach(svc => {
   console.log(`[Suite] Démarrage de ${svc.name} sur le port ${svc.port}...`);
-  const proc = spawn(svc.cmd, svc.args, {
+  // Windows : commande passée en une seule chaîne entre guillemets
+  // (sinon « C:\Program Files\nodejs\node.exe » est coupé au premier espace)
+  const quote = (a) => (/[\s&()]/.test(a) ? `"${a}"` : a);
+  const command = isWindows ? [svc.cmd, ...svc.args].map(quote).join(' ') : svc.cmd;
+  const proc = spawn(command, isWindows ? [] : svc.args, {
     cwd: rootDir,
     stdio: 'inherit',
     shell: isWindows,

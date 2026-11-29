@@ -13,10 +13,42 @@ import path from 'path';
 import { getValidGmailAccessToken, readIntegrationsConfig, getCentralMailboxEmail } from './googleAuthService.js';
 import { markGmailMessageAsRead } from './gmailSenderService.js';
 import { processIncomingEmail } from './centralEmailRouter.js';
+import { dataFile } from '../config/paths.js';
 
-const POLLING_STATE_FILE = path.resolve('data/gmail_polling_state.json');
+const POLLING_STATE_FILE = dataFile('gmail_polling_state.json');
 const POLL_INTERVAL_MS = Number(process.env.GMAIL_POLL_INTERVAL_MS) || 30 * 1000;
-const SEARCH_QUERY = process.env.GMAIL_POLL_QUERY || 'in:inbox is:unread -from:me newer_than:3d';
+// Onglet « Principal » uniquement : jamais les promotions, réseaux sociaux, notifications ou forums
+const SEARCH_QUERY = process.env.GMAIL_POLL_QUERY
+  || 'in:inbox is:unread -from:me newer_than:3d -category:promotions -category:social -category:updates -category:forums';
+
+/** Expéditeurs automatiques : newsletters, notifications, campagnes marketing */
+const AUTOMATED_SENDER_RE = /(^|[._+-])(no-?reply|do-?not-?reply|ne-?pas-?repondre|mailer-daemon|postmaster|bounces?|notifications?|alerts?|digest|newsletters?|news|marketing|mailing|campaigns?|updates?|info-?lettre)([._+-]|@|$)/i;
+
+export function isAutomatedMessage(fromEmail, h) {
+  const autoSubmitted = h('Auto-Submitted');
+  const precedence = h('Precedence').toLowerCase();
+  const [local = '', domain = ''] = String(fromEmail).split('@');
+  return Boolean(
+    (autoSubmitted && autoSubmitted.toLowerCase() !== 'no')
+    || ['bulk', 'list', 'junk'].includes(precedence)
+    || h('List-Unsubscribe') || h('List-Id') || h('List-Post')
+    || h('Feedback-ID') || h('X-Campaign') || h('X-Mailchimp-Campaign') || h('X-MC-User') || h('X-Mailgun-Tag')
+    || AUTOMATED_SENDER_RE.test(`${local}@`)
+    || /^(digest|news|newsletters?|mailing|marketing|notifications?|bounces?|campaigns?)\./i.test(domain),
+  );
+}
+
+/** Seuls les e-mails reçus après la connexion de la boîte sont traités (jamais l'historique) */
+function pollingSinceEpoch() {
+  const cfg = readIntegrationsConfig().googleWorkspace || {};
+  const state = readPollingState();
+  let since = cfg.connectedAt || state.since;
+  if (!since) {
+    since = new Date().toISOString();
+    writePollingState({ since });
+  }
+  return Math.floor(new Date(since).getTime() / 1000);
+}
 
 let pollingTimer = null;
 let isPolling = false;
@@ -122,7 +154,7 @@ async function gmailGet(url, accessToken) {
 
 async function fetchNewEmails(accessToken) {
   const listData = await gmailGet(
-    `https://gmail.googleapis.com/gmail/v1/users/me/messages?q=${encodeURIComponent(SEARCH_QUERY)}&maxResults=20`,
+    `https://gmail.googleapis.com/gmail/v1/users/me/messages?q=${encodeURIComponent(`${SEARCH_QUERY} after:${pollingSinceEpoch()}`)}&maxResults=20`,
     accessToken
   );
   const messages = listData.messages || [];
@@ -139,13 +171,9 @@ async function fetchNewEmails(accessToken) {
       const h = (name) => headers.find(x => x.name.toLowerCase() === name.toLowerCase())?.value || '';
 
       const from = parseAddress(h('From'));
-      const autoSubmitted = h('Auto-Submitted');
-      const precedence = h('Precedence').toLowerCase();
       const skip = from.email === mailbox
-        || (autoSubmitted && autoSubmitted.toLowerCase() !== 'no')
-        || ['bulk', 'list', 'junk'].includes(precedence)
-        || Boolean(h('List-Unsubscribe'))
-        || h('X-MediLawAI');
+        || h('X-MediLawAI')
+        || isAutomatedMessage(from.email, h);
 
       if (skip) {
         emails.push({ gmailMessageId: msg.id, skip: true, reason: 'AUTOMATED_OR_SELF' });

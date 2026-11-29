@@ -242,6 +242,7 @@ const SPECIALTY_SYNONYMS = [
   [/droit|avocat|juridique/, ['avocat', 'juridique', 'litige', 'contrat', 'tribunal']],
 ];
 
+// eslint-disable-next-line security/detect-non-literal-regexp -- mot échappé, issu d'une liste interne (pas de saisie utilisateur)
 const wordRe = (w) => new RegExp(`(^|[^a-z0-9])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z0-9])`);
 
 function specialtyTerms(doc) {
@@ -725,7 +726,9 @@ export async function processIncomingEmail({
 
   if (isDbConnected()) {
     try {
-      const { _id, id, ...dbFields } = emailRecord;
+      const dbFields = { ...emailRecord };
+      delete dbFields._id; // identifiants locaux : MongoDB génère le sien
+      delete dbFields.id;
       if (!mongoose.isValidObjectId(String(dbFields.doctorId || ''))) { delete dbFields.doctorId; delete dbFields.practitionerId; }
       if (!mongoose.isValidObjectId(String(dbFields.contactId || ''))) delete dbFields.contactId;
       const dbEmail = await Email.create(dbFields);

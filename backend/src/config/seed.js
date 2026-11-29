@@ -49,7 +49,7 @@ export const seedInitialData = async () => {
     });
 
     // 2. Utilisateurs : Admin & Médecins
-    const adminUser = await User.create({
+    await User.create({
       name: 'Amine Mansour',
       email: 'admin@medilaw.ai',
       password: 'Password123!',

@@ -51,7 +51,7 @@ function sh(cmd, args, { cwd = ROOT, env = process.env, log } = {}) {
 }
 
 function hasCommand(cmd, args = ['--version']) {
-  const r = spawnSync(cmd, args, { shell: IS_WIN, encoding: 'utf8' });
+  const r = IS_WIN ? spawnSync([cmd, ...args].join(' '), { shell: true, encoding: 'utf8' }) : spawnSync(cmd, args, { encoding: 'utf8' });
   return r.status === 0;
 }
 
@@ -63,7 +63,7 @@ function pythonExe() {
   for (const [cmd, args] of [['py', ['-3.12']], ['python3', []], ['python', []]]) {
     if (!hasCommand(cmd, [...args, '-m', 'pip', '--version'])) continue;
     console.log('  → création de ai-service/.venv …');
-    spawnSync(cmd, [...args, '-m', 'venv', path.join(ROOT, 'ai-service', '.venv')], { shell: IS_WIN, stdio: 'inherit' });
+    spawnSync([cmd, ...args, '-m', 'venv', `"${path.join(ROOT, 'ai-service', '.venv')}"`].join(' '), { shell: true, stdio: 'inherit' });
     spawnSync(venv, ['-m', 'pip', 'install', '-q', '-r', 'requirements-dev.txt'], { cwd: path.join(ROOT, 'ai-service'), stdio: 'inherit' });
     return venv;
   }

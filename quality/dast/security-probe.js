@@ -12,7 +12,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const BASE = process.argv[2] || process.env.QA_BACKEND_URL || 'http://localhost:5050';
+const BASE = process.argv[2] || process.env.QA_BACKEND_URL || 'http://127.0.0.1:5050';
 const checks = [];
 
 async function check(owasp, name, fn) {

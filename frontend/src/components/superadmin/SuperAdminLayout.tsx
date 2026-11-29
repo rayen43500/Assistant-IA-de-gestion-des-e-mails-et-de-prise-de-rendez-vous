@@ -21,7 +21,16 @@ interface SuperAdminLayoutProps {
 }
 
 export const SuperAdminLayout: React.FC<SuperAdminLayoutProps> = ({ onExitSuperAdmin, onLogout }) => {
-  const [currentTab, setCurrentTab] = useState<SuperAdminTabId>('dashboard');
+  const [currentTab, setCurrentTab] = useState<SuperAdminTabId>(() => {
+    try {
+      const tab = sessionStorage.getItem('medilaw_admin_tab');
+      if (tab) {
+        sessionStorage.removeItem('medilaw_admin_tab');
+        return tab as SuperAdminTabId;
+      }
+    } catch { /* stockage indisponible */ }
+    return 'dashboard';
+  });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (

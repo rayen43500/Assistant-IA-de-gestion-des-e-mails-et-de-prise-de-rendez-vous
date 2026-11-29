@@ -12,8 +12,9 @@
 import fs from 'fs';
 import path from 'path';
 import { encryptData, decryptData } from './cryptoService.js';
+import { dataFile } from '../config/paths.js';
 
-export const CONFIG_FILE_PATH = path.resolve(process.env.INTEGRATIONS_CONFIG_PATH || 'data/integrations_config.json');
+export const CONFIG_FILE_PATH = process.env.INTEGRATIONS_CONFIG_PATH ? path.resolve(process.env.INTEGRATIONS_CONFIG_PATH) : dataFile('integrations_config.json');
 
 export const GOOGLE_SCOPES = [
   'https://www.googleapis.com/auth/userinfo.email',
@@ -24,6 +25,9 @@ export const GOOGLE_SCOPES = [
   'https://www.googleapis.com/auth/calendar.freebusy',
 ];
 
+/* eslint-disable security/detect-non-literal-fs-filename --
+   CONFIG_FILE_PATH est fixé au démarrage (constante ou variable d'environnement du serveur),
+   jamais dérivé d'une requête HTTP : pas de traversée de répertoire possible. */
 export function readIntegrationsConfig() {
   try {
     if (fs.existsSync(CONFIG_FILE_PATH)) {
@@ -50,6 +54,7 @@ export function writeIntegrationsConfig(partial = {}) {
   fs.writeFileSync(CONFIG_FILE_PATH, JSON.stringify(updated, null, 2), 'utf8');
   return updated;
 }
+/* eslint-enable security/detect-non-literal-fs-filename */
 
 /**
  * Identifiants OAuth : variables d'environnement prioritaires, puis fichier de config.
@@ -118,6 +123,9 @@ export function storeGmailTokens({ accessToken, refreshToken, expiresIn, scope, 
     googleWorkspace: {
       doctorEmail: accountEmail || cfg.doctorEmail,
       connectionStatus: 'CONNECTED',
+      // Date de connexion de la boîte (conservée lors des simples rafraîchissements de jeton) :
+      // seuls les e-mails reçus après cette date sont traités par l'IA.
+      connectedAt: cfg.connectionStatus === 'CONNECTED' && cfg.connectedAt ? cfg.connectedAt : new Date().toISOString(),
       isConfigured: true,
       encryptedTokens: encryptData(tokens),
       tokenExpiry: tokens.expiryDate,

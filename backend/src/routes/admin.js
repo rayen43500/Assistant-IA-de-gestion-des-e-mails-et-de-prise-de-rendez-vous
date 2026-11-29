@@ -49,7 +49,14 @@ function refreshHealth() {
   return healthRefresh;
 }
 async function servicesHealth() {
-  if (!healthCache.value) return refreshHealth(); // tout premier appel
+  if (!healthCache.value) {
+    // Vérification encore en cours : on n'attend pas les services externes
+    refreshHealth().catch(() => {});
+    return {
+      ai: { status: 'DEGRADED', error: 'Vérification en cours…' },
+      n8n: { up: false, pending: true },
+    };
+  }
   if (Date.now() - healthCache.at > HEALTH_TTL_MS) refreshHealth().catch(() => {}); // rafraîchi en arrière-plan
   return healthCache.value;
 }
