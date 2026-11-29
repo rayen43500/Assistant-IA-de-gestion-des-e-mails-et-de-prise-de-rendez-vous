@@ -5,7 +5,7 @@ import mongoose from 'mongoose';
  * Cycle de vie : TRIALING → ACTIVE ⇄ PAST_DUE → CANCELED
  */
 const SubscriptionSchema = new mongoose.Schema({
-  clinicId: { type: mongoose.Schema.Types.ObjectId, ref: 'Clinic', required: true, index: true },
+  clinicId: { type: mongoose.Schema.Types.ObjectId, ref: 'Clinic', required: true },
   plan: { type: String, enum: ['STARTER', 'PRO', 'ENTERPRISE'], required: true },
   billingCycle: { type: String, enum: ['MONTHLY', 'YEARLY'], default: 'MONTHLY' },
   priceTND: { type: Number, required: true, min: 0 },
@@ -22,7 +22,7 @@ const SubscriptionSchema = new mongoose.Schema({
 // Un seul abonnement non résilié par cabinet
 SubscriptionSchema.index(
   { clinicId: 1 },
-  { unique: true, partialFilterExpression: { status: { $in: ['TRIALING', 'ACTIVE', 'PAST_DUE'] } } },
+  { name: 'one_open_subscription_per_clinic', unique: true, partialFilterExpression: { status: { $in: ['TRIALING', 'ACTIVE', 'PAST_DUE'] } } },
 );
 
 export default mongoose.model('Subscription', SubscriptionSchema);

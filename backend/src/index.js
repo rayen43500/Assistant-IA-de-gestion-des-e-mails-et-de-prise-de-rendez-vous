@@ -20,6 +20,7 @@ import publicBookingRoutes from './routes/publicBooking.js';
 import contactsRoutes from './routes/contacts.js';
 import scheduleRoutes from './routes/schedule.js';
 import adminRoutes from './routes/admin.js';
+import billingRoutes from './routes/billing.js';
 import { seedInitialData } from './config/seed.js';
 import { startGmailPolling } from './services/gmailPollingService.js';
 
@@ -87,6 +88,7 @@ app.use('/api/public', publicBookingRoutes);
 app.use('/api/contacts', contactsRoutes);
 app.use('/api/schedule', scheduleRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/billing', billingRoutes);
 
 // Route racine d'accueil API
 app.get('/', (req, res) => {
