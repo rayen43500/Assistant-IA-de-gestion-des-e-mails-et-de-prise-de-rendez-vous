@@ -42,3 +42,13 @@ ai-service/.venv/
 .pytest_cache/
 backend/coverage/
 quality/campagne-cmd.txt
+
+# LaTeX : fichiers intermediaires de compilation (main.pdf reste suivi)
+rapport/**/*.aux
+rapport/**/*.toc
+rapport/**/*.lof
+rapport/**/*.lot
+rapport/**/*.out
+rapport/**/*.synctex.gz
+rapport/**/*.fls
+rapport/**/*.fdb_latexmk
