@@ -64,6 +64,8 @@ const services = [
     port: 5000,
     cmd: nodeCmd,
     args: [path.join(rootDir, 'backend', 'src', 'index.js')],
+    // dotenv lit le .env du répertoire courant : backend/.env (identifiants Google, boîte centrale…)
+    cwd: path.join(rootDir, 'backend'),
     healthUrl: 'http://localhost:5000/health'
   },
   {
@@ -84,7 +86,7 @@ services.forEach(svc => {
   const quote = (a) => (/[\s&()]/.test(a) ? `"${a}"` : a);
   const command = isWindows ? [svc.cmd, ...svc.args].map(quote).join(' ') : svc.cmd;
   const proc = spawn(command, isWindows ? [] : svc.args, {
-    cwd: rootDir,
+    cwd: svc.cwd || rootDir,
     stdio: 'inherit',
     shell: isWindows,
     env: {
