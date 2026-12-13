@@ -52,12 +52,15 @@ export default function App() {
   useEffect(() => {
     // Vérification de la session enregistrée, puis chargement des données réelles
     checkConnection();
+    // Lien de gestion reçu par e-mail (?token=…) : l'espace patient invité doit rester ouvert
+    // même sans session (sinon la fin de restoreSession renvoyait vers la page d'accueil)
+    const guestLink = Boolean(new URLSearchParams(window.location.search).get('token'));
     restoreSession().then((ok) => {
       if (ok) {
         loadAllData();
         const role = useAppStore.getState().currentUser?.role;
         if (role === 'PATIENT') setPatientMode(true);
-      } else {
+      } else if (!guestLink) {
         setInAppMode(false);
       }
     });

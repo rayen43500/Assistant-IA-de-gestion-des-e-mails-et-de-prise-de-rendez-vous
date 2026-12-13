@@ -49,13 +49,15 @@ export const GuestAppointmentManagementModal: React.FC<GuestAppointmentManagemen
     setError(null);
     try {
       const data = await apiGetPublicBookingByToken(tok.trim());
-      if (data?.appointment) {
-        setAppointment(data.appointment);
+      // L'API renvoie le rendez-vous directement ({ id, date, timeSlot, doctor, ... })
+      const found = data?.appointment || (data?.id ? data : null);
+      if (found) {
+        setAppointment(found);
       } else {
         setError('Rendez-vous introuvable ou jeton expiré.');
       }
     } catch (e: any) {
-      setError(e.response?.data?.error || 'Jeton de gestion invalide ou rendez-vous introuvable.');
+      setError(e.response?.data?.message || e.response?.data?.error || 'Jeton de gestion invalide ou rendez-vous introuvable.');
     } finally {
       setLoading(false);
     }
@@ -77,7 +79,7 @@ export const GuestAppointmentManagementModal: React.FC<GuestAppointmentManagemen
     } catch (e: any) {
       showToast({
         title: 'Erreur d’annulation',
-        message: e.response?.data?.error || 'Impossible d’annuler le rendez-vous.',
+        message: e.response?.data?.message || e.response?.data?.error || 'Impossible d’annuler le rendez-vous.',
         type: 'danger'
       });
     } finally {
@@ -212,7 +214,7 @@ export const GuestAppointmentManagementModal: React.FC<GuestAppointmentManagemen
                 <div className="flex items-center gap-3 text-slate-700">
                   <MapPin className="w-4 h-4 text-[#2563EB] shrink-0" />
                   <span className="font-semibold">Adresse :</span>
-                  <span>{appointment.doctor?.clinic || 'Cabinet Médical MediLawAI, Tunis'}</span>
+                  <span>{appointment.clinic?.name || appointment.doctor?.clinic || 'Cabinet Médical MediLawAI, Tunis'}</span>
                 </div>
                 <div className="flex items-center gap-3 text-slate-700">
                   <User className="w-4 h-4 text-[#2563EB] shrink-0" />
