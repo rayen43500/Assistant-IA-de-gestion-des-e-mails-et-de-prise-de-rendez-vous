@@ -12,8 +12,10 @@ import { encryptData } from '../services/cryptoService.js';
 
 export const seedInitialData = async () => {
   try {
-    const clinicCount = await Clinic.countDocuments();
-    if (clinicCount > 0) {
+    // On teste les comptes : une base dont les utilisateurs ont été supprimés
+    // (cabinet resté seul) doit être réinitialisée, sinon plus personne ne peut se connecter.
+    const userCount = await User.countDocuments();
+    if (userCount > 0) {
       console.log('[Seed] La base de données contient déjà des données. Aucun réensemencement nécessaire.');
       return;
     }
