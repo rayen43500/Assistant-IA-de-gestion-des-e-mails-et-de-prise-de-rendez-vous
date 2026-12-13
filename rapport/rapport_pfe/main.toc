@@ -1,34 +1,143 @@
 \@ifundefined {etoctocstyle}{\let \etoc@startlocaltoc \@gobble \let \etoc@settocdepth \@gobble \let \etoc@depthtag \@gobble \let \etoc@setlocaltop \@gobble \let \etoc@setlocaltopname \@gobble }{}
 \babel@toc {french}{}\relax 
-\contentsline {chapter}{\numberline {1}Cadre général du projet}{1}{chapter.1}%
+\contentsline {chapter}{Introduction générale}{1}{chapter*.5}%
+\contentsline {chapter}{\numberline {1}Cadre général du projet}{3}{chapter.1}%
 \etoc@startlocaltoc {2}
-\contentsline {section}{Introduction}{2}{etoc@tocid.2}%
-\contentsline {section}{\numberline {1.1}Contexte général}{2}{section.1.1}%
-\contentsline {section}{\numberline {1.2}Présentation du projet}{2}{section.1.2}%
-\contentsline {subsection}{\numberline {1.2.1}Cadre général}{2}{subsection.1.2.1}%
-\contentsline {subsection}{\numberline {1.2.2}Description du projet}{3}{subsection.1.2.2}%
-\contentsline {subsection}{\numberline {1.2.3}Étude de l'existant}{3}{subsection.1.2.3}%
-\contentsline {subsection}{\numberline {1.2.4}Problématique}{5}{subsection.1.2.4}%
-\contentsline {subsection}{\numberline {1.2.5}Solution proposée}{5}{subsection.1.2.5}%
-\contentsline {section}{\numberline {1.3}Présentation de la méthodologie de travail}{6}{section.1.3}%
-\contentsline {subsection}{\numberline {1.3.1}Formalisme de modélisation}{6}{subsection.1.3.1}%
-\contentsline {subsection}{\numberline {1.3.2}Méthodologie adoptée}{6}{subsection.1.3.2}%
-\contentsline {section}{Conclusion}{8}{figure.caption.10}%
-\contentsline {chapter}{\numberline {2}Analyse et spécification des besoins}{9}{chapter.2}%
+\contentsline {section}{Introduction}{4}{etoc@tocid.2}%
+\contentsline {section}{\numberline {1.1}Contexte général}{4}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Présentation du projet}{4}{section.1.2}%
+\contentsline {subsection}{\numberline {1.2.1}Cadre général}{4}{subsection.1.2.1}%
+\contentsline {subsection}{\numberline {1.2.2}Description du projet}{5}{subsection.1.2.2}%
+\contentsline {subsection}{\numberline {1.2.3}Étude de l'existant}{6}{subsection.1.2.3}%
+\contentsline {subsection}{\numberline {1.2.4}Problématique}{7}{subsection.1.2.4}%
+\contentsline {subsection}{\numberline {1.2.5}Solution proposée}{8}{subsection.1.2.5}%
+\contentsline {subsection}{\numberline {1.2.6}Cahier des charges et périmètre du projet}{9}{subsection.1.2.6}%
+\contentsline {section}{\numberline {1.3}Présentation de la méthodologie de travail}{11}{section.1.3}%
+\contentsline {subsection}{\numberline {1.3.1}Formalisme de modélisation}{11}{subsection.1.3.1}%
+\contentsline {subsection}{\numberline {1.3.2}Méthodologie adoptée}{12}{subsection.1.3.2}%
+\contentsline {section}{Conclusion}{14}{figure.caption.9}%
+\contentsline {chapter}{\numberline {2}Analyse et spécification des besoins}{15}{chapter.2}%
 \etoc@startlocaltoc {3}
-\contentsline {section}{Introduction}{10}{etoc@tocid.3}%
-\contentsline {section}{\numberline {2.1}Spécification des besoins}{10}{section.2.1}%
-\contentsline {subsection}{\numberline {2.1.1}Identification des acteurs}{10}{subsection.2.1.1}%
-\contentsline {subsection}{\numberline {2.1.2}Spécification des besoins fonctionnels par acteur}{10}{subsection.2.1.2}%
-\contentsline {subsubsection}{\numberline {2.1.2.1}Le Secrétaire}{10}{subsubsection.2.1.2.1}%
-\contentsline {subsubsection}{\numberline {2.1.2.2}Le Praticien}{11}{subsubsection.2.1.2.2}%
-\contentsline {subsubsection}{\numberline {2.1.2.3}L'Administrateur}{11}{subsubsection.2.1.2.3}%
-\contentsline {subsubsection}{\numberline {2.1.2.4}Le Moteur de workflows}{11}{subsubsection.2.1.2.4}%
-\contentsline {subsection}{\numberline {2.1.3}Les besoins non fonctionnels}{12}{subsection.2.1.3}%
-\contentsline {section}{\numberline {2.2}Diagramme de cas d'utilisation global}{12}{section.2.2}%
-\contentsline {section}{\numberline {2.3}Diagramme de classes global}{13}{section.2.3}%
-\contentsline {section}{\numberline {2.4}Structure et découpage du projet}{15}{section.2.4}%
-\contentsline {subsection}{\numberline {2.4.1}Le Backlog du Produit global}{15}{subsection.2.4.1}%
-\contentsline {subsection}{\numberline {2.4.2}Planification des releases}{19}{subsection.2.4.2}%
-\contentsline {section}{Conclusion}{19}{table.2.4}%
-\contentsline {chapter}{Webographie}{20}{section*.13}%
+\contentsline {section}{Introduction}{16}{etoc@tocid.3}%
+\contentsline {section}{\numberline {2.1}Spécification des besoins}{16}{section.2.1}%
+\contentsline {subsection}{\numberline {2.1.1}Identification des acteurs}{16}{subsection.2.1.1}%
+\contentsline {subsection}{\numberline {2.1.2}Spécification des besoins fonctionnels par acteur}{17}{subsection.2.1.2}%
+\contentsline {subsubsection}{\numberline {2.1.2.1}Le praticien}{17}{subsubsection.2.1.2.1}%
+\contentsline {subsubsection}{\numberline {2.1.2.2}L'administrateur de cabinet et le super-administrateur}{17}{subsubsection.2.1.2.2}%
+\contentsline {subsubsection}{\numberline {2.1.2.3}Le patient ou client et le visiteur}{18}{subsubsection.2.1.2.3}%
+\contentsline {subsubsection}{\numberline {2.1.2.4}Le moteur de workflows et Google}{18}{subsubsection.2.1.2.4}%
+\contentsline {subsection}{\numberline {2.1.3}Les besoins non fonctionnels}{18}{subsection.2.1.3}%
+\contentsline {section}{\numberline {2.2}Diagramme de cas d'utilisation global}{19}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Diagramme de classes global}{20}{section.2.3}%
+\contentsline {section}{\numberline {2.4}Structure et découpage du projet}{24}{section.2.4}%
+\contentsline {subsection}{\numberline {2.4.1}Backlog du produit global}{24}{subsection.2.4.1}%
+\contentsline {subsection}{\numberline {2.4.2}Planification des releases}{28}{subsection.2.4.2}%
+\contentsline {section}{Conclusion}{29}{table.2.4}%
+\contentsline {chapter}{\numberline {3}Environnement de travail}{30}{chapter.3}%
+\etoc@startlocaltoc {4}
+\contentsline {section}{Introduction}{31}{etoc@tocid.4}%
+\contentsline {section}{\numberline {3.1}Architecture logicielle}{31}{section.3.1}%
+\contentsline {subsection}{\numberline {3.1.1}Description de l'architecture monorepo}{31}{subsection.3.1.1}%
+\contentsline {subsection}{\numberline {3.1.2}Avantages de notre choix}{32}{subsection.3.1.2}%
+\contentsline {subsection}{\numberline {3.1.3}Architecture technique}{32}{subsection.3.1.3}%
+\contentsline {section}{\numberline {3.2}Outils et technologies}{34}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}Développement du frontend}{35}{subsection.3.2.1}%
+\contentsline {subsubsection}{\numberline {3.2.1.1}React et TypeScript}{35}{subsubsection.3.2.1.1}%
+\contentsline {subsubsection}{\numberline {3.2.1.2}Vite}{35}{subsubsection.3.2.1.2}%
+\contentsline {subsubsection}{\numberline {3.2.1.3}Tailwind CSS, Zustand et Axios}{35}{subsubsection.3.2.1.3}%
+\contentsline {subsection}{\numberline {3.2.2}Développement du backend}{35}{subsection.3.2.2}%
+\contentsline {subsubsection}{\numberline {3.2.2.1}Node.js et Express}{35}{subsubsection.3.2.2.1}%
+\contentsline {subsection}{\numberline {3.2.3}Intelligence artificielle}{36}{subsection.3.2.3}%
+\contentsline {subsubsection}{\numberline {3.2.3.1}Python et FastAPI}{36}{subsubsection.3.2.3.1}%
+\contentsline {subsubsection}{\numberline {3.2.3.2}scikit-learn}{36}{subsubsection.3.2.3.2}%
+\contentsline {subsection}{\numberline {3.2.4}Base de données et persistance}{36}{subsection.3.2.4}%
+\contentsline {subsubsection}{\numberline {3.2.4.1}MongoDB et Mongoose}{36}{subsubsection.3.2.4.1}%
+\contentsline {subsection}{\numberline {3.2.5}Authentification et sécurité}{36}{subsection.3.2.5}%
+\contentsline {subsubsection}{\numberline {3.2.5.1}JSON Web Token et bcrypt}{36}{subsubsection.3.2.5.1}%
+\contentsline {subsubsection}{\numberline {3.2.5.2}OAuth 2.0 et chiffrement AES-256-GCM}{37}{subsubsection.3.2.5.2}%
+\contentsline {subsubsection}{\numberline {3.2.5.3}Helmet et limitation du débit}{37}{subsubsection.3.2.5.3}%
+\contentsline {subsection}{\numberline {3.2.6}Automatisation des processus}{37}{subsection.3.2.6}%
+\contentsline {subsubsection}{\numberline {3.2.6.1}n8n}{37}{subsubsection.3.2.6.1}%
+\contentsline {subsection}{\numberline {3.2.7}DevOps, déploiement et supervision}{37}{subsection.3.2.7}%
+\contentsline {subsubsection}{\numberline {3.2.7.1}Docker et Docker Compose}{37}{subsubsection.3.2.7.1}%
+\contentsline {subsubsection}{\numberline {3.2.7.2}Git, GitHub et GitHub Actions}{38}{subsubsection.3.2.7.2}%
+\contentsline {subsubsection}{\numberline {3.2.7.3}Outils de la campagne de tests qualité}{38}{subsubsection.3.2.7.3}%
+\contentsline {subsubsection}{\numberline {3.2.7.4}Trivy}{38}{subsubsection.3.2.7.4}%
+\contentsline {subsubsection}{\numberline {3.2.7.5}Render}{38}{subsubsection.3.2.7.5}%
+\contentsline {subsubsection}{\numberline {3.2.7.6}Prometheus et Grafana}{38}{subsubsection.3.2.7.6}%
+\contentsline {subsection}{\numberline {3.2.8}Récapitulatif des technologies}{39}{subsection.3.2.8}%
+\contentsline {subsection}{\numberline {3.2.9}Outils logiciels et collaboration}{39}{subsection.3.2.9}%
+\contentsline {section}{\numberline {3.3}Environnement de développement}{39}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}Environnement matériel}{40}{subsection.3.3.1}%
+\contentsline {section}{Conclusion}{40}{table.3.3}%
+\contentsline {chapter}{\numberline {4}Release 1 : Socle et traitement intelligent des e-mails}{41}{chapter.4}%
+\etoc@startlocaltoc {5}
+\contentsline {section}{Introduction}{42}{etoc@tocid.5}%
+\contentsline {section}{\numberline {4.1}Sprint 1 : Socle multi-cabinet, authentification et rôles}{42}{section.4.1}%
+\contentsline {subsection}{\numberline {4.1.1}Objectifs et backlog du sprint}{42}{subsection.4.1.1}%
+\contentsline {subsection}{\numberline {4.1.2}Diagramme de classes du Sprint 1}{43}{subsection.4.1.2}%
+\contentsline {subsection}{\numberline {4.1.3}Flux d'authentification et contrôle des accès}{43}{subsection.4.1.3}%
+\contentsline {subsection}{\numberline {4.1.4}Raffinement et description des cas d'utilisation}{44}{subsection.4.1.4}%
+\contentsline {subsection}{\numberline {4.1.5}Tests et validation du sprint}{48}{subsection.4.1.5}%
+\contentsline {section}{\numberline {4.2}Sprint 2 : Ingestion, routage et analyse des e-mails}{49}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}Objectifs et backlog du sprint}{49}{subsection.4.2.1}%
+\contentsline {subsection}{\numberline {4.2.2}Diagramme de classes du Sprint 2}{50}{subsection.4.2.2}%
+\contentsline {subsection}{\numberline {4.2.3}Conception du routeur central des e-mails}{51}{subsection.4.2.3}%
+\contentsline {subsection}{\numberline {4.2.4}Conception du moteur d'analyse des messages}{52}{subsection.4.2.4}%
+\contentsline {subsubsection}{\numberline {4.2.4.1}Classement par ordre de priorité}{52}{subsubsection.4.2.4.1}%
+\contentsline {subsubsection}{\numberline {4.2.4.2}Extraction des informations}{53}{subsubsection.4.2.4.2}%
+\contentsline {subsubsection}{\numberline {4.2.4.3}Décision de réservation}{54}{subsubsection.4.2.4.3}%
+\contentsline {subsubsection}{\numberline {4.2.4.4}Traitement des urgences et choix du statut}{54}{subsubsection.4.2.4.4}%
+\contentsline {subsubsection}{\numberline {4.2.4.5}Fonctionnement en mode dégradé et limites}{55}{subsubsection.4.2.4.5}%
+\contentsline {subsection}{\numberline {4.2.5}Raffinement et description des cas d'utilisation}{55}{subsection.4.2.5}%
+\contentsline {subsection}{\numberline {4.2.6}Tests et validation du sprint}{58}{subsection.4.2.6}%
+\contentsline {section}{\numberline {4.3}Implémentation}{61}{section.4.3}%
+\contentsline {section}{Conclusion}{67}{figure.caption.31}%
+\contentsline {chapter}{\numberline {5}Release 2 : Rendez-vous, réservation en ligne et intégrations}{68}{chapter.5}%
+\etoc@startlocaltoc {6}
+\contentsline {section}{Introduction}{69}{etoc@tocid.6}%
+\contentsline {section}{\numberline {5.1}Sprint 3 : Agenda, disponibilités et réservation en ligne}{69}{section.5.1}%
+\contentsline {subsection}{\numberline {5.1.1}Objectifs et backlog du sprint}{69}{subsection.5.1.1}%
+\contentsline {subsection}{\numberline {5.1.2}Diagramme de classes du Sprint 3}{70}{subsection.5.1.2}%
+\contentsline {subsection}{\numberline {5.1.3}Conception du calcul des disponibilités}{70}{subsection.5.1.3}%
+\contentsline {subsection}{\numberline {5.1.4}Conception de la prévention des doubles réservations}{71}{subsection.5.1.4}%
+\contentsline {subsection}{\numberline {5.1.5}Conception de la réservation sans compte}{72}{subsection.5.1.5}%
+\contentsline {subsection}{\numberline {5.1.6}Raffinement et description des cas d'utilisation}{73}{subsection.5.1.6}%
+\contentsline {subsection}{\numberline {5.1.7}Tests et validation du sprint}{76}{subsection.5.1.7}%
+\contentsline {section}{\numberline {5.2}Sprint 4 : Automatisation et intégrations}{78}{section.5.2}%
+\contentsline {subsection}{\numberline {5.2.1}Objectifs et backlog du sprint}{78}{subsection.5.2.1}%
+\contentsline {subsection}{\numberline {5.2.2}Intégration des comptes Google}{78}{subsection.5.2.2}%
+\contentsline {subsection}{\numberline {5.2.3}Architecture des automatisations}{80}{subsection.5.2.3}%
+\contentsline {subsection}{\numberline {5.2.4}Conception des workflows}{80}{subsection.5.2.4}%
+\contentsline {subsubsection}{\numberline {5.2.4.1}Workflow 0 : test de bout en bout}{80}{subsubsection.5.2.4.1}%
+\contentsline {subsubsection}{\numberline {5.2.4.2}Workflow 1 : ingestion d'un e-mail externe}{81}{subsubsection.5.2.4.2}%
+\contentsline {subsubsection}{\numberline {5.2.4.3}Workflow 2 : rappel des rendez-vous la veille}{81}{subsubsection.5.2.4.3}%
+\contentsline {subsubsection}{\numberline {5.2.4.4}Workflows 3 à 5 : agenda, urgences et journal des traitements}{81}{subsubsection.5.2.4.4}%
+\contentsline {subsection}{\numberline {5.2.5}Raffinement et description des cas d'utilisation}{81}{subsection.5.2.5}%
+\contentsline {subsection}{\numberline {5.2.6}Tests et validation du sprint}{84}{subsection.5.2.6}%
+\contentsline {section}{\numberline {5.3}Implémentation}{85}{section.5.3}%
+\contentsline {section}{Conclusion}{95}{figure.caption.50}%
+\contentsline {chapter}{\numberline {6}Release 3 : Base de connaissances, administration et déploiement}{96}{chapter.6}%
+\etoc@startlocaltoc {7}
+\contentsline {section}{Introduction}{97}{etoc@tocid.7}%
+\contentsline {section}{\numberline {6.1}Sprint 5 : Base de connaissances, paramétrage, facturation et traçabilité}{97}{section.6.1}%
+\contentsline {subsection}{\numberline {6.1.1}Objectifs et backlog du sprint}{97}{subsection.6.1.1}%
+\contentsline {subsection}{\numberline {6.1.2}Diagramme de classes du Sprint 5}{98}{subsection.6.1.2}%
+\contentsline {subsection}{\numberline {6.1.3}Conception de la base de connaissances}{98}{subsection.6.1.3}%
+\contentsline {subsection}{\numberline {6.1.4}Conception de la facturation}{99}{subsection.6.1.4}%
+\contentsline {subsection}{\numberline {6.1.5}Paramétrage et traçabilité}{100}{subsection.6.1.5}%
+\contentsline {subsection}{\numberline {6.1.6}Raffinement et description des cas d'utilisation}{101}{subsection.6.1.6}%
+\contentsline {subsection}{\numberline {6.1.7}Tests et validation du sprint}{103}{subsection.6.1.7}%
+\contentsline {section}{\numberline {6.2}Implémentation}{104}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Sprint 6 : Tests, déploiement et supervision}{111}{section.6.3}%
+\contentsline {subsection}{\numberline {6.3.1}Objectifs et backlog du sprint}{111}{subsection.6.3.1}%
+\contentsline {subsection}{\numberline {6.3.2}Stratégie et bilan des tests}{112}{subsection.6.3.2}%
+\contentsline {subsection}{\numberline {6.3.3}Expérimentation d'un classifieur par apprentissage automatique}{113}{subsection.6.3.3}%
+\contentsline {subsection}{\numberline {6.3.4}Conteneurisation}{114}{subsection.6.3.4}%
+\contentsline {subsection}{\numberline {6.3.5}Intégration continue}{114}{subsection.6.3.5}%
+\contentsline {subsection}{\numberline {6.3.6}Déploiement}{115}{subsection.6.3.6}%
+\contentsline {subsection}{\numberline {6.3.7}Supervision}{115}{subsection.6.3.7}%
+\contentsline {subsection}{\numberline {6.3.8}Tests et validation du sprint}{115}{subsection.6.3.8}%
+\contentsline {section}{Conclusion}{117}{figure.caption.64}%
+\contentsline {chapter}{Conclusion générale et perspectives}{118}{chapter*.65}%
+\contentsline {chapter}{Webographie}{119}{section*.66}%
