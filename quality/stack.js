@@ -93,6 +93,7 @@ export function backendEnv(extra = {}) {
     CORS_ORIGIN: `${QA.frontendUrl},http://localhost:${QA.frontendPort}`,
     FRONTEND_URL: QA.frontendUrl,
     RATE_LIMIT_MAX: '100000',
+    AUTH_RATE_LIMIT_MAX: '100000',
     EMAIL_SENDING_DISABLED: 'true',
     N8N_NOTIFY_DISABLED: 'true',
     GMAIL_POLLING_DISABLED: 'true',

@@ -56,11 +56,23 @@ app.use(express.json({ limit: '2mb' }));
 app.use(morgan('dev'));
 
 // Rate Limiting (Protection contre attaques brute-force / DoS)
+// Limite générale : une session de l'application (tableaux de bord, rafraîchissements)
+// émet plusieurs centaines de requêtes ; 150 bloquait un praticien en usage normal.
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: parseInt(process.env.RATE_LIMIT_MAX, 10) || 150,
+  max: parseInt(process.env.RATE_LIMIT_MAX, 10) || 1000,
+  standardHeaders: true,
   message: { message: 'Trop de requêtes effectuées depuis cette IP, veuillez réessayer plus tard.' },
 });
+// Limite stricte sur l'authentification : seules les tentatives échouées sont comptées (force brute)
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: parseInt(process.env.AUTH_RATE_LIMIT_MAX, 10) || 20,
+  skipSuccessfulRequests: true,
+  standardHeaders: true,
+  message: { message: 'Trop de tentatives de connexion. Réessayez dans quelques minutes.' },
+});
+app.use(['/api/auth/login', '/api/auth/register'], authLimiter);
 app.use('/api', limiter);
 
 // Middleware de comptage Prometheus
