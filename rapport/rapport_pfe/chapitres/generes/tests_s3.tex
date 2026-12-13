@@ -1,0 +1,28 @@
+TEST-48 & Vérification d'un créneau libre. & available = true. & true. & Réussi \\ \hline
+TEST-49 & Création d'un rendez-vous. & 201, CONFIRMED. & 201, CONFIRMED. & Réussi \\ \hline
+TEST-50 & Vérification d'un créneau occupé. & false. & false. & Réussi \\ \hline
+TEST-51 & Création sur un créneau réservé. & 409. & 409. & Réussi \\ \hline
+TEST-52 & Cinq créations simultanées. & Un seul créé. & \acorriger{Un seul créé}. & \acorriger{Réussi} \\ \hline
+TEST-53 & Agenda d'une journée. & Rendez-vous triés. & \acorriger{Rendez-vous triés}. & \acorriger{Réussi} \\ \hline
+TEST-54 & Annulation. & CANCELLED. & CANCELLED. & Réussi \\ \hline
+TEST-55 & Réservation du créneau libéré. & 201. & 201. & Réussi \\ \hline
+TEST-56 & Annulation d'un rendez-vous inexistant. & 404. & 404. & Réussi \\ \hline
+TEST-57 & Création sans authentification. & 401. & 401. & Réussi \\ \hline
+TEST-58 & Même horaire dans l'agenda d'un autre praticien. & 201. & 201. & Réussi \\ \hline
+TEST-59 & Isolation de l'agenda. & 0 rendez-vous du cabinet A. & 0. & Réussi \\ \hline
+TEST-60 & Calcul des créneaux d'un praticien (lundi). & Créneaux de 30 min, pause 12~h~30-14~h exclue. & 200, 11/18 libres, 0 libre(s) pendant la pause. & Réussi \\ \hline
+TEST-61 & Calcul des créneaux un dimanche. & Cabinet fermé. & false, Le cabinet est fermé le dimanche.. & Réussi \\ \hline
+TEST-62 & Calcul des créneaux un jour de congé. & Aucun créneau. & false, Le praticien est en congé ou indisponible à cette date.. & Réussi \\ \hline
+TEST-63 & Liste publique des praticiens (sans compte). & Praticiens actifs. & 200, 5 praticien(s). & Réussi \\ \hline
+TEST-64 & Créneaux publics d'un praticien. & Créneaux libres. & 200, 15 libres. & Réussi \\ \hline
+TEST-65 & Réservation sans compte par un patient. & 201, confirmé, jeton de gestion. & 201, jeton émis. & Réussi \\ \hline
+TEST-66 & Création du patient et du lien praticien-patient. & Patient et lien créés. & patient créé, lien créé. & Réussi \\ \hline
+TEST-67 & Renvoi de la même réservation (clé d'idempotence). & Même rendez-vous, pas de doublon. & 200, rejeu : true. & Réussi \\ \hline
+TEST-68 & Réservation publique d'un créneau déjà pris. & 409. & 409. & Réussi \\ \hline
+TEST-69 & Consultation du rendez-vous par lien de gestion. & 200. & 200, CONFIRMED. & Réussi \\ \hline
+TEST-70 & Annulation par le patient via son lien. & CANCELLED. & 200, CANCELLED. & Réussi \\ \hline
+TEST-71 & Lien de gestion inconnu. & 404. & 404. & Réussi \\ \hline
+TEST-72 & Réservation publique incomplète. & 400. & 400. & Réussi \\ \hline
+TEST-73 & Réservation publique hors des horaires (3~h). & Refusée. & 409. & Réussi \\ \hline
+TEST-74 & Réservation publique un dimanche (cabinet fermé). & Refusée. & 409. & Réussi \\ \hline
+TEST-75 & Réservation dans l'agenda d'un collègue. & 403. & 403. & Réussi \\ \hline

@@ -1,0 +1,347 @@
+%% ==================================================================
+%%  CHAPITRE 3 -- ENVIRONNEMENT DE TRAVAIL
+%% ==================================================================
+\chapter{Environnement de travail}
+\planchapitre
+
+
+\sectionsansnum{Introduction}
+
+Ce chapitre présente l'environnement de travail du projet : l'architecture logicielle et technique, puis les outils et technologies utilisés, chacun avec la justification de son choix, et enfin l'environnement de développement de l'équipe.
+
+
+\section{Architecture logicielle}
+
+Pour séparer clairement les responsabilités tout en facilitant le travail en parallèle des quatre membres de l'équipe, nous avons adopté une architecture composée de \textbf{services indépendants}, regroupés dans un \textbf{dépôt unique} (monorepo). Chaque service possède son propre langage, ses propres dépendances et sa propre image Docker, mais l'ensemble du projet est versionné, testé et déployé à partir d'un même dépôt.
+
+
+\subsection{Description de l'architecture monorepo}
+
+Contrairement à une organisation multi-dépôts où chaque partie du projet est maintenue séparément, l'architecture monorepo regroupe l'ensemble du code source dans un seul espace de travail. La figure~\ref{fig:arborescence} présente l'organisation du dépôt.
+
+\begin{figure}[H]
+\centering
+\small
+\fbox{\begin{minipage}{0.9\textwidth}
+\vspace{2pt}
+\begin{tabular}{@{}l@{\hspace{1cm}}l@{}}
+\texttt{/} & \\
+\texttt{\quad frontend/} & Interface web (React, TypeScript, Vite) \\
+\texttt{\quad\quad src/components/} & Écrans des trois espaces (super-admin, praticien, patient) \\
+\texttt{\quad\quad src/services/} & Client HTTP vers l'API \\
+\texttt{\quad\quad src/stores/} & État global de l'interface \\
+\texttt{\quad backend/} & API REST (Node.js, Express) \\
+\texttt{\quad\quad src/models/} & Schémas des collections MongoDB \\
+\texttt{\quad\quad src/routes/} & Points d'accès de l'API, par ressource (dont administration et agenda) \\
+\texttt{\quad\quad src/middleware/} & Authentification et contrôle des rôles \\
+\texttt{\quad\quad src/services/} & Routeur des e-mails, réservation, agenda, Google, n8n \\
+\texttt{\quad\quad tests/} & Tests unitaires, d'intégration et de fiabilité \\
+\texttt{\quad ai-service/} & Service d'analyse des messages (Python, FastAPI) \\
+\texttt{\quad n8n/workflows/} & Définitions des six workflows d'automatisation \\
+\texttt{\quad quality/} & Campagne de tests qualité ISO/IEC 25010 \\
+\texttt{\quad scripts/} & Démarrage local et contrôle de santé des services \\
+\texttt{\quad monitoring/} & Configuration de Prometheus \\
+\texttt{\quad .github/workflows/} & Pipeline d'intégration continue \\
+\texttt{\quad docker-compose.yml} & Orchestration locale de l'ensemble des services \\
+\texttt{\quad render.yaml} & Configuration du déploiement de l'API \\
+\end{tabular}
+\vspace{2pt}
+\end{minipage}}
+\caption{Organisation du dépôt du projet}\label{fig:arborescence}
+\end{figure}
+
+Le backend adopte une organisation en couches : les \textbf{modèles} décrivent la structure des données, les \textbf{routes} portent la logique de chaque ressource (authentification, e-mails et routage Gmail, rendez-vous, réservation publique, intégrations, base de connaissances, facturation, cabinet), les \textbf{middlewares} centralisent le contrôle d'accès, et une couche de \textbf{services} regroupe les traitements partagés : appels au service d'intelligence artificielle, recherche documentaire de l'assistant, facturation et prestataires de paiement, calcul des disponibilités, échanges avec Google Calendar et chiffrement des identifiants. L'analyse des messages est, quant à elle, volontairement isolée dans un service distinct, écrit en Python, langage de référence du traitement automatique du langage.
+
+
+\subsection{Avantages de notre choix}
+
+Cette architecture a apporté plusieurs avantages au cours du développement :
+
+\begin{itemize}
+  \item \textbf{Travail en parallèle} : chaque membre de l'équipe peut faire évoluer un service sans bloquer les autres, les échanges entre services étant définis par des contrats d'API.
+  \item \textbf{Choix du langage adapté à chaque besoin} : JavaScript pour l'interface et l'API, Python pour l'analyse des messages.
+  \item \textbf{Résilience} : l'API ne dépend pas de la disponibilité du service d'IA ; en cas de panne de ce dernier, elle bascule en mode dégradé au lieu de s'interrompre.
+  \item \textbf{Cohérence et traçabilité} : un seul dépôt regroupe le code, les workflows, la configuration de supervision et le pipeline d'intégration continue, ce qui garantit que ces éléments évoluent ensemble.
+  \item \textbf{Déploiement indépendant} : chaque service dispose de sa propre image Docker et peut être construit, testé et redéployé séparément.
+\end{itemize}
+
+En contrepartie, cette architecture multiplie les composants à configurer et à superviser, et rend nécessaire une orchestration commune, assurée dans notre cas par Docker Compose.
+
+
+\subsection{Architecture technique}
+
+La figure~\ref{fig:architecture} présente l'architecture technique de la solution telle que décrite dans le fichier d'orchestration du projet.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\footnotesize,
+  svc/.style={draw,thick,rounded corners=3pt,align=center,text width=3.2cm,minimum height=1.35cm,fill=bandeau!8},
+  ext/.style={draw,thick,dashed,rounded corners=3pt,align=center,text width=3.0cm,minimum height=1.1cm,fill=gray!8},
+  db/.style={draw,thick,cylinder,shape border rotate=90,aspect=0.25,align=center,minimum width=2.6cm,minimum height=1.5cm,fill=orange!10},
+  fl/.style={-{Stealth[length=2mm]},thick},
+  lab/.style={font=\scriptsize,fill=white,inner sep=1.5pt}]
+  %% Conteneurs
+  \node[svc] (front) at (0,0) {\textbf{Frontend}\\React, Vite\\servi par Nginx\\\textit{port 5173}};
+  \node[svc] (back) at (6.6,0) {\textbf{Backend}\\Node.js, Express\\API REST\\\textit{port 5000}};
+  \node[svc] (ai) at (13.2,0) {\textbf{Service IA}\\Python, FastAPI\\\textit{port 8000}};
+  \node[db] (mongo) at (6.6,-3.4) {\textbf{MongoDB 7}\\\textit{port 27017}};
+  \node[svc] (n8n) at (13.2,-3.4) {\textbf{n8n}\\moteur de workflows\\\textit{port 5678}};
+  \node[svc,fill=green!8] (prom) at (0,-3.4) {\textbf{Prometheus}\\collecte des métriques\\\textit{port 9090}};
+  \node[svc,fill=green!8] (graf) at (0,-6.2) {\textbf{Grafana}\\visualisation\\\textit{port 3000}};
+  %% Réseau Docker
+  \begin{scope}[on background layer]
+    \node[draw,dashed,rounded corners=6pt,inner sep=0.45cm,fit=(front)(ai)(mongo)(n8n)(prom)(graf),
+      label={[font=\small\bfseries,anchor=north east]north east:Docker Compose -- réseau \texttt{cabinet\_network}}] (net) {};
+  \end{scope}
+  %% Externes
+  \node[ext] (nav) at (0,2.8) {Navigateur\\(praticiens, administrateurs)};
+  \node[ext] (gext) at (13.2,-6.9) {Gmail, WhatsApp,\\Google Calendar};
+  \node[ext] (gapi) at (6.6,2.8) {API Google\\(OAuth, Gmail, Calendar)};
+  \node[ext] (pub) at (3.3,2.8) {Navigateur\\(patients, visiteurs)};
+  \draw[fl,<->] (back) -- node[lab,right]{OAuth, FreeBusy, événements, notifications} (gapi);
+  \draw[fl] (pub) -- node[lab,sloped,above]{HTTP} (front.north east);
+  %% Flux
+  \draw[fl] (nav) -- node[lab,right]{HTTP} (front);
+  \draw[fl] (front) -- node[lab,above]{REST / JSON + JWT} (back);
+  \draw[fl] (back) -- node[lab,above]{REST / JSON} (ai);
+  \draw[fl] (back) -- node[lab,right]{Mongoose} (mongo);
+  \draw[fl,<->] (n8n.north west) -- node[lab,sloped,above]{REST / JSON} (back.south east);
+  \draw[fl,<->] (n8n) -- node[lab,right]{API des services} (gext);
+  \draw[fl] (prom.north east) -- node[lab,sloped,above]{\texttt{GET /metrics}} (back.south west);
+  \draw[fl] (graf) -- node[lab,right]{requêtes} (prom);
+\end{tikzpicture}}
+\caption{Architecture technique de la solution}\label{fig:architecture}
+\end{figure}
+
+La partie \textbf{frontend} est développée avec \textbf{React} et \textbf{TypeScript} et construite par \textbf{Vite}. En production, les fichiers générés sont servis par un serveur \textbf{Nginx}. Elle réunit trois espaces partageant le même système graphique : l'espace d'administration de la plateforme, l'espace professionnel du praticien et l'espace patient, auxquels s'ajoute le portail public de réservation. L'interface communique avec l'API au moyen de requêtes HTTP qui transportent des données au format JSON et, pour les ressources protégées, un jeton d'authentification.
+
+Le \textbf{backend}, développé avec \textbf{Node.js} et \textbf{Express}, expose l'API REST de l'application. Il assure l'authentification, le contrôle des rôles, l'isolation des données par cabinet, la journalisation et l'accès à la base \textbf{MongoDB} par l'intermédiaire de \textbf{Mongoose}. Lorsqu'un e-mail doit être analysé, il interroge le \textbf{service d'IA}, développé en Python avec \textbf{FastAPI}, qui renvoie l'intention du message, le score de confiance, les informations extraites et un brouillon de réponse. Il communique par ailleurs directement avec les \textbf{API de Google} : autorisation OAuth des comptes des praticiens, réception des notifications Gmail, consultation des plages occupées et création d'événements dans Google Calendar.
+
+Le moteur de workflows \textbf{n8n} s'exécute dans un conteneur dédié. Il appelle les points d'accès internes de l'API, protégés par une clé partagée, pour transmettre les e-mails reçus, récupérer les rendez-vous à rappeler ou mettre à jour un rendez-vous synchronisé, et il interagit avec Gmail, WhatsApp et Google Calendar. En retour, l'API notifie n8n des événements métier (rendez-vous réservé, e-mail traité, urgence) au moyen de webhooks. Pour le développement sans Docker, des scripts de démarrage lancent l'ensemble des services, le service d'analyse étant alors remplacé par une réplique en JavaScript de ses règles. Enfin, \textbf{Prometheus} collecte périodiquement les métriques exposées par l'API, et \textbf{Grafana} permet de les visualiser.
+
+Le tableau~\ref{tab:echanges} récapitule les échanges entre les composants.
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{2.0cm}|>{\raggedright\arraybackslash}p{2.0cm}|>{\raggedright\arraybackslash}p{6.5cm}|>{\raggedright\arraybackslash}p{4.1cm}|}
+\caption{Échanges entre les composants de la solution}\label{tab:echanges}\\
+\hline
+\rowcolor{tabhead}\textbf{Source} & \textbf{Destination} & \textbf{Points d'accès principaux} & \textbf{Objet} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tabhead}\textbf{Source} & \textbf{Destination} & \textbf{Points d'accès principaux} & \textbf{Objet} \\ \hline
+\endhead
+Frontend & Backend & \texttt{/api/auth}, \texttt{/api/emails}, \texttt{/api/appointments}, \texttt{/api/schedule}, \texttt{/api/integrations}, \texttt{/api/knowledge}, \texttt{/api/billing}, \texttt{/api/admin}, \texttt{/health} & Connexion, e-mails, rendez-vous et agenda, intégrations, documents et assistant, facturation, administration \\ \hline
+Portail public & Backend & \texttt{/api/public/doctors}, \texttt{/api/public/bookings} & Recherche d'un praticien, réservation et gestion sans compte \\ \hline
+Google & Backend & \texttt{POST /api/webhooks/google/gmail}, \texttt{GET /api/integrations/google/callback} & Notification d'un e-mail reçu, retour de l'autorisation OAuth \\ \hline
+Backend & Google & OAuth 2.0, API Gmail, API Calendar (FreeBusy, événements) & Échange et renouvellement des jetons, lecture et envoi des e-mails, plages occupées, création d'événements \\ \hline
+Backend & Service IA & \texttt{POST /api/ai/classify}, \texttt{GET /health} & Analyse d'un message, état du service \\ \hline
+Backend & Stripe, PayPal & Stripe Checkout (clés de test), API Orders de PayPal (environnement de démonstration) & Paiement des abonnements, vérification au retour, remboursements \\ \hline
+n8n & Backend & \texttt{POST /api/emails/ingest}, \texttt{GET /api/appointments/reminders-due}, \texttt{POST /api/appointments/:id/reminder-sent}, \texttt{PUT /api/appointments/:id/sync-calendar}, \texttt{GET /api/ai/daily-summary} & Ingestion des e-mails, rappels de la veille, synchronisation de l'agenda, résumé quotidien (en-tête \texttt{x-internal-key}) \\ \hline
+Backend & n8n & Webhooks d'événements (rendez-vous réservé, e-mail traité, alerte d'urgence) & Déclenchement des workflows \\ \hline
+Prometheus & Backend & \texttt{GET /metrics} & Collecte des métriques toutes les 15 secondes \\ \hline
+Backend & MongoDB & Protocole MongoDB (via Mongoose) & Persistance des données \\ \hline
+\end{longtable}}
+
+
+\section{Outils et technologies}
+
+Le choix des technologies utilisées dans ce projet a été guidé par la maîtrise de l'équipe, la maturité des outils, la qualité de leur documentation et leur adéquation aux besoins fonctionnels de l'assistant. Chaque outil présenté ci-dessous a été retenu pour l'avantage concret qu'il apporte au projet.
+
+
+\subsection{Développement du frontend}
+
+\subsubsection{React et TypeScript}
+
+React est une bibliothèque JavaScript de construction d'interfaces utilisateur fondée sur des composants réutilisables \cite{react}. TypeScript ajoute à JavaScript un système de types statiques vérifié à la compilation \cite{typescript}.
+
+\textbf{Avantage et justification du choix :} l'interface de l'assistant comporte de nombreux écrans partageant les mêmes éléments (listes de messages, badges d'intention, formulaires, calendrier). Le découpage en composants de React évite la duplication de ces éléments, et le typage des données échangées avec l'API (e-mails, rendez-vous) permet de détecter les incohérences dès l'écriture du code.
+
+\subsubsection{Vite}
+
+Vite est un outil de construction et un serveur de développement pour applications web modernes \cite{vite}.
+
+\textbf{Avantage et justification du choix :} son rechargement instantané accélère le développement de l'interface, et sa commande de construction produit les fichiers statiques optimisés qui sont ensuite servis par Nginx dans l'image Docker du frontend.
+
+\subsubsection{Tailwind CSS, Zustand et Axios}
+
+Tailwind CSS est un framework CSS fondé sur des classes utilitaires \cite{tailwind}. Zustand est une bibliothèque légère de gestion d'état global pour React \cite{zustand}. Axios est un client HTTP pour JavaScript \cite{axios}.
+
+\textbf{Avantage et justification du choix :} Tailwind CSS permet de construire une interface cohérente sans écrire de feuilles de style volumineuses. Zustand centralise dans un même magasin les e-mails, les rendez-vous et l'état de connexion à l'API, avec une syntaxe plus concise que d'autres solutions de gestion d'état. Axios permet de configurer en un seul endroit l'adresse de l'API, le délai d'expiration des requêtes et l'ajout automatique du jeton d'authentification.
+
+
+\subsection{Développement du backend}
+
+\subsubsection{Node.js et Express}
+
+Node.js est un environnement d'exécution JavaScript côté serveur, fondé sur un modèle d'entrées-sorties non bloquant \cite{nodejs}. Express est un framework web minimaliste pour Node.js, organisé autour de routes et de middlewares \cite{express}.
+
+\textbf{Avantage et justification du choix :} l'API est principalement constituée d'opérations d'entrée-sortie (accès à la base de données, appels au service d'IA, requêtes de n8n), pour lesquelles le modèle non bloquant de Node.js est bien adapté. Les middlewares d'Express permettent d'appliquer de manière uniforme la sécurité, la limitation du débit, la journalisation et la collecte des métriques. L'usage de JavaScript côté client comme côté serveur réduit par ailleurs le nombre de langages à maîtriser par l'équipe.
+
+
+\subsection{Intelligence artificielle}
+
+\subsubsection{Python et FastAPI}
+
+FastAPI est un framework Python de création d'API, fondé sur les annotations de type et sur la bibliothèque de validation Pydantic \cite{fastapi,pydantic}. Il est exécuté par le serveur ASGI Uvicorn.
+
+\textbf{Avantage et justification du choix :} Python dispose de l'écosystème le plus riche pour le traitement automatique du langage et l'apprentissage automatique. FastAPI valide automatiquement le format des requêtes et des réponses à partir des modèles Pydantic, ce qui garantit que l'API reçoit toujours une réponse structurée (intention, confiance, entités, brouillon), et génère une documentation interactive des points d'accès.
+
+\subsubsection{scikit-learn}
+
+scikit-learn est une bibliothèque Python d'apprentissage automatique proposant des outils de prétraitement, des algorithmes de classification et des métriques d'évaluation \cite{sklearn}.
+
+\textbf{Avantage et justification du choix :} elle a été utilisée pour expérimenter un classifieur d'intentions fondé sur une représentation TF-IDF des messages et une régression logistique, ainsi que pour en calculer les métriques d'évaluation. Cette expérimentation est présentée dans le chapitre consacré à la troisième release.
+
+
+\subsection{Base de données et persistance}
+
+\subsubsection{MongoDB et Mongoose}
+
+MongoDB est un système de gestion de base de données orienté documents, qui stocke les données sous la forme de documents structurés regroupés en collections \cite{mongodb}. Mongoose est une bibliothèque de modélisation des données MongoDB pour Node.js \cite{mongoose}.
+
+\textbf{Avantage et justification du choix :} les données manipulées par l'assistant sont naturellement semi-structurées : un e-mail contient des informations extraites dont la forme peut évoluer, un cabinet contient des horaires par jour, une liste de tarifs et des paramètres. Le modèle documentaire permet de les stocker sans multiplier les tables de jointure. Mongoose ajoute la validation des schémas, les valeurs par défaut, les énumérations et les index, notamment l'index unique utilisé pour empêcher les doubles réservations.
+
+
+\subsection{Authentification et sécurité}
+
+\subsubsection{JSON Web Token et bcrypt}
+
+Un JSON Web Token (JWT) est un jeton signé permettant de transmettre de manière vérifiable des informations sur l'identité d'un utilisateur \cite{jwt}. Bcrypt est un algorithme de hachage de mots de passe intégrant un sel et un facteur de coût.
+
+\textbf{Avantage et justification du choix :} le JWT permet une authentification sans état côté serveur : après la connexion, l'utilisateur reçoit un jeton valable sept jours, que l'API vérifie à chaque requête pour identifier l'utilisateur et son cabinet. Les mots de passe sont hachés avec bcrypt avant leur enregistrement et ne sont jamais conservés en clair.
+
+\subsubsection{OAuth 2.0 et chiffrement AES-256-GCM}
+
+OAuth 2.0 est le protocole d'autorisation qui permet à une application d'accéder aux données d'un utilisateur chez un fournisseur, ici Google, sans jamais connaître son mot de passe \cite{oauth}. AES-256-GCM est un algorithme de chiffrement symétrique authentifié, disponible dans le module \texttt{crypto} de Node.js.
+
+\textbf{Avantage et justification du choix :} chaque praticien autorise lui-même l'accès de la plateforme à sa boîte Gmail et à son agenda, avec des portées limitées (lecture et envoi d'e-mails, événements et plages occupées de l'agenda), et peut révoquer cet accès à tout moment. Les jetons obtenus, ainsi que les secrets des intégrations, sont chiffrés avant leur enregistrement ; le chiffrement authentifié garantit à la fois leur confidentialité et la détection de toute altération.
+
+\subsubsection{Helmet et limitation du débit}
+
+Helmet est un middleware Express qui positionne des en-têtes HTTP de sécurité \cite{helmet}. La bibliothèque express-rate-limit limite le nombre de requêtes acceptées par adresse IP sur une période donnée.
+
+\textbf{Avantage et justification du choix :} ces deux mécanismes apportent, à faible coût, une protection de base contre des attaques courantes. Dans notre configuration, l'API accepte au plus 150 requêtes par adresse IP sur une fenêtre de quinze minutes.
+
+
+\subsection{Automatisation des processus}
+
+\subsubsection{n8n}
+
+n8n est une plateforme d'automatisation de workflows qui permet d'enchaîner des n\oe uds de déclenchement, de traitement et d'action, et qui propose des connecteurs pour de nombreux services \cite{n8n}.
+
+\textbf{Avantage et justification du choix :} n8n dispose de connecteurs pour Gmail, WhatsApp et Google Calendar, ce qui évite de développer et de maintenir ces intégrations dans l'API. Les workflows sont exportés au format JSON et versionnés dans le dépôt, ce qui permet de les réimporter dans toute instance de n8n. Son exécution dans un conteneur Docker permet en outre de l'intégrer à l'orchestration du projet.
+
+
+\subsection{DevOps, déploiement et supervision}
+
+\subsubsection{Docker et Docker Compose}
+
+Docker permet d'empaqueter une application et ses dépendances dans une image exécutable sous forme de conteneur. Docker Compose permet de décrire et de lancer un ensemble de conteneurs à partir d'un fichier unique \cite{docker}.
+
+\textbf{Avantage et justification du choix :} chaque service du projet dispose de son propre Dockerfile, et le fichier d'orchestration démarre les sept conteneurs de la solution (frontend, backend, service d'IA, MongoDB, n8n, Prometheus et Grafana) sur un réseau commun. Chaque membre de l'équipe dispose ainsi du même environnement d'exécution, quel que soit son système d'exploitation.
+
+\subsubsection{Git, GitHub et GitHub Actions}
+
+Git est un système de gestion de versions distribué \cite{git}. GitHub héberge le dépôt du projet, et GitHub Actions permet d'exécuter des pipelines d'intégration continue à chaque modification \cite{ghactions}.
+
+\textbf{Avantage et justification du choix :} le dépôt partagé a permis à l'équipe de collaborer sur le code et d'en conserver l'historique. Le pipeline d'intégration continue exécute, à chaque modification, les mêmes commandes que la campagne de tests locale : tests unitaires et d'intégration, analyses statiques et de dépendances, tests d'API, de bout en bout, de performance et de sécurité dynamique, analyse Trivy et contrôle de portabilité.
+
+\subsubsection{Outils de la campagne de tests qualité}
+
+La stratégie de test est organisée selon les caractéristiques du modèle de qualité de la norme ISO/IEC 25010 \cite{iso25010} : aptitude fonctionnelle, efficacité, compatibilité, facilité d'utilisation, fiabilité, sécurité, maintenabilité et portabilité. Chaque caractéristique est vérifiée par un outil dédié : ESLint et son extension de sécurité pour l'analyse statique du code JavaScript \cite{eslintsec}, jscpd pour la mesure de la duplication \cite{jscpd}, npm audit et pip-audit pour les vulnérabilités des dépendances, Bandit pour l'analyse statique du service Python \cite{bandit}, Newman pour l'exécution d'une collection de requêtes Postman contre l'API \cite{newman}, Playwright pour les parcours de bout en bout sur plusieurs navigateurs \cite{playwright}, axe-core pour l'accessibilité \cite{axecore}, autocannon pour les tests de charge \cite{autocannon} et OWASP ZAP pour l'analyse de sécurité dynamique \cite{zap}.
+
+\textbf{Avantage et justification du choix :} une seule commande exécute l'ensemble des couches, en local comme dans le pipeline, et produit un résumé dont toutes les valeurs proviennent des sorties des outils.
+
+\subsubsection{Trivy}
+
+Trivy est un outil d'analyse de sécurité capable de détecter des vulnérabilités connues dans les dépendances d'un projet et dans des images de conteneurs \cite{trivy}.
+
+\textbf{Avantage et justification du choix :} intégré au pipeline d'intégration continue, il signale les vulnérabilités de gravité élevée ou critique présentes dans les dépendances du projet.
+
+\subsubsection{Render}
+
+Render est une plateforme d'hébergement d'applications web \cite{render}.
+
+\textbf{Avantage et justification du choix :} son offre gratuite permet de mettre l'API en ligne à partir du dépôt GitHub et d'un fichier de configuration versionné, sans gérer de serveur. Elle impose en contrepartie une mise en veille du service après une période d'inactivité, qui allonge le temps de réponse de la première requête.
+
+\subsubsection{Prometheus et Grafana}
+
+Prometheus est un système de supervision qui collecte et stocke des métriques sous forme de séries temporelles \cite{prometheus}. Grafana est une plateforme de visualisation de ces métriques sous forme de tableaux de bord \cite{grafana}.
+
+\textbf{Avantage et justification du choix :} l'API expose, grâce à la bibliothèque prom-client, des métriques sur le processus Node.js ainsi qu'un compteur des requêtes HTTP par méthode, route et code de retour. Prometheus les collecte toutes les quinze secondes, et Grafana permet de les exploiter.
+
+
+\subsection{Récapitulatif des technologies}
+
+Le tableau~\ref{tab:versions} récapitule les principales technologies utilisées ainsi que leurs versions, telles que déclarées dans les fichiers de dépendances et les Dockerfiles du projet.
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}p{5.6cm}|>{\raggedright\arraybackslash}p{6.0cm}|}
+\caption{Technologies et versions utilisées}\label{tab:versions}\\
+\hline
+\rowcolor{tabhead}\textbf{Composant} & \textbf{Technologie} & \textbf{Version déclarée} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tabhead}\textbf{Composant} & \textbf{Technologie} & \textbf{Version déclarée} \\ \hline
+\endhead
+Frontend & React / TypeScript / Vite & 19.3 / 6.0 / 8.3 \\ \cline{2-3}
+ & Tailwind CSS / Zustand / Axios & 3.4 / 5.0 / 1.20 \\ \cline{2-3}
+ & Nginx (image de production) & \texttt{nginx:alpine} \\ \hline
+Backend & Node.js & 20 (\texttt{node:20-alpine}) \\ \cline{2-3}
+ & Express / Mongoose & 4.21 / 8.9 \\ \cline{2-3}
+ & jsonwebtoken / bcryptjs & 9.0 / 2.4 \\ \cline{2-3}
+ & Helmet / express-rate-limit / prom-client & 8.0 / 7.5 / 15.1 \\ \hline
+Service IA & Python & 3.11 (\texttt{python:3.11-slim}) \\ \cline{2-3}
+ & FastAPI / Uvicorn / Pydantic & 0.165 / 0.54 / 2.14 \\ \cline{2-3}
+ & scikit-learn / NumPy / pytest & 1.9 / 2.5 / 9.2 \\ \hline
+Données & MongoDB & 7.0 \\ \hline
+Automatisation & n8n & image \texttt{n8nio/n8n:latest} \\ \hline
+Supervision & Prometheus / Grafana & images \texttt{latest} \\ \hline
+\end{longtable}}
+
+
+\subsection{Outils logiciels et collaboration}
+
+Outre les technologies intégrées à la solution, l'équipe s'est appuyée sur les outils suivants :
+
+\begin{itemize}
+  \item \textbf{Visual Studio Code}, éditeur de code utilisé par l'ensemble de l'équipe pour le développement du frontend, du backend et du service d'IA ;
+  \item \textbf{Git et GitHub}, pour la gestion des versions, l'hébergement du dépôt et l'intégration continue ;
+  \item \textbf{Docker Desktop}, pour exécuter localement l'ensemble des conteneurs ;
+  \item \textbf{Postman}, pour tester manuellement les points d'accès de l'API et du service d'IA ;
+  \item \textbf{Trello}, pour tenir le backlog du produit et suivre l'avancement des tâches de chaque sprint ;
+  \item \textbf{LaTeX}, pour la rédaction du présent rapport et la réalisation des diagrammes UML.
+\end{itemize}
+
+
+\section{Environnement de développement}
+
+Cette section décrit le matériel sur lequel l'application a été développée, testée localement et exécutée sous forme de conteneurs.
+
+
+\subsection{Environnement matériel}
+
+Le développement a été réalisé sur les ordinateurs personnels des quatre membres de l'équipe, dont les caractéristiques sont détaillées dans le tableau~\ref{tab:materiel}.
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}p{2.75cm}|>{\raggedright\arraybackslash}p{2.75cm}|>{\raggedright\arraybackslash}p{2.75cm}|>{\raggedright\arraybackslash}p{2.75cm}|}
+\caption{Caractéristiques de l'environnement matériel}\label{tab:materiel}\\
+\hline
+\rowcolor{tabhead}\textbf{Caractéristique} & \textbf{Yassin Louhichi} & \textbf{Rayen Houaidi} & \textbf{Saif Bahrouni} & \textbf{Wiem Garma} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tabhead}\textbf{Caractéristique} & \textbf{Yassin Louhichi} & \textbf{Rayen Houaidi} & \textbf{Saif Bahrouni} & \textbf{Wiem Garma} \\ \hline
+\endhead
+Modèle & HP Pavilion 15 & Lenovo IdeaPad 5 & Dell Inspiron 15 3520 & ASUS VivoBook 15 \\ \hline
+Système d'exploitation & Windows 11 Famille 64 bits & Windows 11 Professionnel 64 bits & Ubuntu 24.04 LTS 64 bits & Windows 11 Famille 64 bits \\ \hline
+Processeur & Intel Core i7-1255U & AMD Ryzen 5 5500U & Intel Core i5-1235U & Intel Core i5-1135G7 \\ \hline
+Mémoire vive & 16 Go & 16 Go & 16 Go & 8 Go \\ \hline
+Stockage & SSD 512 Go & SSD 512 Go & SSD 512 Go & SSD 256 Go \\ \hline
+\end{longtable}}
+
+
+\sectionsansnum{Conclusion}
+
+Ce chapitre a présenté les fondations techniques de l'assistant : une architecture de services indépendants regroupés dans un dépôt unique, dont les échanges ont été décrits, et des technologies choisies pour leur adéquation au besoin : React et TypeScript pour l'interface, Node.js, Express et MongoDB pour l'API et les données, Python et FastAPI pour l'analyse des messages, n8n pour l'automatisation, ainsi que Docker, GitHub Actions, Render, Prometheus et Grafana pour l'industrialisation. Le chapitre suivant présente la première release, consacrée au socle de la plateforme et au traitement intelligent des e-mails.

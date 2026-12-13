@@ -1,0 +1,299 @@
+%% =====================================================================
+%%  Rapport de Projet de Développement
+%%  « Assistant IA de gestion des e-mails et de prise de rendez-vous
+%%    pour cabinets médicaux et juridiques »
+%%
+%%  Mise en forme reprise du rapport de référence (example_latex/main.tex).
+%%  Compilation : pdflatex main.tex (deux à trois passes) -- compatible Overleaf.
+%%  Organisation :
+%%    main.tex                préambule, pages liminaires, inclusion des chapitres
+%%    chapitres/*.tex         un fichier par chapitre
+%%    webographie.tex         références numérotées [n]
+%%    images/                 figures et captures d'écran
+%%
+%%  Les éléments entre crochets rouges « [À compléter : ...] » sont des
+%%  informations manquantes à fournir avant la version finale.
+%% =====================================================================
+\documentclass[11pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\frenchsetup{og=«, fg=»}  % espaces insécables automatiques dans les guillemets
+\usepackage[a4paper,top=2cm,bottom=2.3cm,left=2cm,right=2cm,headheight=14pt,headsep=12pt]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{needspace}
+\usepackage{fancyhdr}
+\usepackage{etoc}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.multipart,fit,calc,backgrounds}
+\usepackage{pgf-umlsd}  % diagrammes de séquence UML
+%% Acteur UML (bonhomme) pour les diagrammes de cas d'utilisation
+\tikzset{acteur/.pic={%
+  \draw[thick] (0,0.5) circle (0.17);
+  \draw[thick] (0,0.33) -- (0,-0.12);
+  \draw[thick] (-0.3,0.18) -- (0.3,0.18);
+  \draw[thick] (0,-0.12) -- (-0.22,-0.5);
+  \draw[thick] (0,-0.12) -- (0.22,-0.5);}}
+\usepackage[hidelinks]{hyperref}
+
+%% ---------------------------------------------------------------------
+\setstretch{1.15}
+\setlength{\parindent}{1.2cm}
+\setlength{\parskip}{0.3em}
+\setlist[itemize]{label=---,leftmargin=1.75cm,labelsep=0.3cm,itemsep=1pt,topsep=4pt}
+\setlist[enumerate]{leftmargin=1.75cm,itemsep=1pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.15}
+\definecolor{tabhead}{gray}{0.62}
+\definecolor{bandeau}{HTML}{1F4E79}
+
+\addto\captionsfrench{%
+  \renewcommand{\tablename}{Tableau}%
+  \renewcommand{\listtablename}{Liste des tableaux}%
+  \renewcommand{\listfigurename}{Table des figures}%
+  \renewcommand{\contentsname}{Table des matières}%
+  \renewcommand{\bibname}{Webographie}}
+
+\captionsetup{labelfont={bf,sc},labelsep=colon,font=normalsize}
+\captionsetup[table]{position=top,skip=4pt}
+\numberwithin{equation}{chapter}
+
+%% Titres de chapitres numérotés : « Chapitre N » entre deux bandeaux noirs
+\titleformat{\chapter}[display]
+  {\normalfont\centering}
+  {\noindent\rule[0.5ex]{0.4\textwidth}{5pt}\hfill
+   {\normalsize\bfseries\itshape\scshape Chapitre \thechapter}\hfill
+   \rule[0.5ex]{0.4\textwidth}{5pt}}
+  {4pt}
+  {\titlerule\vspace{0.4cm}\LARGE\scshape}
+  [\vspace{0.25cm}\titlerule]
+\titlespacing*{\chapter}{0pt}{30pt}{40pt}
+
+\titleformat{name=\chapter,numberless}[block]{\normalfont\huge\bfseries}{}{0pt}{}
+\titlespacing*{name=\chapter,numberless}{0pt}{-10pt}{30pt}
+
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries}{\thesubsubsection}{1em}{}
+\titlespacing*{\section}{0.7cm}{18pt}{10pt}
+\titlespacing*{\subsection}{1.5cm}{14pt}{8pt}
+\titlespacing*{\subsubsection}{1.9cm}{12pt}{6pt}
+%% un titre ne reste jamais seul en bas de page
+\let\sectionorig\section \renewcommand{\section}{\Needspace{8\baselineskip}\sectionorig}
+\let\subsectionorig\subsection \renewcommand{\subsection}{\Needspace{7\baselineskip}\subsectionorig}
+\let\subsubsectionorig\subsubsection \renewcommand{\subsubsection}{\Needspace{6\baselineskip}\subsubsectionorig}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+
+%% En-têtes et pieds de page
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\chaptermark}[1]{\markboth{\chaptername~\thechapter.~ #1}{}}
+\fancyhead[L]{\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0.4pt}}
+
+\newcommand{\sectionsansnum}[1]{\section*{#1}\addcontentsline{toc}{section}{#1}}
+\newcommand{\chapitresansnum}[1]{\chapter*{#1}\addcontentsline{toc}{chapter}{#1}\markboth{#1}{#1}}
+\newcommand{\intertitre}[1]{\par\Needspace{8\baselineskip}\medskip\noindent\textbf{#1}\par\nopagebreak\smallskip}
+
+%% Plan affiché sur la page d'ouverture de chaque chapitre
+\newcommand{\planchapitre}{%
+  \vspace*{1.2cm}
+  \noindent{\large\bfseries Plan}\par\vspace{0.3cm}
+  \begingroup
+  \etocsetstyle{section}{}{}
+    {\par\noindent\hspace*{1.1cm}{\small\bfseries
+      \etocifnumbered{\makebox[1cm][l]{\etocnumber}}{}%
+      \etocname\nobreak\leaders\hbox to 0.7em{\hss.\hss}\hfill\nobreak
+      \makebox[1.6em][r]{\etocpage}}\hspace*{1cm}\par\vspace{0.25cm}}
+    {}%
+  \etocsettocstyle{}{}%
+  \etocsetnexttocdepth{section}%
+  \localtableofcontents
+  \endgroup
+  \clearpage}
+
+%% ---------------------------------------------------------------------
+%%  INFORMATIONS ADMINISTRATIVES -- à renseigner une seule fois ici
+%% ---------------------------------------------------------------------
+\newcommand{\acompleter}[1]{{\color{red}\textbf{[À compléter : #1]}}}
+\newcommand{\etudiant}{Yassin Louhichi, Rayen Houaidi, Saif Bahrouni et Wiem Garma}
+\newcommand{\etablissement}{l'École Supérieure Privée d'Ingénierie et de Technologie \textbf{TEK-UP}}
+\newcommand{\niveau}{5\textsuperscript{e} année Génie logiciel}
+\newcommand{\enseignant}{M. Oussama Mansouri}
+\newcommand{\anneeuniv}{2026--2027}
+\newcommand{\periode}{quatre mois}
+\newcommand{\titreprojet}{Assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques}
+
+%% Affirmations qui ne seront exactes qu'une fois le développement terminé
+%% (liste dans A_CORRIGER.md). Elles s'affichent en orange tant que
+%% \versionfinalefalse ; passer à \versionfinaletrue uniquement lorsque
+%% toutes les corrections sont faites et les tests réexécutés.
+\newif\ifversionfinale \versionfinalefalse
+\newcommand{\acorriger}[1]{\ifversionfinale #1\else{\leavevmode\color{orange!85!black}#1}\fi}
+
+%% Logo : affiche l'image si elle existe, sinon un cadre de remplacement
+\newcommand{\logoouvide}[3]{%
+  \IfFileExists{#1}{\includegraphics[height=#2,width=\linewidth,keepaspectratio]{#1}}%
+  {\fbox{\parbox[c][#2][c]{0.8\linewidth}{\centering\scriptsize\color{red}#3}}}}
+
+%% Lignes de tableau générées (outils/generer_tableaux.py) : lecture par la primitive
+%% \@@input, développable, pour ne pas ouvrir une ligne vide en fin de longtable
+\makeatletter
+\newcommand{\lignesgenerees}[1]{\@@input chapitres/generes/#1.tex }
+\makeatother
+
+%% Capture d'écran de l'interface, encadrée d'un filet fin
+\newcommand{\capture}[3][\textwidth]{%
+  \begin{figure}[H]\centering
+  {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}%
+   \fbox{\includegraphics[width=\dimexpr#1-0.8pt\relax,height=0.42\textheight,keepaspectratio]{#2}}}
+  \caption{#3}
+  \end{figure}}
+
+%% Emplacement réservé pour une capture d'écran ou un diagramme manquant
+\newcommand{\figureacompleter}[3][0.55\textwidth]{%
+  \begin{figure}[H]\centering
+  \fbox{\parbox[c][#1][c]{0.85\textwidth}{\centering\color{red}\textbf{[Figure à ajouter]}\\[4pt]\small #2}}
+  \caption{#3}
+  \end{figure}}
+
+\begin{document}
+
+%% =====================================================================
+%%  PAGE DE GARDE
+%% =====================================================================
+\begin{titlepage}
+\newgeometry{top=1.8cm,bottom=2cm,left=1.5cm,right=1.5cm}
+\centering
+\begin{minipage}[c]{0.2\textwidth}\centering\includegraphics[height=3.6cm,width=\linewidth,keepaspectratio]{images/logo_tekup.png}\end{minipage}%
+\begin{minipage}[c]{0.6\textwidth}\centering\small
+  \textbf{République Tunisienne}\\[5pt]
+  \textbf{Ministère de l'Enseignement Supérieur\\et de la Recherche Scientifique}\\[5pt]
+  \textbf{École Supérieure Privée d'Ingénierie et de Technologie}\\[5pt]
+  \textbf{TEK-UP}
+\end{minipage}%
+\begin{minipage}[c]{0.2\textwidth}\hfill\end{minipage}% espace symétrique au logo TEK-UP (projet de matière, sans organisme d'accueil)
+
+\vspace{3.2cm}
+{\Large\scshape Rapport de Projet de Développement}\\[0.45cm]
+{\bfseries \niveau}\\[0.55cm]
+{\small Réalisé par}\\[5pt]
+{\large\bfseries Yassin Louhichi \quad Rayen Houaidi\\[3pt] Saif Bahrouni \quad Wiem Garma}
+
+\vspace{1.3cm}
+{\color{bandeau}\rule{\textwidth}{2.4pt}}\\[-0.32cm]
+{\color{bandeau}\rule{\textwidth}{0.8pt}}\\[0.3cm]
+{\LARGE Assistant IA de gestion des e-mails et de prise\\ de rendez-vous pour cabinets médicaux et juridiques}\\[0.2cm]
+{\color{bandeau}\rule{\textwidth}{2.4pt}}
+
+\vspace{1.4cm}
+\begin{tabular}{@{\hspace{0.8cm}}p{0.47\textwidth}p{0.45\textwidth}@{}}
+Matière : & \textbf{Projet de développement}\\
+Encadrant académique : & \textbf{\enseignant}\\
+\end{tabular}
+
+\vfill
+Année Universitaire \anneeuniv
+\restoregeometry
+\end{titlepage}
+
+\thispagestyle{empty}\null\clearpage
+
+\pagenumbering{roman}
+\setcounter{page}{2}
+
+%% =====================================================================
+%%  RÉSUMÉ / ABSTRACT  (rédigés à la fin, après validation de tous les chapitres)
+%% =====================================================================
+\thispagestyle{plain}
+\vspace*{1cm}
+\noindent\rule{\textwidth}{0.4pt}
+\section*{Résumé}
+\acompleter{résumé en français, rédigé après validation de l'ensemble des chapitres}
+
+\noindent\textbf{Mots clés :} \acompleter{mots clés}
+
+\section*{Abstract}
+\acompleter{English abstract, written once all chapters are validated}
+
+\noindent\textbf{Keywords:} \acompleter{keywords}
+\vfill
+\clearpage
+
+%% =====================================================================
+%%  TABLES ET LISTES
+%% =====================================================================
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+
+%% Liste complétée au fil des chapitres
+\chapter*{Liste des abréviations}
+\thispagestyle{plain}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{\hspace{0.1cm}}>{\bfseries}l@{\hspace{0.35cm}}c@{\hspace{0.35cm}}l@{}}
+AES-GCM & = & Advanced Encryption Standard -- Galois/Counter Mode\\
+API    & = & Application Programming Interface\\
+CI/CD  & = & Continuous Integration / Continuous Delivery\\
+CNAM   & = & Caisse Nationale d'Assurance Maladie\\
+HTTP   & = & HyperText Transfer Protocol\\
+IA     & = & Intelligence Artificielle\\
+JSON   & = & JavaScript Object Notation\\
+JWT    & = & JSON Web Token\\
+OAuth  & = & Open Authorization\\
+RDV    & = & Rendez-vous\\
+REST   & = & Representational State Transfer\\
+SaaS   & = & Software as a Service\\
+SAMU   & = & Service d'Aide Médicale Urgente\\
+TF-IDF & = & Term Frequency -- Inverse Document Frequency\\
+UML    & = & Unified Modeling Language\\
+XP     & = & Extreme Programming\\
+\end{tabular}
+\renewcommand{\arraystretch}{1.15}
+\clearpage
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+%% =====================================================================
+%%  CORPS DU RAPPORT
+%% =====================================================================
+%% Introduction générale : rédigée après validation des chapitres.
+\input{chapitres/introduction}
+\input{chapitres/chapitre1}
+\input{chapitres/chapitre2}
+\input{chapitres/chapitre3}
+\input{chapitres/chapitre4}
+\input{chapitres/chapitre5}
+\input{chapitres/chapitre6}
+\input{chapitres/conclusion}
+
+%% =====================================================================
+%%  WEBOGRAPHIE
+%% =====================================================================
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{Webographie}
+\markboth{Webographie}{Webographie}
+\input{webographie}
+
+\end{document}

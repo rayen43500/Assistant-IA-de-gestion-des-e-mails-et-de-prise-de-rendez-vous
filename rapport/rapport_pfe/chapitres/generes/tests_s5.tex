@@ -1,0 +1,23 @@
+TEST-99 & Ajout d'un document par un praticien. & 201, document découpé en passages indexés. & 201, 2 passage(s). & Réussi \\ \hline
+TEST-100 & Ajout d'un document par un patient. & 403. & 403. & Réussi \\ \hline
+TEST-101 & Consultation des documents. & Liste. & 200, 8. & Réussi \\ \hline
+TEST-102 & Question sur un document ajouté. & Réponse fondée sur « Horaires d'été », source citée. & Réponse extraite de « Horaires d'été », de l'agenda du praticien et de la fiche du cabinet, sources citées. & Réussi \\ \hline
+TEST-103 & Question vide. & 400. & 400. & Réussi \\ \hline
+TEST-104 & Suppression d'un document. & 200. & 200. & Réussi \\ \hline
+TEST-105 & Modification partielle des paramètres de l'assistant. & Seuil modifié, autonomie conservée. & 0.9, HUMAN\_\allowbreak{}IN\_\allowbreak{}THE\_\allowbreak{}LOOP. & Réussi \\ \hline
+TEST-106 & Consultation du cabinet. & 200. & 200. & Réussi \\ \hline
+TEST-107 & Journal d'audit (praticien). & Entrées. & 30 entrées réparties sur 10 types d'actions (paramètres, documents, utilisateurs, rendez-vous, e-mails, synchronisations n8n). & Réussi \\ \hline
+TEST-108 & Journal d'audit (patient). & 403. & 403. & Réussi \\ \hline
+TEST-109 & Consultation des formules d'abonnement. & 3 formules, essai de 14 jours. & 200, 3 formules, essai 14 j. & Réussi \\ \hline
+TEST-110 & Souscription d'un cabinet à une formule. & 201, essai gratuit (TRIALING). & 201, TRIALING, 189 TND. & Réussi \\ \hline
+TEST-111 & Seconde souscription pour le même cabinet. & 409. & 409. & Réussi \\ \hline
+TEST-112 & Paiement avec une carte de test refusée. & 402, paiement FAILED, abonnement inchangé. & 402, FAILED, TRIALING. & Réussi \\ \hline
+TEST-113 & Paiement avec une carte de test acceptée. & 201, paiement SUCCEEDED, abonnement ACTIVE. & 201, SUCCEEDED, ACTIVE, carte •••• 4242. & Réussi \\ \hline
+TEST-114 & Numéro de carte non conservé. & Seuls la marque et les 4 derniers chiffres sont stockés. & Carte enregistrée : marque Visa, quatre derniers chiffres 4242, expiration 12/2030. & Réussi \\ \hline
+TEST-115 & Facture d'un paiement réussi. & 200, facture avec numéro et TVA. & 200, numéro présent, TVA. & Réussi \\ \hline
+TEST-116 & Remboursement demandé par un praticien. & 403. & 403. & Réussi \\ \hline
+TEST-117 & Remboursement par le super-administrateur. & 200, REFUNDED. & 200, REFUNDED. & Réussi \\ \hline
+TEST-118 & Indicateurs de facturation (super-administrateur). & 200, revenu récurrent et taux de réussite. & 200, MRR 189 TND, réussite 50 \%. & Réussi \\ \hline
+TEST-119 & Indicateurs de facturation demandés par un praticien. & 403. & 403. & Réussi \\ \hline
+TEST-120 & Accès à la facturation par un patient. & 403. & 403. & Réussi \\ \hline
+TEST-121 & Question sans réponse dans les documents. & Aucune réponse inventée (réponse non fondée signalée). & \acorriger{Aucune réponse inventée (réponse non fondée signalée)}. & \acorriger{Réussi} \\ \hline

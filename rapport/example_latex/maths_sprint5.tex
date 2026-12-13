@@ -1,0 +1,109 @@
+\subsubsection{Notations utilisées}
+
+Le tableau~\ref{tab:notations-distribution} définit les symboles utilisés dans les formules de distribution.
+
+\begin{table}[H]
+\centering
+\caption{Notations de l'algorithme de distribution}
+\label{tab:notations-distribution}
+\begin{tabular}{|>{\centering\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}p{10.6cm}|}
+\hline
+\rowcolor{tabhead} \textbf{Notation} & \textbf{Signification}\\ \hline
+$S$ & Ensemble des soumissions admissibles.\\ \hline
+$E$ & Ensemble des évaluateurs admissibles.\\ \hline
+$s_i$ & Soumission d'indice $i$.\\ \hline
+$e_j$ & Évaluateur d'indice $j$.\\ \hline
+$A_{ij}$ & Valeur indiquant si $e_j$ peut évaluer $s_i$.\\ \hline
+$k_{\mathrm{d}}$ & Nombre d'évaluateurs demandé pour chaque soumission.\\ \hline
+$k_{\mathrm{eff}}$ & Nombre d'évaluateurs effectivement applicable à toutes les soumissions.\\ \hline
+$L_j$ & Charge courante de l'évaluateur $e_j$.\\ \hline
+$H_{ij}$ & Nombre d'évaluations antérieures réalisées par $e_j$ sur l'auteur de $s_i$.\\ \hline
+$C(i,j)$ & Coût de l'affectation de $e_j$ à $s_i$.\\ \hline
+$\alpha, \beta$ & Coefficients associés respectivement à la charge et à l'historique.\\ \hline
+$\Delta_L$ & Écart entre la charge maximale et la charge minimale.\\ \hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Matrice d'éligibilité}
+
+La matrice d'éligibilité formalise les affectations autorisées :
+\begin{equation}
+A_{ij} =
+\begin{cases}
+1, & \text{si l'évaluateur } e_j \text{ est admissible pour } s_i,\\
+0, & \text{sinon.}
+\end{cases}
+\end{equation}
+
+La valeur $A_{ij}$ est donc nulle en cas d'auto-évaluation, d'exclusion manuelle, de dépassement de la limite historique ou d'absence de soumission de l'évaluateur. Cette représentation permet de compter les candidats disponibles pour chaque travail avant de commencer l'allocation.
+
+\subsubsection{Détermination du nombre effectif d'évaluateurs}
+
+Le nombre d'évaluateurs demandé, noté $k_{\mathrm{d}}$, provient de la configuration de l'activité. Pour garantir qu'une même valeur soit applicable à toutes les soumissions, le système calcule :
+\begin{equation}
+k_{\mathrm{eff}} = \min\left(k_{\mathrm{d}},\ \min_{s_i \in S} \sum_{e_j \in E} A_{ij}\right).
+\end{equation}
+
+La somme $\sum A_{ij}$ représente le nombre d'évaluateurs admissibles pour la soumission $s_i$. Le minimum sélectionne la soumission la plus contrainte. Lorsque $k_{\mathrm{eff}}$ est inférieur à $k_{\mathrm{d}}$, aucune affectation n'est immédiatement créée : le système propose la réduction à l'enseignant et attend sa confirmation explicite. Si $k_{\mathrm{eff}}$ est inférieur à 1, la distribution est impossible.
+
+\subsubsection{Fonction de coût pondérée}
+
+Pour chaque paire admissible, l'algorithme calcule le coût suivant :
+\begin{equation}
+C(i,j) = \alpha L_j + \beta H_{ij}.
+\end{equation}
+
+Dans l'implémentation, les coefficients sont fixés à $\alpha = 10$ et $\beta = 1$, ce qui donne :
+\begin{equation}
+C(i,j) = 10 L_j + H_{ij}.
+\end{equation}
+
+Le terme $L_j$ représente le nombre de travaux déjà attribués à l'évaluateur $e_j$. Le terme $H_{ij}$ représente son historique avec l'auteur de la soumission $s_i$. Le coefficient 10 rend l'équilibre de charge prioritaire, tandis que l'historique sert de critère secondaire de diversité. L'évaluateur ayant le coût le plus faible est sélectionné en priorité.
+
+À coût égal, le système privilégie l'évaluateur disposant du plus petit nombre de possibilités dans les soumissions restantes. Ce départage limite le risque d'utiliser trop tôt un évaluateur indispensable à une soumission plus contrainte. Si l'égalité persiste, l'ordre initial est conservé afin de garantir un résultat déterministe.
+
+\subsubsection{Stratégie d'allocation}
+
+L'algorithme suit les étapes suivantes :
+\begin{enumerate}
+  \item supprimer les doublons de la liste des évaluateurs ;
+  \item retirer les étudiants ne possédant pas de soumission valide ;
+  \item construire la matrice d'éligibilité ;
+  \item calculer $k_{\mathrm{eff}}$ et demander une confirmation lorsqu'une réduction est nécessaire ;
+  \item trier les soumissions par nombre croissant d'évaluateurs admissibles ;
+  \item initialiser la charge de chaque évaluateur à zéro ;
+  \item calculer le coût des évaluateurs admissibles pour chaque soumission ;
+  \item sélectionner les $k_{\mathrm{eff}}$ candidats de plus faible coût ;
+  \item incrémenter leur charge après chaque affectation ;
+  \item valider l'ensemble de la distribution avant sa persistance.
+\end{enumerate}
+
+Le traitement prioritaire des soumissions les plus contraintes réduit le risque qu'elles se retrouvent sans évaluateur disponible à la fin de l'allocation.
+
+\subsubsection{Validation de l'équilibre}
+
+Après l'allocation, le système calcule l'étendue des charges :
+\begin{equation}
+\Delta_L = \max_{e_j \in E}(L_j) - \min_{e_j \in E}(L_j).
+\end{equation}
+
+La valeur $\Delta_L$ mesure la différence entre l'évaluateur le plus chargé et l'évaluateur le moins chargé. La distribution est acceptée lorsque :
+\begin{equation}
+\Delta_L \leq 1.
+\end{equation}
+
+Cette condition signifie que deux évaluateurs admissibles ne peuvent pas avoir plus d'un travail d'écart. Le système vérifie également que chaque soumission possède exactement $k_{\mathrm{eff}}$ évaluateurs distincts et qu'aucune contrainte d'éligibilité n'a été violée.
+
+\subsubsection{Persistance atomique}
+
+Une fois la solution validée, l'activité est revendiquée par une mise à jour conditionnelle exigeant qu'elle possède encore le statut \textbf{soumissions clôturées} et qu'aucune affectation ne soit présente. Les affectations et le passage au statut \textbf{évaluation en cours} sont ensuite enregistrés dans la même transaction. Deux demandes concurrentes ne peuvent donc pas créer deux distributions : la seconde reçoit un conflit et aucune affectation partielle n'est conservée.
+
+\subsubsection{Complexité algorithmique}
+
+Soient $|S|$ le nombre de soumissions et $|E|$ le nombre d'évaluateurs. La recherche des possibilités restantes pendant le classement peut parcourir les soumissions non encore traitées pour chaque candidat. La complexité maximale est ainsi estimée à :
+\begin{equation}
+O\left(|S|^2 |E| + |S|\,|E| \log |E|\right).
+\end{equation}
+
+Le premier terme correspond au calcul répété des possibilités restantes. Le second correspond au classement des évaluateurs admissibles pour les différentes soumissions.
+

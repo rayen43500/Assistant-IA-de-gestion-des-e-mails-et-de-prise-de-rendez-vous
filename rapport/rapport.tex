@@ -1,0 +1,766 @@
+\documentclass[12pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,shapes.geometric}
+\usepackage[hidelinks]{hyperref}
+
+\setstretch{1.15}
+\setlist{itemsep=2pt,topsep=4pt}
+\captionsetup{font=it,labelfont=it,labelsep=endash}
+\renewcommand{\arraystretch}{1.25}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+
+% Marqueur visible pour les informations que l'équipe doit renseigner
+\newcommand{\acompleter}[1]{\textcolor{red}{[À compléter : #1]}}
+
+\title{\textbf{RAPPORT DE PROJET}\\[1cm]
+Assistant IA de gestion des e-mails et de prise de rendez-vous\\
+pour cabinets médicaux et juridiques}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+\clearpage
+
+\tableofcontents
+\clearpage
+
+%% ------------------------------------------------------------------
+\chapter*{Introduction générale}
+\addcontentsline{toc}{chapter}{Introduction générale}
+
+Le secrétariat d'un cabinet médical ou juridique constitue le premier point de contact entre le praticien et ses patients ou clients. Il reçoit chaque jour un volume important de demandes : prises de rendez-vous, questions administratives, relances de dossiers, e-mails et messages WhatsApp. Lorsque cette charge repose sur une seule personne, voire sur le praticien lui-même, elle provoque des délais de réponse longs, des rendez-vous manqués et une perte de temps considérable sur des tâches à faible valeur ajoutée.
+
+Dans le même temps, les progrès de l'intelligence artificielle générative et des outils d'automatisation de workflows permettent aujourd'hui d'envisager une prise en charge partielle de ces tâches. Comprendre le contenu d'un message, en identifier l'intention, répondre avec des informations exactes et proposer un créneau compatible avec l'agenda du praticien sont désormais des opérations réalisables de manière automatisée, à condition de rester fiable, sécurisé et contrôlable.
+
+C'est dans ce cadre que s'inscrit notre projet : la conception d'un assistant intelligent de gestion des e-mails et de prise de rendez-vous destiné aux cabinets médicaux et juridiques. La solution s'appuie sur l'orchestration de workflows avec n8n, sur un modèle de langage et sur une base de connaissances propre à chaque cabinet. Elle est pensée comme une plateforme SaaS multi-tenant et respecte un principe essentiel : le contrôle humain reste configurable, et aucune action sensible n'est exécutée sans validation par défaut.
+
+Le développement est conduit selon la méthodologie agile Scrum, qui permet de livrer le produit par incréments successifs et d'intégrer les retours des utilisateurs tout au long du projet.
+
+Ce rapport est organisé en deux chapitres :
+\begin{itemize}
+  \item Le premier chapitre, « Étude et présentation du projet », expose le contexte, la problématique et les objectifs, analyse l'existant, présente la solution proposée et la méthodologie Scrum.
+  \item Le second chapitre, « Spécification des besoins et Product Backlog », identifie les acteurs et les cas d'utilisation, formalise les besoins fonctionnels, non fonctionnels et de conformité, détaille le cahier des charges et construit le Product Backlog priorisé.
+\end{itemize}
+
+%% ------------------------------------------------------------------
+\chapter{Étude et présentation du projet}
+
+Ce premier chapitre présente le cadre général du projet : son contexte, la problématique à laquelle il répond et ses objectifs. Il analyse ensuite les solutions existantes, en dégage les limites, présente la solution proposée, puis expose la méthodologie Scrum retenue pour conduire le développement.
+
+\section{Présentation générale}
+
+Le projet consiste à concevoir et à développer un assistant intelligent destiné à automatiser une partie du secrétariat des cabinets médicaux et juridiques : tri et réponse aux e-mails entrants, prise, modification et annulation de rendez-vous, envoi de rappels et mise à disposition d'informations fiables sur le cabinet.
+
+L'assistant repose sur l'intelligence artificielle générative et sur des workflows d'automatisation orchestrés avec l'outil n8n. Il est conçu comme une plateforme SaaS multi-tenant : un même socle technique sert plusieurs cabinets, dont les données restent strictement isolées les unes des autres. Un principe directeur structure l'ensemble : le contrôle humain reste configurable, et aucune action sensible n'est exécutée sans validation par défaut.
+
+\section{Contexte du projet}
+
+Les cabinets médicaux et juridiques tunisiens gèrent chaque jour un volume important de sollicitations entrantes : demandes de rendez-vous par e-mail ou par WhatsApp, questions administratives, relances de dossiers et appels téléphoniques. Cette charge repose le plus souvent sur une secrétaire unique, ou sur le praticien lui-même dans les structures de petite taille.
+
+Cette organisation entraîne des rendez-vous manqués, des délais de réponse longs et une perte de temps importante sur des tâches à faible valeur ajoutée. Parallèlement, les progrès récents de l'IA générative et des outils d'automatisation rendent possible la prise en charge d'une partie de ces tâches, à un coût accessible pour de petites structures.
+
+Une particularité du contexte tunisien est le caractère multilingue des échanges : les patients et clients écrivent en français, en arabe standard ou en dialecte tunisien (\textit{derja}), ce dernier étant souvent transcrit en caractères latins et en chiffres (« arabizi »), avec des passages fréquents d'une langue à l'autre au sein d'un même message. Tout outil de compréhension automatique doit donc être conçu et évalué pour ces formes d'expression, et pas seulement pour le français.
+
+\paragraph{Validation terrain.} Afin d'objectiver ces constats, une enquête est menée auprès de cabinets pilotes : entretiens avec des secrétaires et des praticiens, et relevé sur une semaine du volume de messages reçus, de leur répartition par type et par langue, du temps consacré à leur traitement et du taux de rendez-vous non honorés. \acompleter{nombre de cabinets interrogés et principaux chiffres obtenus}
+
+\section{Problématique}
+
+La problématique peut se formuler ainsi : comment automatiser efficacement le traitement des e-mails et la prise de rendez-vous dans un cabinet médical ou juridique, tout en garantissant la fiabilité des réponses, la confidentialité des données sensibles et le contrôle du personnel sur les actions de l'assistant ?
+
+Elle soulève plusieurs questions :
+\begin{itemize}
+  \item Comment identifier correctement l'intention d'un message, quelle que soit sa langue, et ne manquer aucune urgence ?
+  \item Comment éviter que l'IA invente des informations (horaires, tarifs, procédures) ?
+  \item Comment synchroniser les rendez-vous avec l'agenda réel du praticien sans double réservation ?
+  \item Comment protéger des données à caractère médical ou juridique, en conformité avec la réglementation tunisienne ?
+  \item Comment faire accepter progressivement l'automatisation par le personnel du cabinet ?
+\end{itemize}
+
+\section{Objectifs du projet}
+
+\begin{itemize}
+  \item Automatiser le tri et la réponse aux e-mails entrants (classification par intention, réponse ou brouillon proposé).
+  \item Automatiser la prise de rendez-vous en synchronisation avec l'agenda réel du cabinet.
+  \item Réduire la charge administrative du personnel d'accueil tout en conservant un contrôle humain configurable.
+  \item Garantir la confidentialité et la sécurité des données à caractère médical ou juridique.
+  \item Proposer une solution modulaire, réutilisable pour plusieurs types de cabinets et extensible à d'autres professions libérales.
+\end{itemize}
+
+Pour pouvoir évaluer l'atteinte de ces objectifs, des indicateurs mesurables sont définis (tableau~\ref{tab:kpi}). Les valeurs cibles sont des hypothèses de départ, à confirmer ou ajuster à l'issue de la phase pilote.
+
+\begin{table}[htbp]
+\centering
+\begin{tabularx}{\textwidth}{L{5.6cm}L{3.4cm}X}
+\toprule
+\textbf{Indicateur} & \textbf{Cible} & \textbf{Mesure}\\
+\midrule
+Temps de secrétariat économisé & $\geq$ 1 h par jour et par cabinet & Comparaison avant / après sur le relevé de la phase pilote\\
+Messages traités sans intervention humaine & $\geq$ 40\,\% après 3 mois & Part des messages clôturés en réponse automatique\\
+Délai médian de première réponse & $<$ 5 minutes & Horodatage réception / envoi\\
+Rappel (\textit{recall}) sur la classe « urgence » & $\geq$ 98\,\% & Jeu de test annoté\\
+Exactitude de la classification (toutes classes) & $\geq$ 90\,\% & Jeu de test annoté, détaillé par langue\\
+Doubles réservations & 0 & Contrôle automatique de l'agenda\\
+Rendez-vous non honorés & $-20$\,\% & Comparaison avec la période de référence\\
+\bottomrule
+\end{tabularx}
+\caption{Indicateurs de réussite du projet}
+\label{tab:kpi}
+\end{table}
+
+\section{Public cible}
+
+\begin{itemize}
+  \item Cabinets médicaux indépendants : médecine générale, spécialistes, dentistes.
+  \item Cabinets d'avocats et études juridiques de petite et moyenne taille.
+  \item Cliniques et polycliniques disposant d'un secrétariat centralisé.
+\end{itemize}
+
+\section{Périmètre du projet}
+
+Le périmètre couvre le développement d'une plateforme SaaS multi-tenant comprenant :
+\begin{itemize}
+  \item le moteur d'automatisation (n8n) ;
+  \item la couche d'intelligence artificielle : classification, génération de réponses, base de connaissances RAG et agent conversationnel ;
+  \item le tableau de bord de supervision et d'administration ;
+  \item les intégrations avec les outils tiers : messagerie (Gmail, Outlook), agendas (Google Calendar, Outlook Calendar) et WhatsApp Business.
+\end{itemize}
+
+Sont exclus de la première version : la téléphonie (standard téléphonique), les SMS, ainsi que la gestion du dossier médical ou juridique complet, qui relèvent d'outils métier spécialisés.
+
+\section{Étude de l'existant}
+
+Aujourd'hui, la gestion des sollicitations d'un cabinet s'appuie principalement sur les solutions suivantes :
+\begin{itemize}
+  \item \textbf{Le secrétariat humain.} Une secrétaire ou le praticien lui-même lit les e-mails, répond, tient l'agenda papier ou numérique et relance les patients ou clients.
+  \item \textbf{Les agendas et messageries classiques.} Google Calendar, Outlook ou un cahier de rendez-vous, associés à une boîte mail et à WhatsApp utilisés de manière manuelle.
+  \item \textbf{Les plateformes de prise de rendez-vous en ligne.} En Tunisie, des plateformes comme Med.tn ou DabaDoc permettent aux patients de trouver un praticien et de réserver un créneau ; en France, Doctolib joue ce rôle à grande échelle. Elles reposent sur un parcours de réservation structuré, et non sur le traitement des messages libres que le cabinet reçoit par ailleurs.
+  \item \textbf{Les outils de planification génériques.} Des services comme Calendly proposent des pages de réservation reliées à un agenda, sans connaissance du métier ni du contenu des demandes.
+  \item \textbf{Les outils d'automatisation et les chatbots à règles.} Des plateformes comme Zapier, Make ou n8n enchaînent des actions entre applications, et les chatbots WhatsApp à menus guident l'utilisateur par choix successifs. Sans couche d'IA, ils exécutent des scénarios figés et comprennent mal les formulations libres.
+  \item \textbf{Le secrétariat externalisé.} Un service à distance répond aux appels et aux messages, moyennant un coût mensuel récurrent.
+\end{itemize}
+
+\section{Critique de l'existant}
+
+L'analyse de ces solutions fait apparaître plusieurs limites, résumées dans le tableau~\ref{tab:existant}. Les fonctionnalités des produits cités évoluent rapidement ; cette comparaison doit être actualisée lors de l'étude de marché.
+
+\begin{table}[htbp]
+\centering
+\begin{tabularx}{\textwidth}{L{3.4cm}L{3.2cm}X}
+\toprule
+\textbf{Solution} & \textbf{Exemples} & \textbf{Limites pour notre besoin}\\
+\midrule
+Secrétariat humain seul & --- & Charge de travail élevée, disponibilité limitée aux horaires d'ouverture, erreurs et oublis, dépendance à une seule personne.\\
+Agendas et messageries classiques & Google Calendar, Outlook, WhatsApp & Traitement entièrement manuel, absence de tri et de priorisation, aucun rappel automatique structuré.\\
+Plateformes de rendez-vous en ligne & Med.tn, DabaDoc, Doctolib & Parcours de réservation structuré ; ne traitent pas les e-mails et messages libres reçus par le cabinet ; intégration partielle avec ses outils.\\
+Planification générique & Calendly & Aucune compréhension du contenu des demandes, aucune connaissance propre au cabinet.\\
+Automatisation et chatbots à règles & Zapier, Make, chatbots WhatsApp à menus & Scénarios rigides, faible compréhension du langage naturel, en particulier du dialecte tunisien.\\
+Secrétariat externalisé & --- & Coût récurrent, informations du cabinet parfois mal maîtrisées, confidentialité déléguée à un tiers.\\
+\bottomrule
+\end{tabularx}
+\caption{Limites des solutions existantes}
+\label{tab:existant}
+\end{table}
+
+En résumé, aucune de ces solutions ne combine compréhension du langage naturel multilingue, synchronisation fiable avec l'agenda, respect de la confidentialité et contrôle humain configurable.
+
+\section{Solution proposée}
+\label{sec:solution}
+
+La solution proposée est une plateforme web qui connecte la boîte mail et les canaux de messagerie du cabinet à un moteur d'automatisation et à une couche d'intelligence artificielle. Chaque message est analysé, classé selon son intention, puis traité : réponse automatique pour les cas simples, brouillon soumis à validation pour les cas ambigus, escalade immédiate vers le personnel pour les urgences.
+
+La plateforme s'articule autour de cinq modules fonctionnels :
+\begin{itemize}
+  \item \textbf{Triage et réponse aux e-mails.} Classification automatique de l'intention (rendez-vous, question tarifaire, urgence, dossier administratif, spam) en français, en arabe et en dialecte tunisien ; réponse automatique pour les cas simples, brouillon pour les cas ambigus, escalade pour les urgences.
+  \item \textbf{Prise de rendez-vous.} Prise, modification et annulation conversationnelles, synchronisation bidirectionnelle avec Google Calendar ou Outlook, rappel envoyé 24\,h avant le rendez-vous.
+  \item \textbf{Base de connaissances (RAG).} Les horaires, tarifs, spécialités et procédures du cabinet sont indexés ; l'IA ne répond qu'à partir de ces informations réelles.
+  \item \textbf{Tableau de bord de supervision.} Suivi de l'activité, validation en un clic, réglage de l'autonomie par catégorie et journal d'audit.
+  \item \textbf{Résumé quotidien.} Synthèse envoyée chaque matin au praticien : rendez-vous du jour, e-mails en attente, dossiers à relancer.
+\end{itemize}
+
+Sur le plan technique, l'architecture repose sur trois couches : l'orchestration (n8n), l'intelligence artificielle (LLM avec \textit{function calling}) et la couche applicative (API et base de données, isolation par cabinet). Le principe du \textit{human-in-the-loop} garantit qu'aucune action irréversible n'est réalisée sans validation tant que la confiance du cabinet n'est pas établie.
+
+\section{Présentation de la méthodologie Scrum}
+
+Scrum est un cadre de travail agile qui organise le développement d'un produit en cycles courts appelés sprints. Chaque sprint produit un incrément fonctionnel du produit, ce qui permet de livrer progressivement de la valeur et de s'adapter aux retours.
+
+Le cycle complet de Scrum est résumé par la figure~\ref{fig:scrum}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners=2pt,thick,align=center,minimum width=2.3cm,minimum height=1.1cm,font=\footnotesize\bfseries},
+  arr/.style={-{Stealth[length=2.5mm]},thick}]
+  \node[box] (pb) {Product\\Backlog};
+  \node[box,right=0.5cm of pb] (sp) {Sprint\\Planning};
+  \node[box,right=0.5cm of sp] (sb) {Sprint\\Backlog};
+  \node[box,right=0.5cm of sb,minimum width=3cm,minimum height=1.9cm,text width=2.8cm] (sr)
+    {Sprint (2 semaines)\\[3pt]\mdseries\footnotesize\fbox{\parbox{2.2cm}{\centering Daily Scrum\\(chaque jour)}}};
+  \node[box,below=2.2cm of sr] (inc) {Incrément};
+  \node[box,left=0.5cm of inc] (rev) {Sprint\\Review};
+  \node[box,left=0.5cm of rev] (ret) {Sprint\\Retrospective};
+  \draw[arr] (pb) -- (sp);
+  \draw[arr] (sp) -- (sb);
+  \draw[arr] (sb) -- (sr);
+  \draw[arr] (sr) -- (inc);
+  \draw[arr] (inc) -- (rev);
+  \draw[arr] (rev) -- (ret);
+  \draw[arr] (ret) -- node[right,font=\scriptsize,align=left] {Backlog\\mis à jour} (pb);
+\end{tikzpicture}
+\caption{Cycle de la méthodologie Scrum}
+\label{fig:scrum}
+\end{figure}
+
+\subsection{Pourquoi Scrum ?}
+
+Le choix de Scrum est motivé par les caractéristiques du projet :
+\begin{itemize}
+  \item un périmètre large, comprenant de nombreux modules (IA, RAG, agent, intégrations) qu'il est préférable de livrer par étapes ;
+  \item des exigences susceptibles d'évoluer après les tests avec des cabinets pilotes ;
+  \item la présence de risques techniques (qualité de la classification multilingue, fiabilité de l'agent) qu'il faut détecter tôt ;
+  \item la nécessité d'obtenir régulièrement un produit démontrable et un retour des utilisateurs.
+\end{itemize}
+
+\subsection{Les rôles Scrum}
+
+Scrum définit trois rôles complémentaires.
+
+\paragraph{Product Owner.} Il représente les utilisateurs et les parties prenantes. Il définit la vision du produit, rédige et priorise le Product Backlog, et valide les fonctionnalités livrées. Dans ce projet, il porte les besoins des cabinets médicaux et juridiques. Rôle tenu par : \acompleter{nom et fonction}.
+
+\paragraph{Scrum Master.} Il veille à la bonne application de Scrum, anime les événements, lève les obstacles rencontrés par l'équipe et protège celle-ci des interruptions extérieures. Rôle tenu par : \acompleter{nom}.
+
+\paragraph{Équipe de développement.} Elle conçoit, développe, teste et livre l'incrément à chaque sprint. Elle est auto-organisée et réunit les compétences nécessaires : frontend, backend, IA, automatisation et déploiement. Composition : \acompleter{nombre de membres et répartition des compétences}.
+
+\subsection{Les événements Scrum}
+
+\paragraph{Sprint Planning.} Réunion de début de sprint au cours de laquelle l'équipe choisit les éléments du Product Backlog à réaliser et définit l'objectif du sprint.
+
+\paragraph{Daily Scrum.} Point quotidien de quinze minutes : ce qui a été fait, ce qui sera fait, et les obstacles rencontrés.
+
+\paragraph{Sprint Review.} Présentation de l'incrément en fin de sprint aux parties prenantes afin de recueillir leurs retours et d'adapter le backlog.
+
+\paragraph{Sprint Retrospective.} Bilan interne du sprint écoulé pour identifier les points d'amélioration du processus et de la collaboration.
+
+\subsection{Les artefacts Scrum}
+
+\paragraph{Product Backlog.} Liste ordonnée et évolutive de toutes les fonctionnalités et exigences du produit, exprimées sous forme de \textit{user stories}.
+
+\paragraph{Sprint Backlog.} Sous-ensemble du Product Backlog retenu pour le sprint, accompagné du plan de réalisation de l'équipe.
+
+\paragraph{Increment.} Version fonctionnelle et testée du produit obtenue à la fin d'un sprint, qui s'ajoute aux incréments précédents.
+
+\subsection{Organisation retenue}
+
+Les sprints durent deux semaines. Chaque sprint de réalisation vise une charge comprise entre 18 et 26 story points, ce qui correspond à la vélocité estimée de l'équipe ; cette estimation est réajustée après les deux premiers sprints en fonction de la vélocité réellement observée. Une \textit{user story} est considérée comme terminée lorsqu'elle est développée, testée, revue par un autre membre de l'équipe, intégrée sur la branche principale et démontrable.
+
+\section{Conclusion}
+
+Ce chapitre a présenté le contexte, la problématique et les objectifs mesurables du projet, ainsi que l'analyse de l'existant qui justifie la solution proposée. Il a également exposé la méthodologie Scrum retenue pour organiser le développement. Le chapitre suivant précise les besoins et construit le Product Backlog.
+
+%% ------------------------------------------------------------------
+\chapter{Spécification des besoins et Product Backlog}
+
+Ce chapitre identifie les acteurs du système et leurs cas d'utilisation, formalise les besoins fonctionnels, non fonctionnels et de conformité, détaille le cahier des charges fonctionnel, puis présente le Product Backlog et sa priorisation.
+
+\section{Identification des acteurs}
+
+Dans la suite du document, le terme « praticien » désigne le médecin ou l'avocat titulaire du cabinet.
+
+\begin{table}[htbp]
+\centering
+\begin{tabularx}{\textwidth}{L{3.6cm}X}
+\toprule
+\textbf{Acteur} & \textbf{Rôle}\\
+\midrule
+Praticien & Valide les paramètres du cabinet, supervise l'activité globale et définit le niveau d'autonomie de l'IA.\\
+Secrétaire & Utilise le tableau de bord au quotidien, valide ou corrige les réponses proposées par l'IA.\\
+Patient / client & Interagit avec l'assistant par e-mail ou WhatsApp pour prendre, modifier ou annuler un rendez-vous.\\
+Administrateur & Gère les comptes des cabinets (tenants), la configuration technique et la supervision globale de la plateforme.\\
+\bottomrule
+\end{tabularx}
+\caption{Acteurs du système}
+\end{table}
+
+\section{Diagramme de cas d'utilisation}
+
+La figure~\ref{fig:uc} présente les principaux cas d'utilisation du système et les acteurs qui y participent. Tous les cas d'utilisation du personnel du cabinet (praticien, secrétaire, administrateur) incluent l'authentification, qui n'est pas représentée pour garder le diagramme lisible.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  uc/.style={draw,thick,ellipse,align=center,font=\scriptsize,text width=2.85cm,inner sep=0.5pt,minimum height=0.9cm,execute at begin node={\hyphenpenalty=10000}},
+  lk/.style={thin},
+  actor/.pic={
+    \draw[thick] (0,0.62) circle (0.15);
+    \draw[thick] (0,0.47) -- (0,0.05);
+    \draw[thick] (-0.27,0.33) -- (0.27,0.33);
+    \draw[thick] (0,0.05) -- (-0.2,-0.32) (0,0.05) -- (0.2,-0.32);
+  }]
+  % Limite du système
+  \draw[thick,rounded corners=4pt] (-5.6,-5.5) rectangle (5.6,5.1);
+  \node[font=\footnotesize\bfseries] at (0,4.8) {Assistant IA du cabinet};
+
+  % Acteurs
+  \pic at (-6.8,2.7) {actor};   \node[font=\scriptsize,align=center] at (-6.8,2.1) {Patient /\\client};
+  \pic at (-6.8,-2.0) {actor};  \node[font=\scriptsize] at (-6.8,-2.55) {Secrétaire};
+  \pic at (6.8,1.6) {actor};    \node[font=\scriptsize] at (6.8,1.05) {Praticien};
+  \pic at (6.8,-3.7) {actor};   \node[font=\scriptsize] at (6.8,-4.25) {Administrateur};
+  \coordinate (pat) at (-6.45,2.95);
+  \coordinate (sec) at (-6.45,-1.75);
+  \coordinate (pra) at (6.45,1.85);
+  \coordinate (adm) at (6.45,-3.45);
+
+  % Cas d'utilisation - colonne gauche
+  \node[uc] (u1) at (-3.4,4.0)  {Envoyer une demande};
+  \node[uc] (u2) at (-3.4,2.7)  {Recevoir confirmation et rappel};
+  \node[uc] (u3) at (-3.4,1.4)  {Gérer un rendez-vous};
+  \node[uc] (u4) at (-3.4,0.1)  {Consulter la boîte de réception};
+  \node[uc] (u5) at (-3.4,-4.0) {Traiter une urgence};
+  % Colonne centrale
+  \node[uc] (u6) at (0,-1.2) {Valider / corriger un brouillon IA};
+  \node[uc] (u7) at (0,-2.6) {Consulter le tableau de bord};
+  % Colonne droite
+  \node[uc] (u8)  at (3.4,4.0)  {Régler l'autonomie de l'IA};
+  \node[uc] (u9)  at (3.4,2.7)  {Alimenter la base de connaissances};
+  \node[uc] (u10) at (3.4,1.4)  {Consulter le journal d'audit};
+  \node[uc] (u11) at (3.4,-3.6) {Gérer cabinets et utilisateurs};
+  \node[uc] (u12) at (3.4,-4.8) {Configurer les intégrations};
+
+  % Associations
+  \draw[lk] (pat) -- (u1.west);
+  \draw[lk] (pat) -- (u2.west);
+  \draw[lk] (pat) -- (u3.west);
+  \draw[lk] (sec) -- (u3.west);
+  \draw[lk] (sec) -- (u4.west);
+  \draw[lk] (sec) -- (u5.west);
+  \draw[lk] (sec) -- (u6.west);
+  \draw[lk] (sec) -- (u7.west);
+  \draw[lk] (pra) -- (u6.east);
+  \draw[lk] (pra) -- (u7.east);
+  \draw[lk] (pra) -- (u8.east);
+  \draw[lk] (pra) -- (u9.east);
+  \draw[lk] (pra) -- (u10.east);
+  \draw[lk] (adm) -- (u9.east);
+  \draw[lk] (adm) -- (u10.east);
+  \draw[lk] (adm) -- (u11.east);
+  \draw[lk] (adm) -- (u12.east);
+\end{tikzpicture}
+\caption{Diagramme de cas d'utilisation global}
+\label{fig:uc}
+\end{figure}
+
+\section{Identification des besoins fonctionnels}
+
+Les besoins fonctionnels décrivent ce que le système doit faire. Ils sont regroupés ci-dessous par acteur.
+\begin{itemize}
+  \item \textbf{Praticien :} paramétrer son cabinet, alimenter la base de connaissances, définir le niveau d'autonomie de l'IA par catégorie, consulter le résumé quotidien et le journal d'audit.
+  \item \textbf{Secrétaire :} consulter les e-mails reçus, valider, corriger ou rejeter les brouillons proposés, traiter les urgences escaladées, gérer l'agenda.
+  \item \textbf{Patient / client :} écrire par e-mail ou WhatsApp, dans la langue de son choix, obtenir une réponse adaptée, prendre, modifier ou annuler un rendez-vous, recevoir une confirmation et un rappel.
+  \item \textbf{Administrateur :} créer et gérer les cabinets et leurs utilisateurs, configurer les intégrations, superviser la plateforme.
+  \item \textbf{Système :} classer les e-mails, générer des réponses à partir de la base de connaissances, synchroniser l'agenda, envoyer les rappels et journaliser chaque action.
+\end{itemize}
+
+\section{Identification des besoins non fonctionnels}
+
+\paragraph{Sécurité.} Authentification forte par JWT, contrôle d'accès par rôles (RBAC), chiffrement des données sensibles au repos et en transit, protection contre les attaques courantes (limitation de débit, en-têtes de sécurité, CORS).
+
+\paragraph{Confidentialité.} Isolation stricte des données entre cabinets, traçabilité de toute action sur des données médicales ou juridiques, option d'hébergement local pour les cabinets soumis à des exigences renforcées. Les obligations réglementaires correspondantes sont détaillées à la section~\ref{sec:conformite}.
+
+\paragraph{Multilinguisme.} Compréhension des messages rédigés en français, en arabe standard et en dialecte tunisien, y compris en écriture latine (arabizi) et en mélange de langues. L'assistant répond dans la langue du patient lorsqu'il s'agit du français ou de l'arabe. Les performances de classification sont mesurées séparément pour chaque langue.
+
+\paragraph{Performance.} Traitement d'un e-mail en moins de 30 secondes et temps de réponse de l'assistant conversationnel de quelques secondes pour les cas courants.
+
+\paragraph{Disponibilité.} Maintien du service en cas d'indisponibilité du fournisseur de LLM, avec dégradation gracieuse vers un mode manuel : les messages sont alors placés en file d'attente pour le personnel.
+
+\paragraph{Scalabilité.} Architecture modulaire et conteneurisée permettant d'accueillir de nouveaux cabinets et de nouveaux canaux (SMS, téléphonie) sans refonte majeure.
+
+\paragraph{Ergonomie.} Interface claire, utilisable sans formation technique par le personnel du cabinet, avec validation ou correction en un clic.
+
+\section{Exigences de conformité et protection des données}
+\label{sec:conformite}
+
+\paragraph{Cadre juridique.} En Tunisie, le traitement des données à caractère personnel est encadré par la loi organique n\textsuperscript{o}~2004-63 du 27 juillet 2004, sous le contrôle de l'Instance nationale de protection des données personnelles (INPDP). Les données de santé y font l'objet d'un régime renforcé, soumis à l'autorisation préalable de l'INPDP, et le transfert de données personnelles vers l'étranger est également encadré. Un projet de loi organique destiné à remplacer ce texte a été déposé à l'Assemblée des représentants du peuple en 2025 ; son état d'avancement doit être vérifié avant la mise en production. À ces règles s'ajoutent le secret médical et le secret professionnel de l'avocat, qui s'imposent au cabinet comme à ses prestataires.
+
+\paragraph{Point critique : l'appel à un LLM externe.} L'envoi du contenu d'un e-mail médical ou juridique à une API de LLM hébergée hors de Tunisie constitue à la fois une communication à un sous-traitant et, le plus souvent, un transfert de données vers l'étranger. Le projet retient donc les mesures suivantes :
+\begin{itemize}
+  \item \textbf{minimisation et pseudonymisation :} les noms, numéros de téléphone, adresses et identifiants sont remplacés par des jetons avant tout envoi au LLM, puis réinsérés dans la réponse ;
+  \item \textbf{choix du fournisseur :} contrat de sous-traitance, engagement de non-réutilisation des données pour l'entraînement et durée de rétention minimale ;
+  \item \textbf{alternative locale :} un modèle à poids ouverts auto-hébergé peut remplacer l'API externe pour les cabinets qui choisissent l'hébergement local, afin qu'aucune donnée ne quitte l'infrastructure du cabinet ;
+  \item \textbf{information des patients :} une mention dans les réponses automatiques et sur les canaux du cabinet indique qu'un assistant automatisé traite les messages.
+\end{itemize}
+
+\paragraph{Mesures organisationnelles.} Déclaration ou demande d'autorisation auprès de l'INPDP par le cabinet, assistée par la plateforme ; durées de conservation définies par type de donnée avec purge automatique ; registre des traitements ; procédure de notification en cas de violation de données. La validation de ces points par un juriste fait partie de la phase pilote.
+
+\section{Cahier des charges fonctionnel}
+
+Le tableau~\ref{tab:modules} indique, pour chaque module du système, les acteurs qui l'utilisent ; il est cohérent avec le diagramme de cas d'utilisation de la figure~\ref{fig:uc}.
+
+\begin{table}[htbp]
+\centering
+\begin{tabularx}{\textwidth}{L{5.4cm}CCCC}
+\toprule
+\textbf{Module} & \textbf{Praticien} & \textbf{Secrétaire} & \textbf{Patient} & \textbf{Admin.}\\
+\midrule
+Gestion des utilisateurs & & & & X\\
+Gestion des cabinets & & & & X\\
+Gestion des e-mails & & X & & \\
+Réponses IA et validation & X & X & & \\
+Rendez-vous et agenda & & X & X & \\
+Base de connaissances RAG & X & & & X\\
+WhatsApp & & & X & \\
+Tableau de bord et résumé & X & X & & \\
+Notifications et rappels & & & X & \\
+Journalisation et audit & X & & & X\\
+\bottomrule
+\end{tabularx}
+\caption{Modules et acteurs concernés}
+\label{tab:modules}
+\end{table}
+
+\subsection{Gestion des utilisateurs}
+
+Ce module gère l'inscription, l'authentification et les droits d'accès.
+\begin{itemize}
+  \item Inscription et connexion sécurisées, mots de passe hachés, jetons JWT.
+  \item Gestion des rôles : administrateur, praticien, secrétaire.
+  \item Création, modification et désactivation des comptes utilisateurs d'un cabinet.
+\end{itemize}
+
+\subsection{Gestion des cabinets}
+
+Ce module permet à l'administrateur de gérer les cabinets clients de la plateforme.
+\begin{itemize}
+  \item Création, modification et suppression d'un cabinet (CRUD).
+  \item Paramétrage : horaires, spécialité, langues de réponse, canaux connectés.
+  \item Isolation des données par identifiant de cabinet (\texttt{clinicId}) dans une architecture multi-tenant.
+\end{itemize}
+
+\subsection{Gestion des e-mails}
+\begin{itemize}
+  \item Connexion à la boîte mail du cabinet (IMAP, API Gmail ou Outlook).
+  \item Réception et stockage des e-mails entrants.
+  \item Interface de type boîte de réception, avec statuts (nouveau, traité, en attente de validation) et historique.
+\end{itemize}
+
+\subsection{Classification des e-mails par IA}
+
+Chaque e-mail est classé automatiquement selon son intention : demande de rendez-vous, question tarifaire, urgence, dossier administratif ou spam. La langue du message (français, arabe, dialecte tunisien en écriture arabe ou latine) est également détectée.
+\begin{itemize}
+  \item Exactitude globale supérieure à 90\,\% sur le jeu de test, mesurée et publiée pour chaque langue.
+  \item Temps de traitement inférieur à 30 secondes par e-mail.
+\end{itemize}
+
+\paragraph{Cas particulier des urgences.} Manquer une urgence coûte beaucoup plus cher que de signaler à tort un message ordinaire. La classe « urgence » fait donc l'objet d'une exigence spécifique : un rappel d'au moins 98\,\% sur le jeu de test, quitte à accepter davantage de faux positifs. Pour l'atteindre, deux mécanismes se complètent : le modèle de classification et une liste de mots-clés d'alerte, multilingue et paramétrable par le cabinet ; un message est escaladé dès que l'un des deux le signale. Un message classé urgent ne reçoit jamais de réponse automatique sur le fond. Il est transmis immédiatement au personnel, et l'expéditeur reçoit un accusé de réception qui, pour un cabinet médical, rappelle de contacter le SAMU (190) en cas d'urgence vitale.
+
+\paragraph{Constitution du jeu de données.} Les e-mails réels de cabinets ne peuvent pas être collectés librement. Le jeu de données est donc constitué en trois temps :
+\begin{enumerate}
+  \item rédaction de messages synthétiques à partir de scénarios réalistes, couvrant chaque classe et chaque langue, en partie générés à l'aide d'un LLM puis relus manuellement ;
+  \item relecture et enrichissement par le personnel des cabinets pilotes, qui signale les formulations manquantes ;
+  \item ajout éventuel de messages réels, uniquement avec l'accord écrit du cabinet et après anonymisation complète.
+\end{enumerate}
+Le découpage en ensembles d'entraînement, de validation et de test est stratifié par classe et par langue. Un classement par LLM sans entraînement spécifique (\textit{zero-shot}) sert de référence, à laquelle le modèle entraîné doit être comparé.
+
+\subsection{Génération de réponses}
+\begin{itemize}
+  \item Réponse automatique pour les cas simples et récurrents, dans la langue du patient.
+  \item Brouillon soumis à validation humaine pour les cas ambigus.
+  \item Aucune réponse automatique envoyée sans validation pour les catégories sensibles définies par le cabinet.
+\end{itemize}
+
+\subsection{Gestion des rendez-vous}
+\begin{itemize}
+  \item Prise, modification et annulation d'un rendez-vous de manière conversationnelle.
+  \item Proposition de créneaux disponibles par e-mail ou WhatsApp.
+  \item Libération automatique du créneau en cas d'annulation ou de report.
+\end{itemize}
+
+\paragraph{Prévention des doubles réservations.} L'absence de double réservation est garantie par trois mécanismes :
+\begin{itemize}
+  \item un \textbf{index unique} en base de données sur le triplet (cabinet, praticien, début du créneau), qui fait échouer toute seconde écriture sur un même créneau, même en cas de requêtes simultanées ;
+  \item une \textbf{réservation provisoire} du créneau proposé au patient, avec expiration automatique au bout de 15 minutes sans confirmation, afin qu'un même créneau ne soit pas proposé à deux personnes à la fois ;
+  \item une \textbf{vérification de l'agenda externe} (Google Calendar ou Outlook) juste avant l'écriture définitive, pour tenir compte des événements ajoutés directement par le praticien.
+\end{itemize}
+
+\subsection{Intégration Google Calendar / Outlook}
+\begin{itemize}
+  \item Synchronisation bidirectionnelle avec l'agenda réel du praticien.
+  \item Lecture des disponibilités et création, modification ou suppression des événements.
+  \item Prise en compte de la détection d'urgence pour prioriser les créneaux.
+\end{itemize}
+
+\subsection{Base de connaissances RAG}
+
+La base de connaissances fournit à l'assistant les informations réelles et à jour du cabinet, afin d'éviter toute réponse erronée ou générique.
+\begin{itemize}
+  \item Interface d'administration pour saisir horaires, tarifs, spécialités, documents requis et procédures.
+  \item Indexation vectorielle des contenus pour une recherche sémantique.
+  \item Mise à jour en temps réel sans redéploiement.
+  \item Toute information du cabinet citée dans une réponse doit provenir de la base indexée, et non d'une supposition du modèle ; à défaut, la demande est transmise au personnel.
+\end{itemize}
+
+\subsection{AI Agent}
+
+L'agent conversationnel s'appuie sur le mécanisme de \textit{function calling} pour agir sur le système.
+\begin{itemize}
+  \item Fonctions exposées : \texttt{check\_calendar}, \texttt{create\_appointment}, \texttt{cancel\_appointment}, \texttt{reschedule\_appointment}.
+  \item Détection des urgences.
+  \item Validation humaine obligatoire par défaut pour les actions sensibles.
+\end{itemize}
+
+\subsection{Intégration WhatsApp}
+\begin{itemize}
+  \item Connexion à l'API WhatsApp Business.
+  \item Dialogue conversationnel avec le patient pour la prise de rendez-vous.
+  \item Orchestration des échanges via les workflows n8n et gestion des erreurs.
+\end{itemize}
+
+\subsection{Tableau de bord}
+\begin{itemize}
+  \item Vue quotidienne : e-mails traités, rendez-vous pris, brouillons en attente de validation.
+  \item Réglage du niveau d'autonomie par catégorie, sans intervention technique.
+  \item Suivi des indicateurs de réussite définis au tableau~\ref{tab:kpi}.
+\end{itemize}
+
+\subsection{Validation humaine}
+\begin{itemize}
+  \item Validation ou correction en un clic des réponses proposées par l'IA.
+  \item Aucune action irréversible (annulation de rendez-vous, réponse à caractère médical) sans validation par défaut.
+  \item Augmentation progressive de l'autonomie à mesure que la confiance du cabinet s'établit.
+\end{itemize}
+
+\subsection{Notifications et rappels}
+\begin{itemize}
+  \item Confirmation automatique d'un rendez-vous.
+  \item Rappel envoyé 24 heures ($\pm$ 1 heure) avant le rendez-vous.
+  \item Résumé quotidien envoyé au praticien avant l'ouverture du cabinet : rendez-vous du jour, e-mails en attente, dossiers à relancer.
+\end{itemize}
+
+\subsection{Journalisation et audit}
+\begin{itemize}
+  \item Chaque action automatisée est tracée avec horodatage et justification.
+  \item Journal d'audit consultable par le praticien et l'administrateur.
+  \item Conservation de l'historique des échanges et des décisions de validation, dans la limite des durées de conservation définies à la section~\ref{sec:conformite}.
+\end{itemize}
+
+\section{Contraintes du projet}
+
+\paragraph{Contraintes de sécurité.} Chiffrement des données, isolation des cabinets, journalisation complète, option d'hébergement local.
+
+\paragraph{Contraintes réglementaires.} Respect de la loi organique n\textsuperscript{o}~2004-63 et des exigences de l'INPDP, en particulier pour les données de santé et l'appel à un LLM hébergé à l'étranger (section~\ref{sec:conformite}).
+
+\paragraph{Contraintes fonctionnelles.} Validation humaine par défaut pour toute action irréversible ; dégradation gracieuse vers un mode manuel en cas d'indisponibilité du fournisseur de LLM.
+
+\paragraph{Contraintes techniques.} Architecture modulaire permettant l'ajout de canaux sans refonte majeure ; temps de réponse de quelques secondes pour les cas courants.
+
+\paragraph{Contraintes organisationnelles.} Développement selon Scrum, avec une phase pilote auprès d'un ou deux cabinets réels avant l'industrialisation.
+
+\section{Architecture technique envisagée}
+
+L'architecture repose sur trois couches : une couche d'orchestration (n8n) qui reçoit les événements entrants (e-mail, WhatsApp, formulaire web) et déclenche les workflows ; une couche d'intelligence artificielle qui assure la classification, la génération de réponses et le raisonnement conversationnel ; et une couche applicative (API et base de données) qui gère la logique métier, l'authentification et l'isolation des données par cabinet.
+
+La figure~\ref{fig:archi} illustre l'organisation de ces trois couches et leurs échanges avec les services externes.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners=2pt,thick,align=center,font=\footnotesize,minimum height=0.9cm},
+  arr/.style={-{Stealth[length=2.2mm]},thick},
+  darr/.style={{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]},thick}]
+  \node[font=\footnotesize\itshape] (can) at (0,5.6) {Canaux entrants (patients / clients)};
+  \node[box,minimum width=2.4cm] (mail) at (-3.4,4.6) {E-mail};
+  \node[box,minimum width=2.4cm] (wa) at (-0.4,4.6) {WhatsApp\\Business};
+  \node[box,minimum width=2.4cm] (web) at (2.6,4.6) {Formulaire\\web};
+  \node[box,minimum width=8.6cm,minimum height=1.2cm] (n8n) at (-0.4,2.9)
+    {\textbf{Couche d'orchestration --- n8n}\\(événements, workflows, rappels)};
+  \node[box,minimum width=8.6cm,minimum height=1.2cm] (ia) at (-0.4,1.1)
+    {\textbf{Couche d'intelligence artificielle --- FastAPI + LLM}\\Pseudonymisation \textperiodcentered{} Classification \textperiodcentered{} Réponses \textperiodcentered{} RAG \textperiodcentered{} Agent};
+  \node[box,minimum width=8.6cm,minimum height=1.2cm] (app) at (-0.4,-0.7)
+    {\textbf{Couche applicative --- API Express}\\Authentification \textperiodcentered{} Multi-tenant \textperiodcentered{} Logique métier \textperiodcentered{} Audit};
+  \node[box,minimum width=3cm] (mongo) at (-2.7,-2.4) {MongoDB};
+  \node[box,minimum width=3cm] (vec) at (1.9,-2.4) {Qdrant\\(base vectorielle)};
+  \node[box,minimum width=3.4cm,minimum height=1.2cm] (ext) at (6.1,2.9) {Google Calendar\\Outlook Calendar\\Gmail / Outlook};
+  \node[box,minimum width=3.4cm,minimum height=1.2cm] (front) at (6.1,-0.7) {\textbf{Frontend React}\\\textbf{Tableau de bord}\\\textbf{de supervision}};
+  \draw[arr] (mail) -- (mail |- n8n.north);
+  \draw[arr] (wa) -- (wa |- n8n.north);
+  \draw[arr] (web) -- (web |- n8n.north);
+  \draw[darr] (n8n) -- (ia);
+  \draw[darr] (ia) -- (app);
+  \draw[arr] (app) -- (mongo |- app.south) -- (mongo);
+  \draw[arr] (app) -- (vec |- app.south) -- (vec);
+  \draw[darr] (n8n) -- (ext);
+  \draw[darr] (app) -- (front);
+\end{tikzpicture}
+\caption{Architecture technique envisagée}
+\label{fig:archi}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\begin{tabularx}{\textwidth}{L{3.1cm}L{4.6cm}X}
+\toprule
+\textbf{Composant} & \textbf{Choix technologique} & \textbf{Rôle}\\
+\midrule
+Orchestration & n8n (auto-hébergé) & Réception des événements, routage, déclenchement des workflows.\\
+Frontend & React & Tableau de bord de supervision et d'administration.\\
+Backend / API & Node.js (Express) & Logique métier, authentification, multi-tenant, API REST.\\
+Service IA & FastAPI (Python) & Pseudonymisation, classification des e-mails, traitement RAG, API \texttt{/classify}.\\
+Modèle de langage & API LLM commerciale avec engagement de non-rétention, ou modèle à poids ouverts auto-hébergé & Génération de réponses et agent conversationnel (\textit{function calling}).\\
+Base de données & MongoDB & Stockage des cabinets, utilisateurs, e-mails, rendez-vous et historique.\\
+Recherche vectorielle & Qdrant (auto-hébergé) & Indexation et recherche sémantique de la base de connaissances, filtrée par cabinet.\\
+Intégrations & Gmail / Outlook, Google Calendar, WhatsApp Business & Messagerie, agenda et canal conversationnel.\\
+Déploiement & Docker, GitHub Actions & Conteneurisation, intégration et déploiement continus.\\
+\bottomrule
+\end{tabularx}
+\caption{Composants techniques envisagés}
+\end{table}
+
+\paragraph{Justification des choix ouverts.} Qdrant est retenu comme base vectorielle parce qu'il est open source, auto-hébergeable (ce qui est compatible avec l'option d'hébergement local) et qu'il permet de filtrer chaque recherche par \texttt{clinicId}. Le modèle de langage est choisi au sprint~0 en comparant deux ou trois candidats, commerciaux et à poids ouverts, sur un petit jeu de messages multilingues, selon quatre critères : qualité en français, en arabe et en dialecte tunisien ; fiabilité du \textit{function calling} ; conditions de traitement des données ; coût par message.
+
+\paragraph{Multi-tenant et orchestration.} Les workflows n8n ne sont pas dupliqués pour chaque cabinet : un même workflow est paramétré par le \texttt{clinicId} porté par chaque événement. Les identifiants de connexion propres à chaque cabinet (boîte mail, agenda, WhatsApp) sont stockés chiffrés par l'API, et n8n les obtient à travers elle au moment de l'exécution ; il ne les conserve pas lui-même. Par ailleurs, n8n est distribué sous la \textit{Sustainable Use License}, qui encadre son utilisation dans une offre commerciale proposée à des tiers. La compatibilité de cette licence avec une offre SaaS doit être vérifiée avant la commercialisation ; selon le résultat, une licence commerciale de n8n sera souscrite ou l'orchestration confiée à une solution sous licence libre.
+
+\paragraph{Flux type de prise de rendez-vous par e-mail :}
+\begin{enumerate}
+  \item Le patient envoie un e-mail de demande de rendez-vous.
+  \item n8n reçoit l'événement, l'associe au cabinet concerné et déclenche le workflow correspondant.
+  \item Le module IA pseudonymise le message, détecte sa langue, classe l'intention et extrait les informations utiles (motif, urgence, préférence de créneau).
+  \item L'API interroge l'agenda du praticien pour identifier les créneaux disponibles et les réserve provisoirement.
+  \item L'IA génère une proposition de créneaux dans la langue du patient et l'envoie, automatiquement ou après validation selon la configuration.
+  \item À la confirmation du patient, l'API vérifie une dernière fois l'agenda externe, inscrit le rendez-vous et programme le rappel.
+\end{enumerate}
+
+\section{Product Backlog}
+
+Le Product Backlog ci-dessous liste les \textit{user stories} du projet. La priorité traduit l'importance pour le produit, et l'estimation est exprimée en story points (SP).
+
+\begin{longtable}{@{}l L{8.6cm} l r@{}}
+\caption{Product Backlog}\\
+\toprule
+\textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Estim.}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Estim.}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+US01 & En tant que membre du cabinet, je veux me connecter de manière sécurisée afin d'accéder aux fonctions de mon rôle & Haute & 5 SP\\
+US02 & En tant qu'administrateur, je veux gérer les cabinets & Haute & 8 SP\\
+US03 & En tant qu'administrateur, je veux gérer les utilisateurs et leurs rôles & Haute & 8 SP\\
+US04 & En tant que secrétaire, je veux consulter les e-mails reçus & Haute & 8 SP\\
+US05 & En tant que secrétaire, je veux que les e-mails entrants soient classés automatiquement par intention et par langue & Haute & 13 SP\\
+US06 & En tant que patient, je veux recevoir une réponse exacte et rapide à ma question, dans ma langue & Haute & 13 SP\\
+US07 & En tant que secrétaire, je veux valider ou corriger un brouillon proposé par l'IA & Haute & 8 SP\\
+US08 & En tant que secrétaire, je veux être alertée immédiatement en cas d'urgence & Haute & 5 SP\\
+US09 & En tant que patient, je veux prendre un rendez-vous & Haute & 13 SP\\
+US10 & En tant que patient, je veux modifier ou annuler un rendez-vous & Haute & 8 SP\\
+US11 & En tant que praticien, je veux synchroniser mon agenda Google Calendar / Outlook & Haute & 13 SP\\
+US12 & En tant que patient, je veux recevoir un rappel 24\,h avant mon rendez-vous & Moyenne & 5 SP\\
+US13 & En tant que praticien, je veux alimenter la base de connaissances du cabinet & Haute & 13 SP\\
+US14 & En tant que patient, je veux que l'assistant consulte l'agenda et réserve pour moi au fil de la conversation (\textit{function calling}) & Haute & 13 SP\\
+US15 & En tant que patient, je veux échanger avec l'assistant par WhatsApp & Moyenne & 13 SP\\
+US16 & En tant que secrétaire, je veux un tableau de bord de l'activité quotidienne & Moyenne & 8 SP\\
+US17 & En tant que praticien, je veux régler le niveau d'autonomie de l'IA par catégorie & Moyenne & 5 SP\\
+US18 & En tant que praticien, je veux recevoir un résumé quotidien chaque matin & Basse & 5 SP\\
+US19 & En tant que praticien, je veux consulter le journal d'audit des actions de l'IA & Basse & 5 SP\\
+US20 & En tant qu'administrateur, je veux que les données de chaque cabinet soient isolées & Haute & 8 SP\\
+US21 & En tant qu'équipe, je veux conteneuriser l'application et automatiser le déploiement (CI/CD) & Moyenne & 13 SP\\
+US22 & En tant qu'administrateur, je veux superviser la plateforme (logs, métriques, alertes) & Basse & 8 SP\\
+US23 & En tant qu'équipe, je veux des tests automatiques et des analyses de sécurité & Moyenne & 8 SP\\
+US24 & En tant que praticien ou secrétaire, je veux un guide d'utilisation, et en tant qu'équipe une documentation technique & Basse & 5 SP\\
+\midrule
+ & \textbf{Total} & & \textbf{211 SP}\\
+\end{longtable}
+
+\section{Priorisation du Product Backlog}
+
+La priorisation repose sur la méthode MoSCoW, qui distingue ce qui est indispensable de ce qui est souhaitable. La colonne « Priorité » du Product Backlog lui correspond directement : Haute pour \textit{Must have}, Moyenne pour \textit{Should have}, Basse pour \textit{Could have}.
+
+\begin{table}[htbp]
+\centering
+\begin{tabularx}{\textwidth}{L{4cm}X}
+\toprule
+\textbf{Catégorie} & \textbf{User stories}\\
+\midrule
+Must have (indispensable) & US01, US02, US03, US04, US05, US06, US07, US08, US09, US10, US11, US13, US14, US20\\
+Should have (important) & US12, US15, US16, US17, US21, US23\\
+Could have (souhaitable) & US18, US19, US22, US24\\
+Won't have (hors première version) & Canaux SMS et téléphonie, gestion du dossier médical ou juridique complet\\
+\bottomrule
+\end{tabularx}
+\caption{Priorisation MoSCoW}
+\end{table}
+
+Le séquencement suit deux principes. D'une part, on construit d'abord les fondations (analyse, architecture, base de données, API, authentification, isolation des cabinets), puis les fonctionnalités métier, et enfin l'automatisation avancée et le déploiement ; il est notamment déconseillé de commencer par l'entraînement du modèle d'IA. D'autre part, l'ordre des sprints respecte la priorisation MoSCoW : toutes les \textit{Must have} sont livrées au plus tard au sprint~8, et toutes les \textit{Could have} sont regroupées au sprint~10. Deux \textit{Should have} sont avancées pour des raisons de dépendance : US16, car une première version du tableau de bord est nécessaire dès le sprint~3 pour visualiser les e-mails, et US12, car le rappel s'appuie directement sur le module de rendez-vous livré au sprint~7. Le journal d'audit est alimenté dès le sprint~2 comme exigence technique de sécurité, mais l'écran de consultation (US19) n'est livré qu'au sprint~10.
+
+Le plan de réalisation est découpé en onze sprints de deux semaines (du sprint~0 au sprint~10). La charge des sprints de réalisation est comprise entre 18 et 26~SP, conformément à la vélocité estimée.
+
+\begin{longtable}{@{}L{1.5cm} L{3.2cm} L{8.0cm} r@{}}
+\caption{Plan des sprints}\\
+\toprule
+\textbf{Sprint} & \textbf{Thème} & \textbf{Contenu principal} & \textbf{SP}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Sprint} & \textbf{Thème} & \textbf{Contenu principal} & \textbf{SP}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Sprint 0 & Analyse et conception & Cahier des charges, enquête auprès des cabinets pilotes, cas d'utilisation, architecture, conception MongoDB, choix du LLM, vérification de la licence n8n. & ---\\
+Sprint 1 & Initialisation & Dépôt GitHub, monorepo, React, Express, FastAPI, MongoDB, Qdrant, configuration, premier Docker Compose. & ---\\
+Sprint 2 & Authentification, sécurité et multi-tenant & Inscription, connexion, JWT, hachage, RBAC, middlewares, Helmet, CORS, limitation de débit, isolation \texttt{clinicId}, journalisation d'audit. (US01, US03, US20) & 21\\
+Sprint 3 & Cabinets, e-mails et tableau de bord & CRUD cabinets, Gmail API / IMAP, réception, stockage, interface Inbox, statuts, historique, workflow n8n de réception, tableau de bord de base. (US02, US04, US16) & 24\\
+Sprint 4 & Classification IA et urgences & Jeu de données multilingue, référence \textit{zero-shot}, entraînement, métriques par langue (accuracy, precision, recall, F1-score), API \texttt{/classify}, mots-clés d'alerte, escalade. (US05, US08) & 18\\
+Sprint 5 & LLM et validation humaine & Intégration du LLM, pseudonymisation, prompt engineering, génération de réponses multilingues, garde-fous, validation en un clic. (US06, US07) & 21\\
+Sprint 6 & Base de connaissances et agenda & Interface de saisie, chunking, embeddings, recherche vectorielle filtrée par cabinet, synchronisation Google Calendar / Outlook. (US13, US11) & 26\\
+Sprint 7 & Rendez-vous et rappels & Prise, modification et annulation, index unique, réservation provisoire, vérification de l'agenda externe, confirmation et rappel 24\,h. (US09, US10, US12) & 26\\
+Sprint 8 & Agent IA et WhatsApp & \textit{Function calling} (\texttt{check\_calendar}, \texttt{create\_appointment}, etc.), WhatsApp Business, gestion des erreurs. (US14, US15) & 26\\
+Sprint 9 & Autonomie, DevOps et DevSecOps & Réglage de l'autonomie par catégorie, Docker, GitHub Actions, CI/CD, tests automatiques, SonarQube, Trivy, OWASP ZAP. (US17, US21, US23) & 26\\
+Sprint 10 & Supervision et finalisation & Résumé quotidien, écran du journal d'audit, Prometheus, Grafana, alertes, tests de bout en bout, documentation, démonstration. (US18, US19, US22, US24) & 23\\
+\midrule
+ & & \textbf{Total} & \textbf{211}\\
+\end{longtable}
+
+\section{Conclusion}
+
+Ce chapitre a permis d'identifier les acteurs et leurs cas d'utilisation, de formaliser les besoins fonctionnels, non fonctionnels et de conformité, de détailler le cahier des charges et de construire un Product Backlog priorisé de vingt-quatre \textit{user stories}, totalisant 211 story points répartis sur onze sprints de charge équilibrée. Ces éléments constituent la base de la phase de conception et de réalisation, qui sera conduite sprint par sprint selon la méthodologie Scrum.
+
+%% ------------------------------------------------------------------
+\chapter*{Conclusion générale}
+\addcontentsline{toc}{chapter}{Conclusion générale}
+
+Ce rapport a présenté la première étape du projet d'assistant IA de gestion des e-mails et de prise de rendez-vous pour les cabinets médicaux et juridiques. Le premier chapitre a posé le contexte et la problématique, fixé des objectifs mesurables, analysé les solutions existantes et leurs limites, puis défini la solution proposée et la méthodologie Scrum qui guidera sa réalisation. Le second chapitre a identifié les acteurs et les cas d'utilisation, formalisé les besoins fonctionnels, non fonctionnels et de conformité, détaillé le cahier des charges et construit un Product Backlog priorisé de vingt-quatre \textit{user stories} réparties sur onze sprints.
+
+Cette étude met en évidence les points d'attention du projet : la fiabilité des réponses, assurée par la base de connaissances RAG ; la compréhension des messages en français, en arabe et en dialecte tunisien ; la détection sans faille des urgences ; la confidentialité des données sensibles, garantie par l'isolation des cabinets, la pseudonymisation et le respect du cadre fixé par l'INPDP ; et le contrôle humain, qui reste configurable pour installer progressivement la confiance du personnel.
+
+Plusieurs perspectives s'ouvrent pour la suite :
+\begin{itemize}
+  \item réaliser les sprints prévus, en commençant par les fondations (conception, API, authentification) avant l'intelligence artificielle avancée ;
+  \item tester la solution auprès d'un ou deux cabinets pilotes, mesurer les indicateurs de réussite et ajuster le produit selon leurs retours ;
+  \item étendre la plateforme à de nouveaux canaux (SMS, standard téléphonique) et à d'autres professions libérales ;
+  \item suivre l'évolution du cadre légal tunisien de protection des données et généraliser l'option d'hébergement local avec un modèle auto-hébergé.
+\end{itemize}
+
+Le projet constitue ainsi une base solide pour automatiser le secrétariat des cabinets tout en conservant la maîtrise humaine sur les décisions sensibles.
+
+\end{document}

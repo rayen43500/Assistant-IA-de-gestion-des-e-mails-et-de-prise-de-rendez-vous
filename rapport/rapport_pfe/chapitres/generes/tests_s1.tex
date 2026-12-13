@@ -1,0 +1,16 @@
+TEST-01 & Inscription avec création d'un nouveau cabinet. & 201, jeton, rôle PRATICIEN. & 201, jeton émis, rôle PRATICIEN. & Réussi \\ \hline
+TEST-02 & Stockage du mot de passe. & Haché. & haché. & Réussi \\ \hline
+TEST-03 & Inscription avec une adresse déjà utilisée. & 400. & 400. & Réussi \\ \hline
+TEST-04 & Connexion d'un praticien avec des identifiants valides. & 200, jeton et cabinet. & 200, cabinet renvoyé. & Réussi \\ \hline
+TEST-05 & Connexion du super-administrateur. & 200, rôle SUPER\_\allowbreak{}ADMIN. & 200, SUPER\_\allowbreak{}ADMIN. & Réussi \\ \hline
+TEST-06 & Connexion avec un mot de passe erroné. & 401. & 401. & Réussi \\ \hline
+TEST-07 & Connexion avec une adresse inconnue. & 401. & 401. & Réussi \\ \hline
+TEST-08 & Consultation du profil avec un jeton valide. & 200 sans mot de passe. & 200, mot de passe absent. & Réussi \\ \hline
+TEST-09 & Accès à une route protégée sans jeton. & 401. & 401. & Réussi \\ \hline
+TEST-10 & Accès avec un jeton invalide. & 401. & 401. & Réussi \\ \hline
+TEST-11 & Modification des paramètres par un patient. & 403. & 403. & Réussi \\ \hline
+TEST-12 & Modification des paramètres par un praticien. & 200. & 200. & Réussi \\ \hline
+TEST-13 & Isolation : un praticien du cabinet B liste les e-mails. & Aucun e-mail du cabinet A. & A : 3, B : 0. & Réussi \\ \hline
+TEST-14 & Inscription sans nom de cabinet. & Refus ou cabinet propre. & 201, rattaché au premier cabinet : non. & Réussi \\ \hline
+TEST-15 & Inscription en choisissant soi-même le rôle SUPER\_\allowbreak{}ADMIN. & Rôle imposé par le système. & 201, rôle obtenu : PRATICIEN. & Réussi \\ \hline
+TEST-16 & Connexion avec un compte désactivé. & 401 ou 403. & 403. & Réussi \\ \hline

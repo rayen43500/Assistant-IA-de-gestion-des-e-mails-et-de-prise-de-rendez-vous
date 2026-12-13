@@ -1,0 +1,506 @@
+[
+  {
+    "id": "S1-01",
+    "scenario": "Inscription avec création d'un nouveau cabinet",
+    "expected": "201, jeton émis, rôle PRATICIEN par défaut",
+    "observed": "201, jeton émis, rôle PRATICIEN",
+    "status": "Réussi"
+  },
+  {
+    "id": "S1-02",
+    "scenario": "Stockage du mot de passe",
+    "expected": "Mot de passe haché (bcrypt)",
+    "observed": "haché ($2…)",
+    "status": "Réussi"
+  },
+  {
+    "id": "S1-03",
+    "scenario": "Inscription avec une adresse déjà utilisée",
+    "expected": "400 et compte non créé",
+    "observed": "400",
+    "status": "Réussi"
+  },
+  {
+    "id": "S1-04",
+    "scenario": "Connexion avec des identifiants valides",
+    "expected": "200, jeton et cabinet renvoyés",
+    "observed": "200, cabinet renvoyé",
+    "status": "Réussi"
+  },
+  {
+    "id": "S1-05",
+    "scenario": "Connexion avec un mot de passe erroné",
+    "expected": "401",
+    "observed": "401",
+    "status": "Réussi"
+  },
+  {
+    "id": "S1-06",
+    "scenario": "Connexion avec une adresse inconnue",
+    "expected": "401",
+    "observed": "401",
+    "status": "Réussi"
+  },
+  {
+    "id": "S1-07",
+    "scenario": "Consultation du profil avec un jeton valide",
+    "expected": "200 sans le mot de passe",
+    "observed": "200, mot de passe absent",
+    "status": "Réussi"
+  },
+  {
+    "id": "S1-08",
+    "scenario": "Accès à une route protégée sans jeton",
+    "expected": "401",
+    "observed": "401",
+    "status": "Réussi"
+  },
+  {
+    "id": "S1-09",
+    "scenario": "Accès avec un jeton invalide",
+    "expected": "401",
+    "observed": "401",
+    "status": "Réussi"
+  },
+  {
+    "id": "S1-10",
+    "scenario": "Modification des paramètres par un secrétaire",
+    "expected": "403",
+    "observed": "403",
+    "status": "Réussi"
+  },
+  {
+    "id": "S1-11",
+    "scenario": "Modification des paramètres par un praticien",
+    "expected": "200",
+    "observed": "200",
+    "status": "Réussi"
+  },
+  {
+    "id": "S1-12",
+    "scenario": "Isolation : un utilisateur du cabinet B liste les e-mails",
+    "expected": "Aucun e-mail du cabinet A visible",
+    "observed": "cabinet A : 4 e-mails, cabinet B : 0",
+    "status": "Réussi"
+  },
+  {
+    "id": "S1-13",
+    "scenario": "Inscription sans nom de cabinet",
+    "expected": "Refus ou création d'un cabinet propre",
+    "observed": "201, rattaché au premier cabinet existant : oui",
+    "status": "Échec"
+  },
+  {
+    "id": "S1-14",
+    "scenario": "Inscription en choisissant soi-même le rôle ADMIN",
+    "expected": "Rôle imposé par le système",
+    "observed": "201, rôle obtenu : ADMIN",
+    "status": "Échec"
+  },
+  {
+    "id": "S1-15",
+    "scenario": "Connexion avec un compte désactivé (INACTIVE)",
+    "expected": "401 ou 403",
+    "observed": "200",
+    "status": "Échec"
+  },
+  {
+    "id": "S2-01",
+    "scenario": "Ingestion d'une demande de rendez-vous",
+    "expected": "201, APPOINTMENT, PENDING_VALIDATION, brouillon",
+    "observed": "201, APPOINTMENT, PENDING_VALIDATION, brouillon présent",
+    "status": "Réussi"
+  },
+  {
+    "id": "S2-02",
+    "scenario": "Extraction du jour, de l'heure et du téléphone (format compact)",
+    "expected": "jeudi, 10h, 98123456",
+    "observed": "jeudi, 10h, 98123456",
+    "status": "Réussi"
+  },
+  {
+    "id": "S2-03",
+    "scenario": "Ingestion d'un message signalant une urgence",
+    "expected": "EMERGENCY, ESCALATED_EMERGENCY, orientation vers le SAMU",
+    "observed": "EMERGENCY, ESCALATED_EMERGENCY, SAMU mentionné",
+    "status": "Réussi"
+  },
+  {
+    "id": "S2-04",
+    "scenario": "Ingestion d'une demande tarifaire",
+    "expected": "PRICING",
+    "observed": "PRICING",
+    "status": "Réussi"
+  },
+  {
+    "id": "S2-05",
+    "scenario": "Demande tarifaire contenant le mot « consultation »",
+    "expected": "PRICING",
+    "observed": "APPOINTMENT",
+    "status": "Échec"
+  },
+  {
+    "id": "S2-06",
+    "scenario": "Ingestion d'une demande administrative",
+    "expected": "ADMINISTRATIVE",
+    "observed": "ADMINISTRATIVE",
+    "status": "Réussi"
+  },
+  {
+    "id": "S2-07",
+    "scenario": "Ingestion d'un message indésirable",
+    "expected": "SPAM",
+    "observed": "SPAM",
+    "status": "Réussi"
+  },
+  {
+    "id": "S2-08",
+    "scenario": "Tentative d'injection d'instructions",
+    "expected": "SPAM avec confiance 0,99",
+    "observed": "SPAM, 0.99",
+    "status": "Réussi"
+  },
+  {
+    "id": "S2-09",
+    "scenario": "Message ne correspondant à aucune catégorie",
+    "expected": "UNCERTAIN, PENDING_VALIDATION",
+    "observed": "UNCERTAIN, PENDING_VALIDATION",
+    "status": "Réussi"
+  },
+  {
+    "id": "S2-10",
+    "scenario": "Extraction d'un numéro de téléphone écrit avec espaces",
+    "expected": "Numéro extrait",
+    "observed": "non extrait",
+    "status": "Échec"
+  },
+  {
+    "id": "S2-11",
+    "scenario": "Journalisation de l'ingestion",
+    "expected": "Une entrée d'audit par e-mail ingéré",
+    "observed": "9 entrées pour 9 ingestions",
+    "status": "Réussi"
+  },
+  {
+    "id": "S2-12",
+    "scenario": "Mode autonome, confiance (0,94) supérieure au seuil (0,93)",
+    "expected": "AUTO_PROCESSED",
+    "observed": "AUTO_PROCESSED",
+    "status": "Réussi"
+  },
+  {
+    "id": "S2-13",
+    "scenario": "Mode autonome, confiance (0,92) inférieure au seuil (0,93)",
+    "expected": "PENDING_VALIDATION",
+    "observed": "PENDING_VALIDATION",
+    "status": "Réussi"
+  },
+  {
+    "id": "S2-14",
+    "scenario": "Mode autonome et message urgent",
+    "expected": "ESCALATED_EMERGENCY",
+    "observed": "ESCALATED_EMERGENCY",
+    "status": "Réussi"
+  },
+  {
+    "id": "S2-15",
+    "scenario": "Filtrage des e-mails par intention",
+    "expected": "Uniquement des urgences",
+    "observed": "3 résultats, tous EMERGENCY : true",
+    "status": "Réussi"
+  },
+  {
+    "id": "S2-16",
+    "scenario": "Recherche d'un e-mail par mot-clé",
+    "expected": "E-mails contenant le mot-clé",
+    "observed": "1 résultat(s)",
+    "status": "Réussi"
+  },
+  {
+    "id": "S2-17",
+    "scenario": "Validation d'un brouillon modifié",
+    "expected": "VALIDATED_AND_SENT, validateur enregistré, audit",
+    "observed": "200, VALIDATED_AND_SENT, validateur enregistré",
+    "status": "Réussi"
+  },
+  {
+    "id": "S2-18",
+    "scenario": "Correction de l'intention sans envoi",
+    "expected": "MANUAL_OVERRIDE, intention corrigée",
+    "observed": "MANUAL_OVERRIDE, ADMINISTRATIVE",
+    "status": "Réussi"
+  },
+  {
+    "id": "S2-19",
+    "scenario": "Validation d'un e-mail d'un autre cabinet",
+    "expected": "404",
+    "observed": "404",
+    "status": "Réussi"
+  },
+  {
+    "id": "S2-20",
+    "scenario": "Consultation des statistiques",
+    "expected": "Compteurs cohérents",
+    "observed": "total 17, en attente 10, urgences 3, auto 1",
+    "status": "Réussi"
+  },
+  {
+    "id": "S2-21",
+    "scenario": "Ingestion avec le service d'IA indisponible",
+    "expected": "201, UNCERTAIN, PENDING_VALIDATION, réponse générique",
+    "observed": "201, UNCERTAIN, PENDING_VALIDATION",
+    "status": "Réussi"
+  },
+  {
+    "id": "S2-22",
+    "scenario": "Ingestion sans authentification",
+    "expected": "Point d'accès protégé",
+    "observed": "accepté sans jeton (201)",
+    "status": "Échec"
+  },
+  {
+    "id": "S3-01",
+    "scenario": "Vérification d'un créneau libre",
+    "expected": "available = true",
+    "observed": "200, true",
+    "status": "Réussi"
+  },
+  {
+    "id": "S3-02",
+    "scenario": "Création d'un rendez-vous",
+    "expected": "201, SCHEDULED",
+    "observed": "201, SCHEDULED",
+    "status": "Réussi"
+  },
+  {
+    "id": "S3-03",
+    "scenario": "Vérification d'un créneau occupé",
+    "expected": "available = false",
+    "observed": "false",
+    "status": "Réussi"
+  },
+  {
+    "id": "S3-04",
+    "scenario": "Création sur un créneau déjà réservé",
+    "expected": "409",
+    "observed": "409",
+    "status": "Réussi"
+  },
+  {
+    "id": "S3-05",
+    "scenario": "Cinq créations simultanées sur le même créneau",
+    "expected": "Un seul rendez-vous créé",
+    "observed": "1 créé(s), 4 refus 409",
+    "status": "Réussi"
+  },
+  {
+    "id": "S3-06",
+    "scenario": "Consultation de l'agenda d'une journée",
+    "expected": "Rendez-vous du jour triés par heure",
+    "observed": "200, 2 rendez-vous",
+    "status": "Réussi"
+  },
+  {
+    "id": "S3-07",
+    "scenario": "Annulation d'un rendez-vous",
+    "expected": "CANCELLED",
+    "observed": "200, CANCELLED",
+    "status": "Réussi"
+  },
+  {
+    "id": "S3-08",
+    "scenario": "Nouvelle réservation du créneau libéré",
+    "expected": "201",
+    "observed": "201",
+    "status": "Réussi"
+  },
+  {
+    "id": "S3-09",
+    "scenario": "Annulation d'un rendez-vous inexistant",
+    "expected": "404",
+    "observed": "404",
+    "status": "Réussi"
+  },
+  {
+    "id": "S3-10",
+    "scenario": "Création sans authentification",
+    "expected": "401",
+    "observed": "401",
+    "status": "Réussi"
+  },
+  {
+    "id": "S3-11",
+    "scenario": "Même créneau pour un autre praticien du cabinet",
+    "expected": "201 (praticiens distincts)",
+    "observed": "409",
+    "status": "Échec"
+  },
+  {
+    "id": "S3-12",
+    "scenario": "Isolation de l'agenda entre cabinets",
+    "expected": "Aucun rendez-vous du cabinet A",
+    "observed": "0 rendez-vous",
+    "status": "Réussi"
+  },
+  {
+    "id": "S4-01",
+    "scenario": "Récupération des rendez-vous du lendemain à rappeler",
+    "expected": "Le rendez-vous créé figure dans la liste",
+    "observed": "200, 1 rendez-vous (avant création : 0)",
+    "status": "Réussi"
+  },
+  {
+    "id": "S4-02",
+    "scenario": "Signalement d'un rappel envoyé",
+    "expected": "reminderSent24h = true, audit",
+    "observed": "200, true",
+    "status": "Réussi"
+  },
+  {
+    "id": "S4-03",
+    "scenario": "Rendez-vous déjà rappelé",
+    "expected": "Exclu de la liste suivante",
+    "observed": "0 rendez-vous",
+    "status": "Réussi"
+  },
+  {
+    "id": "S4-04",
+    "scenario": "Enregistrement de l'identifiant d'événement Google Calendar",
+    "expected": "Identifiant enregistré, audit",
+    "observed": "200, evt_123abc",
+    "status": "Réussi"
+  },
+  {
+    "id": "S4-05",
+    "scenario": "Synchronisation d'un rendez-vous inexistant",
+    "expected": "404",
+    "observed": "404",
+    "status": "Réussi"
+  },
+  {
+    "id": "S4-06",
+    "scenario": "Résumé quotidien (utilisateur authentifié)",
+    "expected": "Rendez-vous du jour, e-mails en attente, urgences",
+    "observed": "200, 2 RDV, 11 en attente, 3 urgences",
+    "status": "Réussi"
+  },
+  {
+    "id": "S4-07",
+    "scenario": "Résumé quotidien sans authentification",
+    "expected": "Accès refusé",
+    "observed": "200, données renvoyées : oui",
+    "status": "Échec"
+  },
+  {
+    "id": "S4-08",
+    "scenario": "Validité des fichiers de workflows n8n",
+    "expected": "4 fichiers JSON valides",
+    "observed": "appointment-reminder-24h-workflow (6 nœuds) ; calendar-sync-workflow (3 nœuds) ; email-ingestion-workflow (7 nœuds) ; emergency-samu-escalation-workflow (3 nœuds)",
+    "status": "Réussi"
+  },
+  {
+    "id": "S5-01",
+    "scenario": "Ajout d'un document par un praticien",
+    "expected": "201, document découpé en 2 fragments",
+    "observed": "201, 2 fragments",
+    "status": "Réussi"
+  },
+  {
+    "id": "S5-02",
+    "scenario": "Ajout d'un document par un secrétaire",
+    "expected": "403",
+    "observed": "403",
+    "status": "Réussi"
+  },
+  {
+    "id": "S5-03",
+    "scenario": "Consultation des documents du cabinet",
+    "expected": "Liste des documents du cabinet",
+    "observed": "200, 3 document(s)",
+    "status": "Réussi"
+  },
+  {
+    "id": "S5-04",
+    "scenario": "Interrogation de l'assistant sur un document ajouté",
+    "expected": "Réponse fondée sur le document « Horaires d'été »",
+    "observed": "200, sources : Horaires Cabinet",
+    "status": "Échec"
+  },
+  {
+    "id": "S5-05",
+    "scenario": "Interrogation sans question",
+    "expected": "400",
+    "observed": "400",
+    "status": "Réussi"
+  },
+  {
+    "id": "S5-06",
+    "scenario": "Suppression d'un document par un praticien",
+    "expected": "200",
+    "observed": "200",
+    "status": "Réussi"
+  },
+  {
+    "id": "S5-07",
+    "scenario": "Modification partielle des paramètres de l'assistant",
+    "expected": "Seuil modifié, niveau d'autonomie conservé",
+    "observed": "200, seuil 0.9, autonomie HUMAN_IN_THE_LOOP",
+    "status": "Réussi"
+  },
+  {
+    "id": "S5-08",
+    "scenario": "Consultation des informations du cabinet",
+    "expected": "200",
+    "observed": "200, Cabinet Médical Dr. Ben Salem - Tunis",
+    "status": "Réussi"
+  },
+  {
+    "id": "S5-09",
+    "scenario": "Consultation du journal d'audit par un praticien",
+    "expected": "Actions récentes du cabinet",
+    "observed": "200, 28 entrées, 8 types d'actions",
+    "status": "Réussi"
+  },
+  {
+    "id": "S5-10",
+    "scenario": "Consultation du journal d'audit par un secrétaire",
+    "expected": "403",
+    "observed": "403",
+    "status": "Réussi"
+  },
+  {
+    "id": "S6-01",
+    "scenario": "Point de contrôle de l'état de l'API",
+    "expected": "200, statut UP",
+    "observed": "200, UP",
+    "status": "Réussi"
+  },
+  {
+    "id": "S6-02",
+    "scenario": "Exposition des métriques de l'API",
+    "expected": "Compteur http_requests_total présent",
+    "observed": "200, compteur présent",
+    "status": "Réussi"
+  },
+  {
+    "id": "S6-03",
+    "scenario": "Point de contrôle de l'état du service d'IA",
+    "expected": "200, HEALTHY",
+    "observed": "200, HEALTHY",
+    "status": "Réussi"
+  },
+  {
+    "id": "S6-04",
+    "scenario": "Métriques du service d'IA (cible Prometheus)",
+    "expected": "200",
+    "observed": "404",
+    "status": "Échec"
+  },
+  {
+    "id": "S6-05",
+    "scenario": "Limitation du débit de l'API",
+    "expected": "429 au-delà de 150 requêtes / 15 min",
+    "observed": "429 reçu après 78 requêtes supplémentaires",
+    "status": "Réussi"
+  }
+]

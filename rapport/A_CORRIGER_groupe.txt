@@ -1,0 +1,126 @@
+MEDILAWAI : ÉTAT DES CORRECTIONS DU CODE AU 30/11/2026 (commit 7f53d72)
+================================================================================
+
+Vérifié en exécutant réellement les tests sur la dernière version du dépôt :
+- tests backend de l'équipe (node --test)   : 79 / 79 réussis
+  MAIS couverture des lignes 69,75 % < seuil 70 % => la couche « unit » échoue
+- tests du service IA (pytest)              : 17 / 17 réussis
+- ESLint 0 erreur, jscpd 0,64 %, npm audit / pip-audit 0, Bandit 0
+- campagne fonctionnelle du rapport (v4)    : 107 / 121 réussis
+  (nouveaux scénarios : facturation, assistant documentaire, intégrations
+   réservées à l'admin ; les 14 échecs correspondent aux points ci-dessous)
+- CI GitHub : tous les runs échouent sans démarrer
+  (« account is locked due to a billing issue »)
+
+
+!!! PROBLÈMES CRITIQUES (toujours présents) !!!
+-----------------------------------------------
+
+A. DOUBLES RÉSERVATIONS POSSIBLES. Créations simultanées du même créneau
+   (POST /api/appointments) => plusieurs rendez-vous créés (3 sur 5 le 30/11).
+   Cause : les index uniques de Appointment ne sont jamais créés en base.
+   mongoose.set('bufferCommands', false) dans backend/src/config/db.js
+   empêche la création automatique des index. Correction : appeler
+   await Appointment.syncIndexes() (et Subscription.syncIndexes()) après la
+   connexion, ou retirer bufferCommands=false.
+
+B. WEBHOOK GMAIL EN ERREUR 500. POST /api/webhooks/google/gmail avec
+   { recipient, sender:{name,email}, subject, body, id, threadId } =>
+   500 « Cannot read properties of undefined (reading 'toLowerCase') ».
+   Renvoyer 400 si le format est invalide et corriger le champ manquant.
+
+C. URGENCE NON ESCALADÉE. « Mon père est inconscient » ou « il a perdu
+   connaissance » est classé EMERGENCY par l'IA mais reste PENDING_VALIDATION
+   avec une réponse générique (sans SAMU 190). Ajouter « inconscient » et
+   « perdu connaissance » à VITAL_EMERGENCY_RE et VITAL_AI_KEYWORDS
+   (backend/src/services/centralEmailRouter.js).
+
+
+POINTS CORRIGÉS (vérifiés)
+--------------------------
+[OK] 1.  Rôle fixé par le serveur à l'inscription (impossible de devenir SUPER_ADMIN).
+[OK] 2.  Mode démo : seulement si VITE_DEMO_MODE=true ET serveur injoignable.
+[OK] 3a. POST /api/emails/ingest protégé par la clé interne (x-internal-key).
+[OK] 4a. reminders-due, reminder-sent, sync-calendar protégés par la clé interne.
+[OK] 6.  Réservation publique : refus hors horaires et le dimanche.
+[OK] 10. Comptes INACTIVE refusés ; inscription sans cabinet non rattachée à un autre cabinet.
+[OK] 11. « tarif d'une consultation » => PRICING ; numéros avec espaces extraits.
+[OK] 12. Dates relatives converties.
+[OK] 13. Envoi de la réponse approuvée via Gmail (à tester avec un vrai compte).
+[OK] 14. API de l'agenda interne : GET / PUT /api/schedule/me.
+[OK] 16. Alerte n8n « emergency-alert » envoyée par le backend.
+[OK] 18. Assistant : vraie recherche dans les documents du cabinet (BM25), sources citées.  (NOUVEAU)
+[OK] 20. Espace super-admin relié à l'API (/api/admin/...).
+[OK] 23. RDV créé par le praticien => événement n8n => synchro Google.
+[OK] D.  Déplacement de rendez-vous : l'ancien RDV est bien annulé (test backend OK).  (NOUVEAU)
+
+
+POINTS NON CORRIGÉS
+-------------------
+[!!] 3b. POST /api/webhooks/google/gmail toujours accessible sans aucune vérification (+ bug B).
+[!!] 4b. GET /api/ai/daily-summary?clinicId=... répond 200 sans authentification.
+[!!] 7.  CI : compte GitHub bloqué pour facturation => aucun job ne démarre.
+[!!] 8.  Render : https://stage-cqe9.onrender.com/health => « Cannot GET /health » (pas redéployé).
+[!!] 9.  docker-compose.yml : mots de passe n8n et Grafana toujours en clair ;
+         ENCRYPTION_MASTER_KEY a une valeur par défaut « change_me_in_production ».
+[!!] 15. WhatsApp : état CONNECTED sans vérification auprès de Meta
+         (confirmé le 30/11 avec un compte admin et un jeton fictif).
+[!!] 19. /api/ai/evaluate-metrics renvoie toujours des constantes (0,942 ; 0,941 ; 500 tests).
+[!!] 25. Pas de /metrics sur le service IA (404).
+[!!] H.  Couverture des lignes 69,75 % < 70 % : ajouter des tests (billing.js,
+         ragService.js, knowledge.js) pour repasser au-dessus du seuil.  (NOUVEAU)
+
+
+À VÉRIFIER (non testable automatiquement ici)
+---------------------------------------------
+[?]  17. Workflows n8n, OAuth Google et réservation avec Google connecté : tester avec
+         de vrais comptes de test et faire les captures.
+[?]  Stripe (clé sk_test_) et PayPal sandbox : tester un paiement complet et faire
+     une capture (le rapport le décrit, seul le paiement par carte de test a été
+     exécuté automatiquement).
+
+
+AUTRES DÉFAUTS
+--------------
+E. Inscription d'un cabinet juridique : corrigé dans admin.js, MAIS
+   backend/src/routes/auth.js envoie toujours 'LEGAL' alors que le modèle Clinic
+   n'accepte que 'MEDICAL' / 'JURIDIQUE'. Faire comme admin.js :
+   type === 'LEGAL' || type === 'JURIDIQUE' ? 'JURIDIQUE' : 'MEDICAL'.
+F. Rappel marqué « envoyé » même si l'e-mail n'est pas parti :
+   POST /api/appointments/send-reminder met reminderSent24h = true AVANT de
+   vérifier le résultat de Gmail. Ne marquer le RDV que si l'envoi a réussi.
+G. Le mode de réponse auto / hitl est enregistré pour TOUTE la plateforme,
+   pas par cabinet. Le niveau d'autonomie et le seuil de confiance réglés dans
+   les paramètres ne sont pas utilisés par le routeur central.
+I. Assistant documentaire : une question sur une information absente
+   (« Quel est le prix d'une greffe de cheveux au laser ? ») renvoie la grille
+   tarifaire (grounded: true) au lieu de dire que l'information est absente :
+   le synonyme prix -> tarif suffit à retenir un passage. Exiger qu'au moins un
+   terme de la question autre qu'un synonyme soit présent dans le passage.  (NOUVEAU)
+
+
+PETITES ANOMALIES
+-----------------
+- Le service IA annonce des modèles qui n'existent pas : « HuggingFace-
+  Transformers-DistilBERT » (/api/ai/classify), « Llama3 » et
+  « Transformer-NLP-FineTuned » (/health), « Deep Learning » (README).
+  Le moteur est à base de règles : aligner ces textes, un jury le remarquera.
+- Paramètres : le seuil de confiance s'affiche « 0.88% » au lieu de 88 %.
+- /api/ai/rag-query (service IA) et queryKnowledgeRAG (backend) ne sont plus
+  utilisés depuis le nouveau RAG : à supprimer ou documenter.
+- Une injection d'instructions est classée UNCERTAIN (et non SPAM) : à confirmer.
+
+
+CAPTURES À FAIRE POUR LE RAPPORT
+--------------------------------
+Nouvelles : bibliothèque de documents (r3_documents.png), assistant avec
+sources (r3_assistant.png), onglet Abonnement du praticien (r3_abonnement.png),
+onglet Paiements du super-admin (r3_paiements.png).
+L'ancienne capture r3_connaissances.png montre l'écran supprimé : elle a été retirée.
+
+
+ORDRE CONSEILLÉ
+---------------
+1. A (doubles réservations)  2. C (urgences)  3. B + 3b (webhook Gmail)
+4. 4b (daily-summary)  5. E (une ligne)  6. H (tests)  7. 15, 19, 25, I
+8. 7 et 8 (CI, Render)  9. le reste.

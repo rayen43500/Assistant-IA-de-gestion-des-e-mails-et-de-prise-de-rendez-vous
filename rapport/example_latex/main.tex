@@ -1,0 +1,290 @@
+%% =====================================================================
+%%  Rapport de Projet de Fin d'Études
+%%  « Plateforme d'E-Learning Basée sur l'Évaluation par les Pairs »
+%%  Version LaTeX reconstruite à partir de example_Rapport.pdf
+%%
+%%  Compilation : pdflatex main.tex (trois passes)
+%%  Fichiers : main.tex (préambule et pages liminaires), corps.tex (chapitres),
+%%             maths_sprint5.tex et maths_sprint6.tex (formules),
+%%             webographie.tex, images/ (figures extraites du PDF)
+%% =====================================================================
+\documentclass[11pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage[a4paper,top=2cm,bottom=2.3cm,left=2cm,right=2cm,headheight=14pt,headsep=12pt]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{etoc}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+
+%% ---------------------------------------------------------------------
+\setstretch{1.15}
+\setlength{\parindent}{1.2cm}
+\setlength{\parskip}{0.3em}
+\setlist[itemize]{label=---,leftmargin=1.75cm,labelsep=0.3cm,itemsep=1pt,topsep=4pt}
+\setlist[enumerate]{leftmargin=1.75cm,itemsep=1pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.15}
+\definecolor{tabhead}{gray}{0.62}
+\definecolor{bandeau}{HTML}{1F4E79}
+
+\addto\captionsfrench{%
+  \renewcommand{\tablename}{Tableau}%
+  \renewcommand{\listtablename}{Liste des tableaux}%
+  \renewcommand{\listfigurename}{Table des figures}%
+  \renewcommand{\contentsname}{Table des matières}%
+  \renewcommand{\bibname}{Webographie}}
+
+\captionsetup{labelfont={bf,sc},labelsep=colon,font=normalsize}
+\captionsetup[table]{position=top,skip=4pt}
+\numberwithin{equation}{chapter}
+
+%% Titres de chapitres numérotés : « Chapitre N » entre deux bandeaux noirs
+\titleformat{\chapter}[display]
+  {\normalfont\centering}
+  {\noindent\rule[0.5ex]{0.4\textwidth}{5pt}\hfill
+   {\normalsize\bfseries\itshape\scshape Chapitre \thechapter}\hfill
+   \rule[0.5ex]{0.4\textwidth}{5pt}}
+  {4pt}
+  {\titlerule\vspace{0.4cm}\LARGE\scshape}
+  [\vspace{0.25cm}\titlerule]
+\titlespacing*{\chapter}{0pt}{30pt}{40pt}
+
+\titleformat{name=\chapter,numberless}[block]{\normalfont\huge\bfseries}{}{0pt}{}
+\titlespacing*{name=\chapter,numberless}{0pt}{-10pt}{30pt}
+
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries}{\thesubsubsection}{1em}{}
+\titlespacing*{\section}{0.7cm}{18pt}{10pt}
+\titlespacing*{\subsection}{1.5cm}{14pt}{8pt}
+\titlespacing*{\subsubsection}{1.9cm}{12pt}{6pt}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+
+%% En-têtes et pieds de page
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\chaptermark}[1]{\markboth{\chaptername~\thechapter.~ #1}{}}
+\fancyhead[L]{\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0.4pt}}
+
+\newcommand{\sectionsansnum}[1]{\section*{#1}\addcontentsline{toc}{section}{#1}}
+\newcommand{\chapitresansnum}[1]{\chapter*{#1}\addcontentsline{toc}{chapter}{#1}\markboth{#1}{#1}}
+\newcommand{\intertitre}[1]{\par\medskip\noindent\textbf{#1}\par\smallskip}
+
+%% Plan affiché sur la page d'ouverture de chaque chapitre
+\newcommand{\planchapitre}{%
+  \vspace*{1.2cm}
+  \noindent{\large\bfseries Plan}\par\vspace{0.3cm}
+  \begingroup
+  \etocsetstyle{section}{}{}
+    {\par\noindent\hspace*{1.1cm}{\small\bfseries
+      \etocifnumbered{\makebox[1cm][l]{\etocnumber}}{}%
+      \etocname\nobreak\leaders\hbox to 0.7em{\hss.\hss}\hfill\nobreak
+      \makebox[1.6em][r]{\etocpage}}\hspace*{1cm}\par\vspace{0.25cm}}
+    {}%
+  \etocsettocstyle{}{}%
+  \etocsetnexttocdepth{section}%
+  \localtableofcontents
+  \endgroup
+  \clearpage}
+
+\begin{document}
+
+%% =====================================================================
+%%  PAGE DE GARDE
+%% =====================================================================
+\begin{titlepage}
+\newgeometry{top=1.8cm,bottom=2cm,left=1.5cm,right=1.5cm}
+\centering
+\begin{minipage}[c]{0.2\textwidth}\centering\includegraphics[height=3.6cm]{images/logo_tekup.png}\end{minipage}%
+\begin{minipage}[c]{0.56\textwidth}\centering\small
+  \textbf{République Tunisienne}\\[5pt]
+  \textbf{Ministère de l'Enseignement Supérieur\\et de la Recherche Scientifique}\\[5pt]
+  \textbf{École Supérieur Privée d'ingénierie et de technologie}\\[5pt]
+  \textbf{TEK-UP}
+\end{minipage}%
+\begin{minipage}[c]{0.24\textwidth}\centering\includegraphics[width=\linewidth]{images/logo_playsoft.png}\end{minipage}
+
+\vspace{3.2cm}
+{\Large\scshape Rapport de Projet de Fin d'Études}\\[0.45cm]
+{\bfseries Présenté en vue de l'obtention du}\\[4pt]
+{\bfseries Diplôme National d'Ingénieur Informatique}\\
+{\bfseries Spécialité : Développement Mobile, Web et Multimédia}\\[0.55cm]
+{\small Réalisé par}\\[5pt]
+{\large\bfseries Bilong Emmanuel}
+
+\vspace{1.3cm}
+{\color{bandeau}\rule{\textwidth}{2.4pt}}\\[-0.32cm]
+{\color{bandeau}\rule{\textwidth}{0.8pt}}\\[0.3cm]
+{\LARGE Plateforme d'E-Learning Basée sur l'Évaluation par\\ les Pairs}\\[0.2cm]
+{\color{bandeau}\rule{\textwidth}{2.4pt}}
+
+\vspace{1.4cm}
+\begin{tabular}{@{\hspace{0.8cm}}p{0.47\textwidth}p{0.45\textwidth}@{}}
+Encadrant professionnel : & \textbf{M. Mohamed Amine BEN RHOUMA}\\
+Encadrant académique : & \textbf{M. Oussama MANSOURI}\\
+\end{tabular}
+
+\vfill
+Année Universitaire 2025 - 2026
+\restoregeometry
+\end{titlepage}
+
+\thispagestyle{empty}\null\clearpage
+
+%% =====================================================================
+%%  AUTORISATIONS DE DÉPÔT
+%% =====================================================================
+\thispagestyle{empty}
+\newcommand{\cadresignature}[3]{%
+  \noindent\begin{tikzpicture}
+    \draw[line width=3pt,rounded corners=12pt,gray!75!black] (0,0) rectangle (\textwidth,10.4cm);
+    \node[text width=0.96\textwidth,align=center] at (0.5\textwidth,8.6cm)
+      {\small J'autorise l'étudiant à faire le dépôt de son rapport de stage en vue d'une soutenance.\\[0.35cm]
+       {\large #1, \textbf{#2}}};
+    \node[anchor=east,font=\small\bfseries] at (0.94\textwidth,7.1cm) {#3};
+  \end{tikzpicture}}
+\vspace*{-0.3cm}
+\cadresignature{Encadrant professionnel}{M. Mohamed Amine BEN RHOUMA}{Signature et cachet}
+
+\vspace{1.4cm}
+\cadresignature{Encadrant académique}{M. Oussama MANSOURI}{Signature}
+\clearpage
+
+\pagenumbering{roman}
+\setcounter{page}{2}
+
+%% =====================================================================
+%%  RÉSUMÉ / ABSTRACT
+%% =====================================================================
+\thispagestyle{plain}
+\vspace*{1cm}
+\noindent\rule{\textwidth}{0.4pt}
+\section*{Résumé}
+Ce projet de fin d'études, réalisé au sein de la société Playsoft sur une durée de six mois, porte sur la conception et le développement d'une plateforme d'e-learning innovante intégrant un système d'évaluation par les pairs. La plateforme permet aux étudiants de soumettre leurs travaux, d'évaluer ceux de leurs camarades selon des critères personnalisables, et de consulter leurs résultats détaillés. Un algorithme Glouton Pondéré avec Équilibrage assure une répartition équitable des soumissions entre évaluateurs, tandis qu'un mécanisme de détection des évaluations suspectes garantit la fiabilité des notes finales. La solution repose sur une architecture moderne : un frontend Next.js, un backend NestJS suivant les principes de la Clean Architecture, une base de données PostgreSQL gérée via Prisma ORM, une authentification centralisée, des notifications en temps réel via Socket.io, et un déploiement automatisé sur AWS à l'aide de Terraform et Ansible.
+
+\noindent\textbf{Mots clés :} Évaluation par les Pairs, E-Learning, Next.js, NestJS, Keycloak, PostgreSQL, Algorithme de Distribution, Socket.io
+
+\section*{Abstract}
+This final year project, carried out at Playsoft over a period of six months, focuses on the design and development of an innovative e-learning platform integrating a peer assessment system. The platform allows students to submit their work, evaluate their peers' submissions according to customizable criteria, and consult their detailed results. A Weighted Greedy Algorithm with Balancing ensures a fair distribution of submissions among evaluators, while an outlier detection mechanism guarantees the reliability of the final grades. The solution relies on a modern architecture: a Next.js frontend, a NestJS backend following Clean Architecture principles, a PostgreSQL database managed via Prisma ORM, centralized authentication, real-time notifications through Socket.io, and automated deployment on AWS using Terraform and Ansible.
+
+\noindent\textbf{Keywords:} Peer Assessment, E-Learning, Next.js, NestJS, Keycloak, PostgreSQL, Distribution Algorithm, Socket.io
+\vfill
+\clearpage
+
+%% =====================================================================
+%%  DÉDICACE
+%% =====================================================================
+\chapter*{Dédicace}
+\thispagestyle{plain}
+\begin{center}\large MES CHERS PARENTS\end{center}
+\textit{Aucune dédicace ne saurait exprimer mon respect, mon amour éternel et ma considération pour les sacrifices que vous avez consentis pour mon instruction et mon bien-être. Je vous remercie pour tout le soutien et l'amour que vous m'avez porté depuis mon enfance et j'espère que votre bénédiction m'accompagne toujours. Que ce modeste travail soit l'exaucement de vos v\oe ux tant formulés, le fruit de vos innombrables sacrifices, bien que je ne vous en acquitte jamais assez.}
+
+\vspace{0.7cm}
+\begin{center}\large A MES CHERS FRÈRES ET S\OE URS\end{center}
+\textit{Pour m'avoir soutenu et encouragé à toujours progresser et faire de mon mieux, merci infiniment d'être toujours à mes côtés.}
+
+\vspace{0.7cm}
+\begin{center}\large A TOUS MES AMIS\end{center}
+\textit{Pour l'amitié sincère qui nous a liée et des bons moments passés ensemble, je vous dédie ce travail en vous souhaitant un avenir radieux et plein de bonnes promesses.}
+
+\vspace{0.8cm}
+\begin{flushright}\textit{Bilong Emmanuel}\end{flushright}
+\clearpage
+
+%% =====================================================================
+%%  REMERCIEMENTS
+%% =====================================================================
+\chapter*{Remerciements}
+\thispagestyle{plain}
+\textit{Je remercie Dieu le Tout-Puissant de m'avoir donné la santé et la volonté de mener à bien ce projet et de le clôturer cette année. Je tiens à remercier toute personne ayant contribué à la réalisation de ce projet de près ou de loin, et c'est avec ces quelques lignes que je vous témoigne ma gratitude.}
+
+\textit{Tout d'abord, ce travail ne serait pas aussi riche et n'aurait pas pu voir le jour sans l'aide et l'encadrement de \textbf{M. Oussema Mansouri}. Je le remercie sincèrement d'avoir cru en moi. Je le remercie également pour la qualité de son encadrement exceptionnel, pour sa patience, sa rigueur et sa disponibilité tout au long de ce projet de fin d'étude.}
+
+\textit{\textbf{M. Mohamed Amine Ben Rhouma}, je vous remercie de m'avoir fourni cette opportunité d'effectuer mon stage au sein de l'entreprise \textbf{Playsoft}. Merci également pour votre soutien continu et pour vos recommandations et conseils précieux.}
+
+\textit{Enfin, je saisis cette occasion pour remercier les membres du jury, en espérant qu'ils trouveront dans ce rapport les qualités de clarté et de motivation qu'ils attendent.}
+\clearpage
+
+%% =====================================================================
+%%  TABLES ET LISTES
+%% =====================================================================
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+
+\chapter*{Liste des abréviations}
+\thispagestyle{plain}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{\hspace{0.1cm}}>{\bfseries}l@{\hspace{0.35cm}}c@{\hspace{0.35cm}}l@{}}
+API    & = & Application Programming Interface\\
+AWS    & = & Amazon Web Services\\
+BDD    & = & Base de Données\\
+CI/CD  & = & Continuous Integration / Continuous Delivery\\
+CORS   & = & Cross-Origin Resource Sharing\\
+CSV    & = & Comma-Separated Values\\
+DDD    & = & Domain-Driven Design\\
+DMWM   & = & Développement Mobile, Web et Multimédia\\
+ECS    & = & Elastic Container Service\\
+FDD    & = & Feature Driven Development\\
+IQR    & = & Interquartile Range\\
+JWT    & = & JSON Web Token\\
+ORM    & = & Object Relational Mapping\\
+PDF    & = & Portable Document Format\\
+RBAC   & = & Role-Based Access Control\\
+RDS    & = & Relational Database Service\\
+REST   & = & Representational State Transfer\\
+RGPD   & = & Règlement Général sur la Protection des Données\\
+S3     & = & Simple Storage Service\\
+SSL    & = & Secure Sockets Layer\\
+SSO    & = & Single Sign-On\\
+UI     & = & User Interface\\
+UML    & = & Unified Modeling Language\\
+UX     & = & User Experience\\
+VPC    & = & Virtual Private Cloud\\
+XP     & = & Extreme Programming\\
+XSS    & = & Cross-Site Scripting\\
+\end{tabular}
+\renewcommand{\arraystretch}{1.15}
+\clearpage
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+%% =====================================================================
+%%  CORPS DU RAPPORT
+%% =====================================================================
+\input{corps}
+
+%% =====================================================================
+%%  WEBOGRAPHIE
+%% =====================================================================
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{Webographie}
+\markboth{Webographie}{Webographie}
+\input{webographie}
+
+\end{document}

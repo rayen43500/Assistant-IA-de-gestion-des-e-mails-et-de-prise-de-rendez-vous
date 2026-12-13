@@ -1,0 +1,79 @@
+\subsubsection{Notations utilisées}
+
+Le tableau~\ref{tab:notations-resultats} définit les symboles utilisés dans les formules de calcul des résultats et de détection des valeurs suspectes.
+
+\begin{table}[H]
+\centering
+\caption{Notations du calcul et de la supervision des résultats}
+\label{tab:notations-resultats}
+\begin{tabular}{|>{\centering\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}p{10.6cm}|}
+\hline
+\textbf{Notation} & \textbf{Signification}\\ \hline
+$x$ & Valeur brute attribuée à un critère.\\ \hline
+$x_{\min}$, $x_{\max}$ & Bornes minimale et maximale du critère.\\ \hline
+$n(x)$ & Valeur de $x$ normalisée dans l'intervalle $[0,1]$.\\ \hline
+$x_{ic}$ & Valeur attribuée au critère $c$ par l'évaluateur $i$.\\ \hline
+$k$ & Nombre de valeurs exploitables pour un critère.\\ \hline
+$M_c$ & Moyenne normalisée des valeurs du critère $c$.\\ \hline
+$w_c$ & Poids attribué au critère $c$.\\ \hline
+$C_c$ & Contribution pondérée du critère $c$ à la note finale.\\ \hline
+$R$ & Ratio final obtenu par la somme des contributions pondérées.\\ \hline
+$\mathit{Note}$ & Note finale exprimée sur 20.\\ \hline
+$x_i$ & Valeur d'indice $i$ analysée lors de la détection statistique.\\ \hline
+$\mu$, $\sigma$ & Moyenne arithmétique et écart-type de population.\\ \hline
+$z_i$ & Score centré réduit associé à la valeur $x_i$.\\ \hline
+$Q_1$, $Q_3$ & Premier et troisième quartiles de l'échantillon.\\ \hline
+$\mathit{IQR}$ & Écart interquartile défini par $Q_3 - Q_1$.\\ \hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Calcul des résultats}
+
+Le calcul appliqué par le système repose sur une normalisation des valeurs afin de rendre comparables les différents types de critères. Les relations présentées ci-dessous traduisent directement les opérations du service de calcul implémenté.
+
+Pour une valeur brute $x$ comprise entre la borne minimale $x_{\min}$ et la borne maximale $x_{\max}$, la valeur normalisée est définie par :
+\begin{equation}
+n(x) = \min\left(1, \max\left(0, \frac{x - x_{\min}}{x_{\max} - x_{\min}}\right)\right).
+\end{equation}
+
+Les critères booléens utilisent les bornes $[0,1]$, les critères de type Likert les bornes $[1,5]$ et les critères numériques leurs bornes configurées, ou $[0,10]$ en l'absence de configuration explicite.
+
+Pour un critère $c$ évalué par $k$ pairs, la moyenne normalisée $M_c$ est calculée comme suit :
+\begin{equation}
+M_c = \frac{\sum_{i=1}^{k} n(x_{ic})}{k}.
+\end{equation}
+
+La contribution du critère correspond ensuite à sa moyenne normalisée multipliée par son poids :
+\begin{equation}
+C_c = M_c w_c.
+\end{equation}
+
+Le ratio final correspond à la somme des contributions de tous les critères. La note sur 20 est alors obtenue par :
+\begin{equation}
+\begin{aligned}
+R &= \sum_{c} C_c,\\
+\mathit{Note} &= 20R.
+\end{aligned}
+\end{equation}
+
+Lorsqu'une pénalité doit être appliquée, la note est réduite de dix pour cent :
+\begin{equation}
+\mathit{Note}_{\mathit{pénalisée}} = \mathit{Note} \times 0{,}9.
+\end{equation}
+
+Le facteur $0{,}9$ correspond à une réduction de dix pour cent. Le résultat est arrondi à deux décimales. Une note finale n'est calculée que si chaque critère dispose d'au moins une valeur exploitable. Les valeurs suspectes qui n'ont pas été modérées sont exclues du calcul.
+
+\subsubsection{Détection des évaluations suspectes}
+
+La détection implémentée combine trois méthodes complémentaires. Le score centré réduit, ou Z-score, mesure l'écart d'une valeur $x_i$ à la moyenne arithmétique $\mu$, relativement à l'écart-type de population $\sigma$ :
+\begin{equation}
+z_i = \frac{x_i - \mu}{\sigma}.
+\end{equation}
+
+Une valeur est considérée comme suspecte lorsque $|z_i| > 3$. Lorsque l'échantillon comporte au moins quatre valeurs, le système emploie également l'écart interquartile :
+\begin{equation}
+\mathit{IQR} = Q_3 - Q_1.
+\end{equation}
+
+Une valeur située hors de l'intervalle $[Q_1 - 1{,}5\,\mathit{IQR},\ Q_3 + 1{,}5\,\mathit{IQR}]$ est signalée. Enfin, la détection par consensus compare une note à la médiane des autres évaluateurs. Elle intervient lorsqu'au moins deux autres notes existent, que leur étendue est inférieure ou égale à 1 et que l'écart à leur médiane est supérieur ou égal à 3.
+

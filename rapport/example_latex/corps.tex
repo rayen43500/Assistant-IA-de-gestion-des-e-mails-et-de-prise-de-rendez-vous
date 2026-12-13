@@ -1,0 +1,2374 @@
+
+%% ==================================================================
+\chapitresansnum{Introduction générale}
+
+Dans un contexte où l'apprentissage en ligne occupe une place croissante dans les parcours de formation, l'évaluation des travaux constitue un enjeu pédagogique majeur. Lorsque le nombre d'apprenants augmente, une évaluation assurée uniquement par l'enseignant peut allonger les délais de correction et limiter la fréquence des retours adressés à chaque étudiant. L'évaluation par les pairs apporte une réponse à cette difficulté en associant les apprenants au processus d'appréciation des travaux, selon des critères définis au préalable.
+
+C'est dans ce contexte que s'inscrit ce projet de fin d'études, réalisé au sein de la société \textbf{Playsoft}, sous l'encadrement académique de l'École Supérieure Privée d'Ingénierie et de Technologie \textbf{TEK-UP}. L'objectif central de ce projet est la conception et le développement d'une plateforme d'e-learning basée sur l'évaluation par les pairs, permettant aux étudiants de soumettre leurs travaux, d'évaluer les productions qui leur sont attribuées et de consulter les résultats publiés par l'enseignant.
+
+La solution proposée couvre le cycle de vie de l'évaluation par les pairs. L'enseignant crée une formation et configure des activités accompagnées de critères pondérés. Les étudiants soumettent leurs travaux avant la date limite, puis un algorithme distribue les soumissions entre les évaluateurs admissibles tout en équilibrant leur charge. Après l'évaluation, les notes sont normalisées et pondérées. Des méthodes statistiques, notamment le Z-score et l'écart interquartile, permettent également de signaler les valeurs suspectes avant la publication des résultats.
+
+Pour répondre à ces besoins, des choix technologiques et architecturaux adaptés ont été retenus. Le frontend repose sur \textbf{Next.js}, tandis que le backend est développé avec \textbf{NestJS} suivant les principes de la \textbf{Clean Architecture} et du \textbf{Domain-Driven Design}. Les données métier sont conservées dans \textbf{PostgreSQL} au moyen de \textbf{Prisma ORM}. L'identité et les accès sont gérés par \textbf{Keycloak}, tandis que \textbf{Socket.IO}, \textbf{Redis} et une file de traitement permettent la diffusion des notifications. L'infrastructure AWS est provisionnée avec \textbf{Terraform}, et le déploiement des conteneurs Docker est orchestré par \textbf{Ansible} à travers un pipeline \textbf{GitHub Actions}.
+
+Le développement a été conduit selon la démarche \textbf{Agile Scrum} et organisé en huit sprints répartis sur trois releases. Cette organisation itérative a permis de traiter progressivement la gestion des accès, les formations, les activités, les soumissions, la distribution des évaluations, le calcul des résultats, les notifications, l'administration, les tests et le déploiement.
+
+Ce rapport est organisé de manière à guider le lecteur à travers les différentes étapes de conception, de réalisation et de validation du projet. Le \textbf{Chapitre 1} présente le cadre général, l'organisme d'accueil et la méthodologie adoptée. Le \textbf{Chapitre 2} détaille l'analyse des besoins, le backlog produit et la planification des sprints. Le \textbf{Chapitre 3} décrit l'environnement de travail, les choix technologiques et l'architecture retenue. Les \textbf{Chapitres 4, 5 et 6} présentent les réalisations issues des trois releases du projet, en détaillant pour chaque sprint la conception, les fonctionnalités implémentées et les tests réalisés. Enfin, une conclusion générale dresse le bilan du travail accompli et présente les perspectives d'évolution envisagées.
+
+
+%% ==================================================================
+\chapter{Cadre général du projet}
+\planchapitre
+
+
+\sectionsansnum{Introduction}
+
+Dans ce chapitre, nous présentons le contexte général de l'élaboration de notre projet de fin d'études. Nous commençons par la présentation de l'entreprise d'accueil, puis nous situons la problématique générale, l'étude de l'existant, la solution proposée et enfin les méthodologies de modélisation adoptées.
+
+
+\section{Contexte Général}
+
+Ce stage de fin d'études s'inscrit dans le cadre de l'obtention du diplôme d'ingénieur en informatique, spécialité Développement Mobile, Web et Multimédia à l'École Supérieure Privée d'Ingénierie et de Technologie \textbf{TEK-UP}. Il a été réalisé au sein de la société \textbf{Playsoft} et s'est déroulé sur une période de six mois.
+
+
+\section{Organisme d'accueil}
+
+\textbf{Playsoft} est une entreprise technologique passionnée par l'innovation et la transformation numérique. Fondée sur les valeurs de l'excellence technique, de la collaboration et de la résolution de problèmes complexes, elle accompagne ses clients dans la conception et le déploiement de solutions digitales robustes, scalables et centrées sur l'utilisateur.
+
+L'entreprise, basée en Tunisie, propose une large gamme de services, allant du cloud computing et de l'ingénierie logicielle à la cybersécurité et à la data analytics, en passant par le conseil stratégique en innovation. Son stack technologique moderne --- incluant React, Node.js, Python, Docker, Kubernetes, AWS et Terraform --- en fait un partenaire idéal pour le développement de projets ambitieux et orientés vers l'avenir.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.46\textwidth,height=0.78\textheight,keepaspectratio]{images/p017_898.png}
+\caption{Logo de Playsoft}
+\end{figure}
+
+
+\section{Présentation du projet}
+
+
+\subsection{Cadre général}
+
+Dans un monde où l'enseignement en ligne connaît une croissance exponentielle, les plateformes d'e-learning doivent évoluer pour offrir des expériences d'apprentissage plus interactives et collaboratives. L'évaluation traditionnelle, centralisée entre les mains de l'enseignant, montre ses limites face au nombre croissant d'étudiants et à la nécessité de fournir des feedbacks rapides et détaillés.
+
+C'est dans cette optique que s'inscrit ce projet de fin d'études, réalisé en collaboration avec la société \textbf{Playsoft}, visant à concevoir et développer une plateforme d'e-learning innovante intégrant un système d'évaluation par les pairs (\textit{Peer Assessment}).
+
+
+\subsection{Description du projet}
+
+L'objectif principal de ce projet est de développer un système d'évaluation par les pairs (\textit{Peer} \textit{Assessment}) pour la plateforme existante Instalab. Pour des contraintes techniques dues à la constante évolution de l'API d'Instalab, nous avons créé une plateforme e-learning complète afin que notre algorithme de distribution puisse disposer des données nécessaires à son exécution. Les principales réalisations du projet sont les suivantes :
+
+\begin{itemize}
+  \item \textbf{Création d'une plateforme e-learning} complète avec une interface utilisateur intuitive destinée aux étudiants, instructeurs et administrateurs.
+  \item \textbf{Implémentation d'un système d'évaluation par les pairs} permettant aux étudiants de noter et commenter les travaux de leurs camarades selon des critères prédéfinis.
+  \item \textbf{Développement d'un algorithme de distribution} équitable dit \textbf{Glouton Pondéré} \textbf{avec Équilibrage}, implémenté en TypeScript, pour garantir une répartition équilibrée des évaluations sans dépendance externe.
+  \item \textbf{Mise en place d'un système de détection des anomalies} pour identifier les évaluations suspectes ou aberrantes (outliers).
+  \item \textbf{Fourniture de tableaux de bord et de statistiques détaillées} pour chaque type d'utilisateur.
+\end{itemize}
+
+
+\subsection{Étude de l'existant}
+
+Avant de concevoir et de développer la solution proposée, une analyse de l'existant s'est avérée nécessaire afin de comprendre les outils, les processus et les limites de la plateforme Instalab.
+
+Actuellement, les utilisateurs d'Instalab disposent de solutions leur permettant de se former sur les technologies de leur choix avec un résultat immédiat. Cependant, cela ne facilite pas le processus d'évaluation pour des utilisateurs souhaitant utiliser Instalab comme plateforme de formation pour leurs étudiants.
+
+L'existant présente néanmoins plusieurs limitations identifiées :
+
+\begin{itemize}
+  \item L'évaluation par les pairs est absente.
+  \item Il n'existe pas d'algorithme de distribution équitable des travaux à évaluer, ce qui pourrait entraîner une charge déséquilibrée entre les étudiants.
+  \item La détection automatique des évaluations aberrantes (outliers) est absente, ce qui laisse place aux biais d'évaluation.
+  \item L'intégration avec des systèmes modernes d'authentification centralisée (Keycloak, SSO) est absente.
+\end{itemize}
+
+En analysant ces points, le besoin d'une solution dédiée est clairement identifié. Le projet vise donc à répondre à ces lacunes en apportant des solutions concrètes, modernes et techniquement robustes.
+
+
+\subsection{Problématique}
+
+Dans un contexte éducatif où le nombre d'apprenants croît rapidement, les enseignants ne peuvent plus assurer seuls une évaluation individuelle, rapide et équitable de chaque travail rendu. Les solutions existantes manquent souvent d'un mécanisme d'évaluation collaborative transparent, d'une distribution équitable et automatisée des travaux à évaluer, ainsi que d'outils de détection des biais et anomalies dans les évaluations.
+
+De plus, les interfaces proposées ne sont pas toujours ergonomiques ni suffisamment modulables pour s'adapter aux différentes typologies d'utilisateurs. Ces lacunes rendent l'évaluation longue, peu équitable et parfois source d'erreurs ou de conflits.
+
+
+\subsection{Solution proposée}
+
+Le projet développé avec \textbf{Playsoft} vise à créer une plateforme d'e-learning complète et innovante intégrant un système d'évaluation par les pairs. Cette solution offre une distribution automatique et équitable des soumissions à évaluer grâce à l'algorithme \textbf{Glouton Pondéré avec Équilibrage}, garantissant que chaque étudiant évalue un nombre équilibré de travaux (écart maximal de $\pm$1).
+
+La plateforme intègre également un mécanisme de détection des anomalies pour identifier les évaluations suspectes, ainsi qu'un système de notifications en temps réel. L'interface est conçue pour être intuitive, responsive et accessible, favorisant ainsi une meilleure expérience utilisateur et une gestion collaborative efficace.
+
+
+\section{Présentation de la méthodologie de travail}
+
+Dans le volet méthodologique, nous abordons le formalisme de modélisation adopté pour la conception du projet, ainsi que la méthodologie de développement choisie pour sa réalisation.
+
+
+\subsection{Formalisme de modélisation}
+
+Nous avons utilisé le formalisme \textbf{UML} (Unified Modeling Language), qui est un langage standard de modélisation graphique orienté objet \cite{ref1}. La représentation graphique complète la description textuelle et facilite la compréhension de la structure et du comportement du système.
+
+Parmi les diagrammes UML utilisés dans ce projet, on retient :
+
+\begin{itemize}
+  \item Le \textbf{diagramme de cas d'utilisation}, qui représente les utilisations possibles du système par les différents acteurs.
+  \item Le \textbf{diagramme de classes}, qui regroupe les entités nécessaires à l'implémentation du système et les associations entre celles-ci.
+  \item Le \textbf{diagramme de séquence}, pour représenter de façon détaillée les différents scénarios d'utilisation du système et avoir une vision temporelle des interactions entre acteurs.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.36\textwidth,height=0.78\textheight,keepaspectratio]{images/p019_909.png}
+\caption{Logo UML}
+\end{figure}
+
+
+\subsection{Méthodologie adoptée}
+
+Dès qu'un projet gagne en complexité, l'adoption d'une méthodologie de développement devient une nécessité pour garantir un niveau de qualité acceptable et éviter tout débordement au niveau des délais. Une méthodologie de développement définit les règles de mise en \oe{}uvre, les rôles et les responsabilités des différents acteurs, l'enchaînement des actions et l'ordonnancement des tâches, ainsi que les livrables à produire à chaque étape. Ces règles décrivent un processus qui assure l'harmonie au sein d'un ensemble d'éléments coopératifs et expliquent la façon de se servir de la méthodologie. Cette dernière est faite d'une part pour pallier la démarche intuitive et d'autre part, pour maîtriser la complexité des problèmes à résoudre.
+
+\textbf{Playsoft} utilise les méthodologies de développement agiles comme cycle de vie pour ses projets, grâce à leurs capacités d'adaptation aux changements de contexte et aux modifications de spécifications intervenant pendant le processus de développement. Parmi les méthodologies agiles, on peut citer XP (Extreme Programming), Kanban, FDD (Feature Driven Development) et SCRUM. Pour ce qui nous concerne et avec un commun accord avec l'entreprise, nous avons opté pour la méthodologie \textbf{SCRUM}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.71\textwidth,height=0.78\textheight,keepaspectratio]{images/p020_918.png}
+\caption{Types de Frameworks agiles}
+\end{figure}
+
+Scrum est un cadre de travail itératif et incrémental organisé autour d'une équipe, d'événements et d'artefacts clairement définis \cite{ref2}. Son adoption présente plusieurs avantages :
+
+\begin{itemize}
+  \item L'équipe obtient une visibilité claire de l'avancement du projet.
+  \item Le client prend part à la définition et à l'évolution des fonctionnalités.
+  \item Les exigences sont priorisées selon les besoins et les changements confrontés.
+  \item Les grands projets sont divisés en sprints facilement gérables. La planification du sprint comprend l'identification des points prioritaires que l'équipe pense pouvoir réaliser au cours du sprint.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\textwidth,height=0.78\textheight,keepaspectratio]{images/p021_920.png}
+\caption{Cycle de vie SCRUM}
+\end{figure}
+
+La revue du sprint a lieu à la fin de chaque sprint, où l'équipe de développement présente les fonctionnalités terminées.
+
+L'incrément produit est éventuellement livrable et la mise en place du prochain sprint peut être anticipée.
+
+La rétrospective du sprint permet d'améliorer le processus de développement des sprints suivants en faisant un point sur le sprint réalisé.
+
+
+\sectionsansnum{Conclusion}
+
+Tout au long de ce chapitre, nous avons situé notre projet de fin d'études dans son contexte général. Nous avons présenté la société \textbf{Playsoft} qui constitue notre organisme d'accueil. Ensuite, nous avons effectué une étude de l'existant avant de décrire la solution proposée. Enfin, nous avons présenté la méthodologie adoptée et la démarche suivie lors de l'élaboration du projet. Dans le chapitre suivant, nous allons procéder à l'analyse et à la spécification des besoins de notre système.
+
+
+%% ==================================================================
+\chapter{Analyse et spécification des besoins}
+\planchapitre
+
+
+\sectionsansnum{Introduction}
+
+Ce chapitre est consacré à l'analyse et à la spécification des besoins de la plateforme d'e-learning avec évaluation par les pairs. Nous commençons par identifier les différents acteurs du système ainsi que leurs besoins fonctionnels et non fonctionnels. Nous présentons ensuite les diagrammes de cas d'utilisation et de classes globaux, avant d'aborder le backlog produit, le découpage du projet en releases et en sprints, ainsi que la planification des travaux de développement.
+
+
+\section{Spécification des besoins}
+
+Nous commençons par l'identification des acteurs, puis l'extraction des besoins fonctionnels et non fonctionnels.
+
+
+\subsection{Identification des acteurs}
+
+Un acteur représente toute entité externe interagissant avec le système. Dans le cadre de cette plateforme, trois acteurs principaux ont été identifiés :
+
+\begin{itemize}
+  \item \textbf{Étudiant} : il suit des formations, soumet ses travaux, évalue les travaux de ses pairs et consulte ses résultats.
+  \item \textbf{Enseignant} : il crée et gère les formations et les activités d'évaluation, supervise les soumissions et les évaluations, puis publie les résultats.
+  \item \textbf{Administrateur} : il supervise les comptes utilisateurs, les demandes de promotion et l'utilisation globale de la plateforme.
+\end{itemize}
+
+
+\subsection{Spécification des besoins fonctionnels par acteur}
+
+Pour mieux cerner les interactions avec le système, les besoins fonctionnels sont décrits sous l'angle de chaque acteur, détaillant les actions qu'il peut réaliser. Cette approche permet de comprendre les capacités offertes par l'application en fonction du profil de l'utilisateur.
+
+
+\subsubsection{L'Étudiant}
+
+L'Étudiant est l'acteur principal du processus d'apprentissage et d'évaluation par les pairs. Ses fonctionnalités couvrent :
+
+\begin{itemize}
+  \item \textbf{Gestion du compte} : s'inscrire, s'authentifier, se déconnecter et demander la suppression ou l'export de ses données personnelles.
+  \item \textbf{Participation aux formations} : consulter les formations publiées, s'inscrire à l'aide d'un code d'accès, se désinscrire et suivre sa progression.
+  \item \textbf{Soumission des travaux} : répondre au quiz d'une formation et soumettre son travail avant la deadline.
+  \item \textbf{Évaluation par les pairs} : consulter les travaux assignés, renseigner la grille d'évaluation, rédiger un retour structuré et valider son évaluation.
+  \item \textbf{Consultation des résultats} : consulter sa note finale, les détails par critère et les commentaires reçus.
+  \item \textbf{Notifications} : être informé des échéances, des nouvelles assignations, des changements d'une activité et de la publication des résultats.
+\end{itemize}
+
+
+\subsubsection{L'Enseignant}
+
+L'Enseignant est un utilisateur autorisé à créer des formations et à gérer des activités d'évaluation. Ses fonctionnalités couvrent :
+
+\begin{itemize}
+  \item \textbf{Gestion des formations} : créer, modifier, publier, archiver, restaurer et supprimer sous conditions ses formations.
+  \item \textbf{Gestion des activités} : créer, configurer, modifier, publier et supprimer des activités d'évaluation, puis définir leurs critères.
+  \item \textbf{Suivi des soumissions} : consulter les travaux soumis et identifier les étudiants n'ayant effectué aucune soumission.
+  \item \textbf{Distribution des évaluations} : configurer le nombre d'évaluateurs, lancer la distribution équilibrée et consulter la répartition générée.
+  \item \textbf{Supervision et modération} : suivre l'avancement des évaluations, identifier les évaluations suspectes et les modérer.
+  \item \textbf{Gestion des résultats} : publier les notes finales et exporter les résultats d'une activité.
+\end{itemize}
+
+
+\subsubsection{L'Administrateur}
+
+L'Administrateur dispose des droits les plus étendus sur la plateforme. Ses fonctionnalités couvrent la gestion des accès et la supervision globale du système :
+
+\begin{itemize}
+  \item \textbf{Gestion des demandes de promotion} : consulter, approuver ou rejeter les demandes des étudiants souhaitant devenir enseignants.
+  \item \textbf{Gestion des comptes utilisateurs} : consulter, désactiver, réactiver et supprimer les comptes utilisateurs.
+  \item \textbf{Gestion des rôles} : consulter et modifier les rôles attribués aux utilisateurs.
+  \item \textbf{Supervision de la plateforme} : consulter un tableau de bord présentant les informations globales d'utilisation.
+\end{itemize}
+
+
+\subsection{Les besoins non fonctionnels}
+
+Au-delà des fonctionnalités métier, la plateforme doit satisfaire un ensemble d'exigences non fonctionnelles garantissant sa qualité et sa fiabilité :
+
+\begin{itemize}
+  \item \textbf{Performance} : le système doit répondre aux requêtes des utilisateurs dans des délais acceptables, notamment lors de la distribution des travaux et du calcul des résultats.
+  \item \textbf{Sécurité et protection des données} : la plateforme doit garantir la confidentialité et l'intégrité des informations grâce à une authentification robuste et à un contrôle strict des accès. Le traitement des données personnelles doit respecter les principes du Règlement général sur la protection des données (RGPD).
+  \item \textbf{Disponibilité} : la plateforme doit assurer une accessibilité continue aux utilisateurs pendant les périodes de formation, de soumission et d'évaluation.
+  \item \textbf{Maintenabilité} : le code source doit être structuré, documenté et modulaire afin de faciliter les évolutions et la correction des anomalies.
+  \item \textbf{Ergonomie} : l'interface utilisateur doit être intuitive, cohérente et adaptée aux différents types d'appareils.
+  \item \textbf{Évolutivité} : l'architecture doit permettre une montée en charge progressive et l'ajout de nouvelles fonctionnalités.
+\end{itemize}
+
+
+\section{Diagramme de cas d'utilisation global}
+
+Le diagramme de cas d'utilisation global offre une vue d'ensemble des interactions entre les différents acteurs et le système. Il permet de visualiser les fonctionnalités proposées par la plateforme et de délimiter clairement son périmètre fonctionnel.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.78\textheight,keepaspectratio]{images/p025_953.png}
+\caption{Diagramme de cas d'utilisation global}
+\end{figure}
+
+
+\section{Diagramme de classes global}
+
+Le diagramme de classes global présente la structure statique de la plateforme en modélisant les principales entités du système ainsi que les relations qui les unissent. Il constitue une vue d'ensemble du modèle métier et met notamment en évidence les classes Utilisateur, Formation, Activité, Inscription, Évaluation, Critère, Historique d'évaluation et Notification, avec leurs attributs, leurs méthodes et leurs associations.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.78\textheight,keepaspectratio]{images/p026_955.png}
+\caption{Diagramme de classes global}
+\end{figure}
+
+
+\section{Structure et découpage de projet}
+
+
+\subsection{Le Backlog du Produit global}
+
+Le backlog regroupe l'ensemble des fonctionnalités attendues, organisées par ordre de priorité. Chaque élément est décrit sous forme de user story précisant l'acteur concerné, l'action souhaitée et la valeur métier associée.
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.80cm}|>{\raggedright\arraybackslash}p{2.47cm}|>{\raggedright\arraybackslash}p{1.08cm}|>{\raggedright\arraybackslash}p{6.15cm}|>{\raggedright\arraybackslash}p{1.47cm}|>{\raggedright\arraybackslash}p{1.18cm}|}
+\caption{Backlog du produit global}\\
+\hline
+\textbf{ID} & \textbf{Fonctionnalité} & \textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Durée} \\ \hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Fonctionnalité} & \textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Durée} \\ \hline
+\endhead
+1 & Gestion des accès et des utilisateurs & US1.1 & En tant qu'\textbf{utilisateur}, je veux m'inscrire afin de créer mon compte sur la plateforme. & Élevée & 2 jours \\ \cline{3-6}
+ &  & US1.2 & En tant qu'\textbf{utilisateur}, je veux m'authentifier afin d'accéder à mon espace sécurisé selon mon rôle. & Élevée & 2 jours \\ \cline{3-6}
+ &  & US1.3 & En tant qu'\textbf{utilisateur} connecté, je veux me déconnecter afin de fermer ma session en toute sécurité. & Moyenne & 1 jour \\ \cline{3-6}
+ &  & US1.4 & En tant qu'\textbf{étudiant}, je veux demander une promotion au rôle Enseignant afin d'accéder aux fonctionnalités pédagogiques. & Moyenne & 2 jours \\ \cline{3-6}
+ &  & US1.5 & En tant qu'\textbf{étudiant}, je veux consulter l'état de ma demande de promotion afin de connaître la décision de l'administrateur. & Moyenne & 2 jours \\ \cline{3-6}
+ &  & US1.6 & En tant qu'\textbf{administrateur}, je veux approuver une demande de promotion afin d'accorder le rôle Enseignant à un étudiant. & Élevée & 2 jours \\ \cline{3-6}
+ &  & US1.7 & En tant qu'\textbf{administrateur}, je veux rejeter une demande de promotion afin de refuser l'attribution du rôle Enseignant. & Élevée & 2 jours \\ \cline{3-6}
+ &  & US1.8 & En tant qu'\textbf{administrateur}, je veux consulter les comptes utilisateurs afin de superviser les accès à la plateforme. & Élevée & 1 jour \\ \cline{3-6}
+ &  & US1.9 & En tant qu'\textbf{administrateur}, je veux désactiver un compte utilisateur afin de bloquer temporairement son accès. & Élevée & 1 jour \\ \cline{3-6}
+ &  & US1.10 & En tant qu'\textbf{administrateur}, je veux réactiver un compte utilisateur afin de rétablir son accès. & Élevée & 1 jour \\ \cline{3-6}
+ &  & US1.11 & En tant qu'\textbf{administrateur}, je veux supprimer un compte utilisateur afin de retirer définitivement son accès. & Élevée & 2 jours \\ \cline{3-6}
+ &  & US1.12 & En tant qu'\textbf{administrateur}, je veux modifier le rôle d'un utilisateur afin d'adapter ses autorisations. & Élevée & 2 jours \\ \hline
+2 & Gestion des formations & US2.1 & En tant qu'\textbf{étudiant}, je veux consulter les formations publiées afin de choisir celles qui correspondent à mes objectifs. & Élevée & 1 jour \\ \cline{3-6}
+ &  & US2.2 & En tant qu'\textbf{enseignant}, je veux créer une formation afin d'organiser les activités pédagogiques. & Élevée & 2 jours \\ \cline{3-6}
+ &  & US2.3 & En tant qu'\textbf{enseignant}, je veux modifier une formation afin de mettre à jour ses informations. & Élevée & 2 jours \\ \cline{3-6}
+ &  & US2.4 & En tant qu'\textbf{enseignant}, je veux publier une formation afin de la rendre accessible aux apprenants. & Élevée & 2 jours \\ \cline{3-6}
+ &  & US2.5 & En tant qu'\textbf{enseignant}, je veux remettre une formation publiée en brouillon afin de suspendre temporairement son accès. & Moyenne & 1 jour \\ \cline{3-6}
+ &  & US2.6 & En tant qu'\textbf{enseignant}, je veux archiver une formation afin de la rendre inactive tout en conservant son historique pédagogique. & Élevée & 2 jours \\ \cline{3-6}
+ &  & US2.7 & En tant qu'\textbf{enseignant}, je veux restaurer une formation archivée afin de reprendre son exploitation. & Moyenne & 1 jour \\ \cline{3-6}
+ &  & US2.8 & En tant qu'\textbf{enseignant}, je veux supprimer une formation lorsque les règles métier l'autorisent afin de retirer définitivement un espace pédagogique devenu inutile. & Élevée & 2 jours \\ \cline{3-6}
+ &  & US2.9 & En tant qu'\textbf{étudiant}, je veux m'inscrire à une formation via un code d'accès afin de participer aux activités associées. & Élevée & 3 jours \\ \cline{3-6}
+ &  & US2.10 & En tant qu'\textbf{étudiant}, je veux me désinscrire d'une formation afin de ne plus y participer. & Moyenne & 1 jour \\ \cline{3-6}
+ &  & US2.11 & En tant qu'\textbf{étudiant}, je veux consulter ma progression dans une formation afin de suivre mon parcours d'apprentissage. & Moyenne & 2 jours \\ \cline{3-6}
+ &  & US2.12 & En tant qu'\textbf{enseignant}, je veux consulter les inscriptions à mes formations afin de suivre la participation des apprenants. & Moyenne & 2 jours \\ \hline
+3 & Gestion des activités d'évaluation & US3.1 & En tant qu'\textbf{enseignant}, je veux créer une activité afin d'organiser l'évaluation des travaux des étudiants. & Élevée & 3 jours \\ \cline{3-6}
+ &  & US3.2 & En tant qu'\textbf{enseignant}, je veux configurer les paramètres d'une activité afin d'encadrer son déroulement. & Élevée & 3 jours \\ \cline{3-6}
+ &  & US3.3 & En tant qu'\textbf{enseignant}, je veux définir les critères d'évaluation afin d'adapter la grille aux objectifs pédagogiques de l'activité. & Élevée & 3 jours \\ \cline{3-6}
+ &  & US3.4 & En tant qu'\textbf{enseignant}, je veux publier une activité afin de la rendre accessible aux étudiants concernés. & Élevée & 3 jours \\ \cline{3-6}
+ &  & US3.5 & En tant qu'\textbf{enseignant}, je veux consulter les activités visibles afin de connaître les évaluations disponibles. & Moyenne & 1 jour \\ \cline{3-6}
+ &  & US3.6 & En tant qu'\textbf{enseignant}, je veux consulter une activité afin d'en connaître la configuration. & Moyenne & 1 jour \\ \cline{3-6}
+ &  & US3.7 & En tant qu'\textbf{enseignant}, je veux modifier une activité afin d'actualiser sa configuration. & Élevée & 2 jours \\ \cline{3-6}
+ &  & US3.8 & En tant qu'\textbf{enseignant}, je veux modifier un critère afin de corriger la grille d'évaluation. & Moyenne & 2 jours \\ \cline{3-6}
+ &  & US3.9 & En tant qu'\textbf{enseignant}, je veux supprimer un critère afin de retirer un élément devenu inutile de la grille. & Moyenne & 1 jour \\ \cline{3-6}
+ &  & US3.10 & En tant qu'\textbf{enseignant}, je veux supprimer une activité afin de retirer une activité devenue inutile. & Moyenne & 1 jour \\ \hline
+4 & Soumission des travaux & US4.1 & En tant qu'\textbf{étudiant}, je veux soumettre mon travail afin qu'il soit pris en compte dans l'activité. & Élevée & 5 jours \\ \cline{3-6}
+ &  & US4.2 & En tant qu'\textbf{étudiant}, je veux modifier ma soumission avant la date limite afin de corriger mon travail. & Élevée & 3 jours \\ \cline{3-6}
+ &  & US4.3 & En tant qu'\textbf{étudiant}, je veux consulter l'état de ma soumission afin de vérifier qu'elle a bien été enregistrée. & Moyenne & 3 jours \\ \cline{3-6}
+ &  & US4.4 & En tant qu'\textbf{enseignant}, je veux consulter les travaux soumis afin de suivre la participation à l'activité. & Moyenne & 4 jours \\ \cline{3-6}
+ &  & US4.5 & En tant qu'\textbf{enseignant}, je veux identifier les étudiants sans soumission afin de relancer les participants concernés. & Moyenne & 3 jours \\ \hline
+5 & Distribution et évaluation par les pairs & US5.1 & En tant qu'\textbf{enseignant}, je veux lancer la distribution des travaux afin d'attribuer équitablement les soumissions aux évaluateurs. & Élevée & 5 jours \\ \cline{3-6}
+ &  & US5.2 & En tant qu'\textbf{enseignant}, je veux consulter la répartition générée afin de vérifier son équilibre. & Élevée & 2 jours \\ \cline{3-6}
+ &  & US5.3 & En tant qu'\textbf{étudiant}, je veux consulter les travaux qui me sont assignés afin de savoir quelles soumissions je dois évaluer. & Élevée & 4 jours \\ \cline{3-6}
+ &  & US5.4 & En tant qu'\textbf{étudiant}, je veux attribuer une note à un travail à l'aide d'une grille de critères afin de produire une évaluation exploitable. & Élevée & 5 jours \\ \cline{3-6}
+ &  & US5.5 & En tant qu'\textbf{étudiant}, je veux rédiger un retour structuré afin de justifier mon appréciation. & Moyenne & 3 jours \\ \cline{3-6}
+ &  & US5.6 & En tant qu'\textbf{étudiant}, je veux valider mon évaluation afin de transmettre définitivement la note et le commentaire. & Élevée & 3 jours \\ \hline
+6 & Résultats et supervision & US6.1 & En tant qu'\textbf{enseignant}, je veux consulter l'état d'avancement des évaluations afin de superviser la complétion de l'activité. & Élevée & 3 jours \\ \cline{3-6}
+ &  & US6.2 & En tant qu'\textbf{enseignant}, je veux identifier les évaluations suspectes afin de repérer les résultats à vérifier. & Élevée & 4 jours \\ \cline{3-6}
+ &  & US6.3 & En tant qu'\textbf{enseignant}, je veux modérer les évaluations suspectes afin d'améliorer la fiabilité des résultats. & Élevée & 4 jours \\ \cline{3-6}
+ &  & US6.4 & En tant qu'\textbf{enseignant}, je veux publier les notes finales afin de rendre les résultats accessibles aux étudiants. & Élevée & 4 jours \\ \cline{3-6}
+ &  & US6.5 & En tant qu'\textbf{étudiant}, je veux consulter mes résultats détaillés afin de comprendre ma performance. & Élevée & 3 jours \\ \cline{3-6}
+ &  & US6.6 & En tant qu'\textbf{étudiant}, je veux consulter les commentaires reçus afin de comprendre les remarques des évaluateurs. & Élevée & 3 jours \\ \cline{3-6}
+ &  & US6.7 & En tant qu'\textbf{enseignant}, je veux exporter les résultats d'une activité afin de les archiver ou de les analyser hors plateforme. & Moyenne & 2 jours \\ \hline
+7 & Notifications et suivi & US7.1 & En tant qu'\textbf{étudiant}, je veux consulter mes notifications pédagogiques afin de suivre les événements liés à mes activités. & Moyenne & 2 jours \\ \cline{3-6}
+ &  & US7.2 & En tant qu'\textbf{étudiant}, je veux être alerté des échéances proches afin de respecter les dates des activités. & Moyenne & 2 jours \\ \hline
+8 & Administration et conformité & US8.1 & En tant qu'\textbf{administrateur}, je veux consulter un tableau de bord global afin de superviser l'utilisation de la plateforme. & Moyenne & 3 jours \\ \cline{3-6}
+ &  & US8.2 & En tant qu'\textbf{étudiant}, je veux exporter mes données personnelles afin d'exercer mon droit à la portabilité. & Moyenne & 2 jours \\ \cline{3-6}
+ &  & US8.3 & En tant qu'\textbf{étudiant}, je veux demander la suppression de mes données personnelles afin d'exercer mon droit à l'oubli. & Moyenne & 2 jours \\ \hline
+\end{longtable}}
+
+
+\subsection{Planification des releases}
+
+Sur la base du backlog, le projet a été découpé en plusieurs sprints, chacun ciblant un ensemble cohérent de fonctionnalités à livrer. Cette planification permet d'assurer une progression itérative et de valider régulièrement les développements réalisés.
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.16cm}|>{\raggedright\arraybackslash}p{1.57cm}|>{\raggedright\arraybackslash}p{6.74cm}|>{\raggedright\arraybackslash}p{2.17cm}|}
+\caption{Planification des releases}\\
+\hline
+\textbf{Release} & \textbf{Sprint} & \textbf{Fonctionnalités du Sprint} & \textbf{Estimation en jours} \\ \hline
+\endfirsthead
+\hline
+\textbf{Release} & \textbf{Sprint} & \textbf{Fonctionnalités du Sprint} & \textbf{Estimation en jours} \\ \hline
+\endhead
+Release 1 : Socle Fonctionnel & Sprint 1 & Gestion des accès et des utilisateurs. & 20 jours \\ \cline{2-4}
+ & Sprint 2 & Gestion des formations. & 21 jours \\ \hline
+Release 2 : Évaluation par les pairs & Sprint 3 & Gestion des activités d'évaluation. & 20 jours \\ \cline{2-4}
+ & Sprint 4 & Soumission des travaux. & 18 jours \\ \cline{2-4}
+ & Sprint 5 & Distribution et évaluation par les pairs. & 22 jours \\ \hline
+Release 3 : Résultats, Administration et Déploiement & Sprint 6 & Gestion des résultats et supervision. & 23 jours \\ \cline{2-4}
+ & Sprint 7 & Notifications, administration et conformité. & 11 jours \\ \cline{2-4}
+ & Sprint 8 & Tests et déploiement. & 10 jours \\ \hline
+Clôture & -- & Campagne de tests finaux, corrections, préparation de la version finale et rédaction du rapport. & 19 jours \\ \cline{1-1} \cline{4-4}
+\textbf{Total} &  &  & \textbf{164 jours} \\ \hline
+\end{longtable}}
+
+
+\sectionsansnum{Conclusion}
+
+Ce chapitre a permis de définir avec précision le périmètre fonctionnel de la plateforme, en identifiant les acteurs impliqués, leurs besoins fonctionnels et non fonctionnels, ainsi que les cas d'utilisation associés. Le backlog produit et le découpage du projet en trois releases et huit sprints offrent une vision claire et structurée du plan de développement, depuis la mise en place du socle fonctionnel jusqu'aux tests et au déploiement. Le chapitre suivant présentera l'environnement de travail, l'architecture adoptée ainsi que les outils et technologies mobilisés pour la réalisation de la plateforme.
+
+
+%% ==================================================================
+\chapter{Environnement de travail}
+\planchapitre
+
+
+\sectionsansnum{Introduction}
+
+Dans ce chapitre, nous présentons l'environnement de travail adopté pour la réalisation de notre plateforme. Nous commençons par décrire l'architecture logicielle et technique du projet, puis nous détaillons les outils et technologies utilisés ainsi que l'environnement matériel de développement.
+
+
+\section{Architecture Logicielle}
+
+Pour garantir la maintenabilité, la modularité et l'évolutivité de notre plateforme d'e-learning, nous avons adopté une architecture \textbf{monorepo} organisée selon les principes de la \textbf{Clean Architecture} \cite{ref3}. Cette approche permet de centraliser les différentes parties du projet dans un même dépôt tout en conservant une séparation claire entre les responsabilités du frontend, du backend, du domaine métier et de l'infrastructure.
+
+
+\subsection{Description de l'Architecture Monorepo}
+
+Contrairement à une organisation multi-dépôts où chaque partie du projet est maintenue séparément, l'architecture monorepo regroupe l'ensemble du code source dans un seul espace de travail. Dans notre cas, cette organisation facilite la gestion simultanée du frontend, du backend, des configurations d'infrastructure et des éléments partagés.
+
+Chaque partie de l'application est structurée autour des principes de la Clean Architecture. En cohérence avec le \textbf{Domain-Driven Design} (DDD)\cite{ref4}, le \textbf{Core Domain} concentre les règles métier essentielles de la plateforme , telles que la gestion des formations, des activités, des soumissions, des évaluations et des résultats. La couche \textbf{Infrastructure} contient les implémentations techniques comme l'accès à la base de données, le cache, l'authentification, les notifications et les services externes. Enfin, la couche \textbf{Presentation} expose les interfaces utilisateur et les points d'entrée de l'application, notamment les pages web, les contrôleurs API et les événements temps réel.
+
+Cette séparation permet de faire évoluer la logique métier indépendamment des choix techniques. Ainsi, une modification au niveau de la base de données, du système d'authentification ou du fournisseur cloud n'impacte pas directement le coeur fonctionnel de la plateforme.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.71\textwidth,height=0.78\textheight,keepaspectratio]{images/p032_998.png}
+\caption{Représentation de l'architecture monorepo}
+\end{figure}
+
+
+\subsection{Avantages de notre choix}
+
+L'adoption d'une architecture monorepo basée sur la Clean Architecture nous a apporté plusieurs avantages durant le cycle de développement du projet :
+
+\begin{itemize}
+  \item \textbf{Organisation centralisée du code} : le frontend, le backend et les configurations techniques sont regroupés dans un même espace, ce qui facilite la navigation et la cohérence globale du projet.
+  \item \textbf{Séparation claire des responsabilités} : les couches Core Domain, Infrastructure et Presentation permettent d'isoler la logique métier des détails techniques.
+  \item \textbf{Maintenabilité} : les fonctionnalités peuvent être modifiées ou étendues sans remettre en cause toute la structure de l'application.
+  \item \textbf{Cohérence technique} : le partage des conventions, des types et des règles de développement devient plus simple entre les différentes parties du projet.
+  \item \textbf{Évolutivité} : l'architecture permet d'ajouter de nouveaux modules, comme de nouvelles activités, notifications ou rapports, sans complexifier excessivement le système.
+\end{itemize}
+
+
+\subsection{Architecture Technique}
+
+L'architecture technique de notre solution a été conçue pour répondre aux besoins de performance, de sécurité et de collaboration propres à une plateforme d'évaluation par les pairs.
+
+La partie frontend est développée avec \textbf{Next.js}. Elle permet aux étudiants, enseignants et administrateurs d'interagir avec la plateforme à travers une interface web moderne. Le backend repose sur \textbf{NestJS}, qui expose des API REST pour gérer les fonctionnalités métier telles que les formations, les activités, les soumissions, les évaluations et les résultats.
+
+L'authentification est assurée par \textbf{Keycloak}, qui centralise la gestion des identités et des rôles. La base de données relationnelle est gérée avec \textbf{PostgreSQL}, tandis que \textbf{Prisma ORM} facilite l'accès typé aux données. Pour améliorer les performances et stocker certaines données temporaires, nous utilisons \textbf{Redis}. Les notifications et interactions en temps réel sont prises en charge par \textbf{Socket.io}.
+
+Enfin, l'infrastructure et le déploiement reposent sur des outils DevOps modernes tels que \textbf{Terraform}, \textbf{Ansible}, \textbf{Git}, \textbf{Amazon S3} et \textbf{Hetzner}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.78\textheight,keepaspectratio]{images/p034_1005.png}
+\caption{Schéma de l'architecture technique du projet}
+\end{figure}
+
+
+\section{Outils et Technologies}
+
+Le choix des technologies utilisées dans ce projet a été guidé par la recherche de performance, de maintenabilité, de sécurité et de cohérence avec les objectifs fonctionnels de la plateforme. Chaque outil présenté ci-dessous a été sélectionné pour l'avantage concret qu'il apporte au projet.
+
+
+\subsection{Développement Frontend et Backend}
+
+
+\subsubsection{Next.js}
+
+Next.js est un framework React permettant de construire des applications web complètes et optimisées \cite{ref5}. Il apporte notamment le routage, l'optimisation des performances et une organisation structurée du frontend.
+
+\textbf{Avantage et justification du choix :} Next.js nous a permis de développer une interface moderne, réactive et facilement maintenable. Il facilite la structuration des pages et l'amélioration de l'expérience utilisateur, ce qui est essentiel pour une plateforme utilisée par plusieurs profils : étudiants, enseignants et administrateurs.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.15\textwidth,height=0.78\textheight,keepaspectratio]{images/p034_1011.png}
+\caption{Logo de Next.js}
+\end{figure}
+
+
+\subsubsection{NestJS}
+
+NestJS est un framework Node.js progressif destiné au développement d'applications backend robustes et scalables \cite{ref6}. Il fournit une architecture modulaire adaptée à la séparation des responsabilités métier.
+
+\textbf{Avantage et justification du choix :} Nous avons choisi NestJS pour sa structure claire, sa modularité et sa compatibilité avec TypeScript. Il nous a permis d'organiser le backend autour de modules métier, tout en exposant des API REST fiables pour les différentes fonctionnalités de la plateforme.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.15\textwidth,height=0.78\textheight,keepaspectratio]{images/p035_1020.png}
+\caption{Logo de NestJS}
+\end{figure}
+
+
+\subsection{Authentification et Sécurité}
+
+
+\subsubsection{Keycloak}
+
+Keycloak est une solution open source de gestion des identités et des accès \cite{ref7}. Il permet de gérer l'authentification, les rôles, les sessions utilisateur et les mécanismes de Single Sign-On.
+
+\textbf{Avantage et justification du choix :} L'utilisation de Keycloak nous a permis de centraliser la gestion des utilisateurs et des rôles sans développer un système d'authentification complet depuis zéro. Cette solution renforce la sécurité de la plateforme et facilite la séparation des droits entre étudiants, enseignants et administrateurs.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.18\textwidth,height=0.78\textheight,keepaspectratio]{images/p035_1022.png}
+\caption{Logo de Keycloak}
+\end{figure}
+
+
+\subsubsection{JWT}
+
+JWT (JSON Web Token) est un standard ouvert permettant de transmettre des informations sous la forme d'un jeton signé \cite{ref8}.
+
+\textbf{Avantage et justification du choix :} Les JWT permettent de sécuriser les échanges entre le frontend et le backend. Ils facilitent la vérification de l'identité de l'utilisateur à chaque requête et permettent de protéger les routes API selon le rôle de l'utilisateur connecté.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.18\textwidth,height=0.78\textheight,keepaspectratio]{images/p036_1024.png}
+\caption{Logo de JWT}
+\end{figure}
+
+
+\subsection{Base de Données et Persistance}
+
+
+\subsubsection{PostgreSQL}
+
+PostgreSQL est un système de gestion de base de données relationnelle open source \cite{ref9}.
+
+\textbf{Avantage et justification du choix :} PostgreSQL a été choisi pour assurer la persistance des données critiques de la plateforme, notamment les utilisateurs, les formations, les activités, les soumissions, les évaluations et les résultats. Sa stabilité et sa gestion des transactions garantissent l'intégrité des données métier.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.18\textwidth,height=0.78\textheight,keepaspectratio]{images/p036_1038.png}
+\caption{Logo de PostgreSQL}
+\end{figure}
+
+
+\subsubsection{Prisma ORM}
+
+Prisma est un ORM moderne pour TypeScript et Node.js \cite{ref10}. Il permet de manipuler la base de données à travers une API typée, tout en simplifiant la gestion du schéma et des migrations.
+
+\textbf{Avantage et justification du choix :} Prisma nous a permis de réduire la complexité des interactions avec PostgreSQL. Grâce au typage fort et aux migrations, il améliore la productivité, limite les erreurs et rend le code d'accès aux données plus lisible et maintenable.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.19\textwidth,height=0.78\textheight,keepaspectratio]{images/p036_1040.png}
+\caption{Logo de Prisma ORM}
+\end{figure}
+
+
+\subsubsection{Redis}
+
+Redis est un magasin de données en mémoire utilisé notamment comme cache ou stockage temporaire à haute performance \cite{ref11}.
+
+\textbf{Avantage et justification du choix :} Redis a été intégré pour améliorer les performances de la plateforme, notamment pour les données temporaires, les traitements rapides et certains mécanismes liés aux notifications ou aux sessions. Son temps de réponse très faible contribue à rendre l'application plus fluide.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.14\textwidth,height=0.78\textheight,keepaspectratio]{images/p037_1055.png}
+\caption{Logo de Redis}
+\end{figure}
+
+
+\subsection{Communication et API}
+
+
+\subsubsection{API REST}
+
+Une API REST organise les échanges autour de ressources accessibles au moyen des méthodes standard du protocole HTTP.
+
+\textbf{Avantage et justification du choix :} Les API REST ont permis d'exposer clairement les fonctionnalités métier de la plateforme. Elles facilitent la communication entre Next.js et NestJS et rendent les services backend faciles à tester, documenter et maintenir.
+
+
+\subsubsection{Socket.io}
+
+Socket.io est une bibliothèque permettant une communication bidirectionnelle à faible latence entre le client et le serveur \cite{ref12}.
+
+\textbf{Avantage et justification du choix :} Socket.io a été choisi pour gérer les notifications en temps réel. Il permet d'informer rapidement les utilisateurs lorsqu'une activité est publiée, lorsqu'une évaluation est assignée ou lorsque les résultats deviennent disponibles.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.25\textwidth,height=0.78\textheight,keepaspectratio]{images/p037_1057.png}
+\caption{Logo de Socket.io}
+\end{figure}
+
+
+\subsection{DevOps et Cloud}
+
+
+\subsubsection{Terraform}
+
+Terraform est un outil d'Infrastructure as Code permettant de définir et provisionner des ressources de manière déclarative \cite{ref13}.
+
+\textbf{Avantage et justification du choix :} Terraform nous a permis de rendre l'infrastructure reproductible et versionnable. Les ressources nécessaires au déploiement peuvent être décrites dans du code, ce qui réduit les erreurs de configuration manuelle.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.19\textwidth,height=0.78\textheight,keepaspectratio]{images/p038_1059.png}
+\caption{Logo de Terraform}
+\end{figure}
+
+
+\subsubsection{Ansible}
+
+Ansible est un outil d'automatisation permettant de configurer des serveurs et de déployer des applications à partir de scénarios appelés playbooks \cite{ref14}.
+
+\textbf{Avantage et justification du choix :} Ansible a été utilisé pour automatiser la configuration des environnements serveur. Il simplifie l'installation des dépendances, la configuration des services et la préparation des machines de déploiement.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.25\textwidth,height=0.78\textheight,keepaspectratio]{images/p038_1073.png}
+\caption{Logo d'Ansible}
+\end{figure}
+
+
+\subsubsection{Git}
+
+Git est un système de gestion de versions distribué permettant de suivre les modifications du code source et de faciliter la collaboration.
+
+\textbf{Avantage et justification du choix :} Git a été essentiel pour versionner le code, organiser le travail et conserver l'historique des modifications. Il constitue également une base indispensable pour les pratiques DevOps et la collaboration en équipe.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.24\textwidth,height=0.78\textheight,keepaspectratio]{images/p038_1074.png}
+\caption{Logo de Git}
+\end{figure}
+
+
+\subsubsection{Amazon S3}
+
+Amazon S3 (Simple Storage Service) est un service de stockage objet proposé par AWS \cite{ref15}. Il permet de stocker et récupérer des fichiers de manière fiable et scalable.
+
+\textbf{Avantage et justification du choix :} Amazon S3 a été utilisé pour la gestion des fichiers et des ressources statiques liées à la plateforme. Sa robustesse et sa haute disponibilité en font une solution adaptée au stockage des documents, exports et contenus nécessaires au fonctionnement de l'application.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.14\textwidth,height=0.78\textheight,keepaspectratio]{images/p039_1076.png}
+\caption{Logo d'Amazon S3}
+\end{figure}
+
+
+\subsubsection{Hetzner}
+
+Hetzner est un fournisseur d'infrastructure cloud et de serveurs dédiés reconnu pour son bon rapport performance/prix.
+
+\textbf{Avantage et justification du choix :} Hetzner a été utilisé comme solution d'hébergement économique et performante. Il permet de disposer d'environnements serveur adaptés aux besoins du projet tout en maîtrisant les coûts d'infrastructure.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.14\textwidth,height=0.78\textheight,keepaspectratio]{images/p039_1089.png}
+\caption{Logo de Hetzner}
+\end{figure}
+
+
+\subsection{Outils Logiciels et Collaboration}
+
+
+\subsubsection{Visual Studio Code}
+
+Visual Studio Code est un éditeur de code léger, extensible et adapté au développement web moderne.
+
+\textbf{Avantage et justification du choix :} Sa richesse en extensions et sa compatibilité avec TypeScript, Next.js, NestJS, Prisma et Docker en ont fait l'outil principal de développement. Il facilite également le débogage et la navigation dans le code.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.14\textwidth,height=0.78\textheight,keepaspectratio]{images/p039_1090.png}
+\caption{Logo de Visual Studio Code}
+\end{figure}
+
+
+\subsubsection{Swagger}
+
+Swagger est un ensemble d'outils permettant de documenter, visualiser et tester des API REST.
+
+\textbf{Avantage et justification du choix :} Swagger a permis de documenter les endpoints backend et de faciliter la compréhension des contrats API. Il a aussi aidé à tester rapidement les routes exposées par le serveur.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.14\textwidth,height=0.78\textheight,keepaspectratio]{images/p040_1091.png}
+\caption{Logo de Swagger}
+\end{figure}
+
+
+\subsubsection{Docker}
+
+Docker est une plateforme permettant de créer, exécuter et isoler des applications dans des conteneurs \cite{ref16}.
+
+\textbf{Avantage et justification du choix :} Docker a simplifié la mise en place d'environnements cohérents pour les services nécessaires au projet, comme PostgreSQL, Redis ou Keycloak. Il réduit les problèmes liés aux différences de configuration entre les machines.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.14\textwidth,height=0.78\textheight,keepaspectratio]{images/p040_1103.png}
+\caption{Logo de Docker}
+\end{figure}
+
+
+\subsubsection{Draw.io}
+
+Draw.io, également connu sous le nom de diagrams.net, est un outil de création de diagrammes permettant de concevoir des schémas techniques, UML et d'architecture.
+
+\textbf{Avantage et justification du choix :} Draw.io a été utilisé pour modéliser les diagrammes du projet, notamment les diagrammes UML et les représentations de l'architecture. Sa simplicité d'utilisation a facilité la production de schémas clairs et exploitables dans le rapport.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.14\textwidth,height=0.78\textheight,keepaspectratio]{images/p040_1104.png}
+\caption{Logo de Draw.io}
+\end{figure}
+
+
+\subsubsection{Slack}
+
+Slack est une plateforme de messagerie collaborative utilisée pour centraliser les communications d'équipe.
+
+\textbf{Avantage et justification du choix :} Slack a facilité les échanges rapides, le suivi des discussions et la coordination quotidienne autour des tâches du projet.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.14\textwidth,height=0.78\textheight,keepaspectratio]{images/p041_1105.png}
+\caption{Logo de Slack}
+\end{figure}
+
+
+\subsubsection{OpenProject}
+
+OpenProject est un outil de gestion de projet permettant de suivre les tâches, les jalons, les priorités et l'avancement du travail.
+
+\textbf{Avantage et justification du choix :} OpenProject a été utilisé pour organiser le travail selon une démarche agile. Il a permis de suivre les tâches, de planifier les sprints et de garder une vision claire de l'avancement du projet.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.14\textwidth,height=0.78\textheight,keepaspectratio]{images/p041_1118.png}
+\caption{Logo d'OpenProject}
+\end{figure}
+
+
+\section{Environnement de développement}
+
+Dans cette partie, nous présentons l'environnement matériel et logiciel utilisé pour le développement de la plateforme. Cet environnement a permis d'assurer le développement, les tests locaux et la configuration des différents services nécessaires au projet.
+
+
+\subsection{Environnement matériel}
+
+Pour mener à bien le développement de l'application, nous avons utilisé un ordinateur portable dont les spécifications techniques sont détaillées dans le tableau 3.1 ci-dessous.
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.95cm}|>{\raggedright\arraybackslash}p{7.93cm}|}
+\caption{Caractéristiques de l'environnement matériel}\\
+\hline
+\rowcolor{tabhead} \textbf{Caractéristique} & \textbf{Détail} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tabhead} \textbf{Caractéristique} & \textbf{Détail} \\ \hline
+\endhead
+Modèle & Dell Inc. Vostro 3520 \\ \hline
+Système d'exploitation & Ubuntu 26.04 LTS 64-bit \\ \hline
+Processeur & 12th Gen Intel Core i3-1215U \\ \hline
+Mémoire installée (RAM) & 24 Go \\ \hline
+Carte graphique & Intel Graphics (ADL GT2) \\ \hline
+Capacité disque & 512.1 Go \\ \hline
+Environnement graphique & GNOME 50 sous Wayland \\ \hline
+Version du noyau & Linux 7.0.0-27-generic \\ \hline
+\end{longtable}}
+
+
+\sectionsansnum{Conclusion}
+
+Ce chapitre a présenté les fondations techniques de notre plateforme d'e-learning basée sur l'évaluation par les pairs. Nous avons d'abord détaillé l'architecture logicielle adoptée, à savoir une organisation monorepo structurée selon les principes de la Clean Architecture. Ce choix a permis de séparer clairement la logique métier, l'infrastructure et les interfaces de présentation, tout en facilitant la maintenance et l'évolution du projet.
+
+Nous avons ensuite présenté les principaux outils et technologies utilisés, allant de Next.js pour le frontend à NestJS pour le backend, en passant par PostgreSQL, Prisma ORM, Redis, Keycloak, JWT, Socket.io et les API REST. Les outils DevOps et cloud tels que Terraform, Ansible, Git, Amazon S3 et Hetzner ont également été introduits pour montrer la stratégie d'automatisation, de déploiement, de stockage et d'hébergement adoptée.
+
+Enfin, nous avons décrit l'environnement matériel et logiciel utilisé durant le développement. L'ensemble de ces choix constitue un cadre technique cohérent, moderne et évolutif, capable de soutenir les fonctionnalités métier de la plateforme et de préparer les phases de réalisation détaillées dans les chapitres suivants.
+
+
+%% ==================================================================
+\chapter{Release 1 : Socle fonctionnel}
+\planchapitre
+
+
+\sectionsansnum{Introduction}
+
+Cette première release a pour objectif de construire le socle fonctionnel indispensable à la plateforme. Les travaux réalisés s'articulent autour de deux axes :
+
+\begin{enumerate}
+  \item la mise en place d'un système sécurisé de gestion des accès, des comptes et des rôles ;
+  \item le développement du module de gestion des formations, incluant leur archivage et leur suppression contrôlée.
+\end{enumerate}
+
+À l'issue de cette release, la plateforme dispose des fondations nécessaires à l'intégration du processus d'évaluation par les pairs.
+
+
+\section{Sprint 1 : Gestion des accès et des utilisateurs}
+
+
+\subsection{Objectifs et backlog du sprint}
+
+Ce sprint a pour objectif de sécuriser l'accès à la plateforme et d'adapter les fonctionnalités disponibles au rôle de chaque utilisateur. Il couvre également le processus permettant à un étudiant de demander une promotion vers le rôle Enseignant et à l'administrateur de traiter cette demande.
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.38cm}|>{\raggedright\arraybackslash}p{8.93cm}|>{\raggedright\arraybackslash}p{1.77cm}|>{\raggedright\arraybackslash}p{1.77cm}|}
+\caption{Backlog du Sprint 1 : Gestion des accès et des utilisateurs}\\
+\hline
+\textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Statut} \\ \hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Statut} \\ \hline
+\endhead
+US1.1 & En tant qu'\textbf{utilisateur}, je veux m'inscrire afin de créer mon compte sur la plateforme. & Haute & Terminé \\ \hline
+US1.2 & En tant qu'\textbf{utilisateur}, je veux m'authentifier afin d'accéder à mon espace sécurisé selon mon rôle. & Haute & Terminé \\ \hline
+US1.3 & En tant qu'\textbf{utilisateur connecté}, je veux me déconnecter afin de fermer ma session en toute sécurité. & Moyenne & Terminé \\ \hline
+US1.4 & En tant qu'\textbf{étudiant}, je veux demander une promotion au rôle Enseignant afin d'accéder aux fonctionnalités pédagogiques. & Moyenne & Terminé \\ \hline
+US1.5 & En tant qu'\textbf{étudiant}, je veux consulter l'état de ma demande de promotion afin de connaître la décision de l'administrateur. & Moyenne & Terminé \\ \hline
+US1.6 & En tant qu'\textbf{administrateur}, je veux approuver une demande de promotion afin d'accorder le rôle Enseignant à un étudiant. & Haute & Terminé \\ \hline
+US1.7 & En tant qu'\textbf{administrateur}, je veux rejeter une demande de promotion afin de refuser l'attribution du rôle Enseignant. & Haute & Terminé \\ \hline
+US1.8 & En tant qu'\textbf{administrateur}, je veux consulter les comptes utilisateurs afin de superviser les accès à la plateforme. & Haute & Terminé \\ \hline
+US1.9 & En tant qu'\textbf{administrateur}, je veux désactiver un compte utilisateur afin de bloquer temporairement son accès. & Haute & Terminé \\ \hline
+US1.10 & En tant qu'\textbf{administrateur}, je veux réactiver un compte utilisateur afin de rétablir son accès. & Haute & Terminé \\ \hline
+US1.11 & En tant qu'\textbf{administrateur}, je veux supprimer un compte utilisateur afin de retirer définitivement son accès. & Haute & Terminé \\ \hline
+US1.12 & En tant qu'\textbf{administrateur}, je veux modifier le rôle d'un utilisateur afin d'adapter ses autorisations. & Haute & Terminé \\ \hline
+\end{longtable}}
+
+
+\subsection{Flux d'authentification et gestion des accès}
+
+La gestion des accès repose sur trois composants complémentaires. \textbf{Keycloak} assure la gestion des identités, des mots de passe, de la vérification des adresses électroniques, de l'authentification avec Google, des rôles et de l'émission des tokens. \textbf{NextAuth} gère la session web et le renouvellement des tokens dans l'application Next.js \cite{ref17}. Enfin, \textbf{PostgreSQL} conserve le profil métier, le rôle local, les consentements et les relations avec les données pédagogiques.
+
+Lors de l'inscription, le compte est créé dans Keycloak et le profil métier correspondant est enregistré dans PostgreSQL avec le rôle initial \texttt{learner}. Lors de la connexion, Keycloak vérifie l'identité et émet les tokens, puis NextAuth construit la session. Chaque appel au backend transmet l'access token dans l'en-tête \texttt{Authorization}. Le backend vérifie sa signature RS256, son expiration, son émetteur et son audience à partir des clés publiques JWKS, conformément au standard JWT \cite{ref8}. Il contrôle ensuite le rôle de l'utilisateur et synchronise, si nécessaire, son profil métier.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.78\textheight,keepaspectratio]{images/p045_1148.png}
+\caption{Flux d'authentification et de gestion des accès}
+\end{figure}
+
+
+\subsubsection{Raffinement et description des cas d'utilisation}
+
+Cette section présente le diagramme de cas d'utilisation du Sprint 1, puis décrit les principaux scénarios liés à l'inscription, à l'authentification et à la demande de promotion. Chaque description textuelle est suivie du diagramme de séquence correspondant.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.81\textwidth,height=0.78\textheight,keepaspectratio]{images/p046_1149.png}
+\caption{Diagramme de cas d'utilisation : Gestion des accès et des utilisateurs}
+\end{figure}
+
+
+\intertitre{{Description textuelle du cas d'utilisation « S'inscrire »}}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.46cm}|>{\raggedright\arraybackslash}p{10.42cm}|}
+\caption{Cas d'utilisation : S'inscrire}\\
+\hline
+\textbf{Cas d'utilisation} & S'inscrire \\ \hline
+\textbf{Acteur} & Utilisateur \\ \hline
+\textbf{Pré-condition} & L'utilisateur dispose d'une adresse électronique valide, accepte la politique de confidentialité et ne possède pas encore de compte avec cette adresse. \\ \hline
+\textbf{Postcondition} & Le compte Keycloak, le profil PostgreSQL et le consentement sont créés. Un email de vérification est envoyé. \\ \hline
+\textbf{Scénario nominal} & 1. L'utilisateur saisit ses informations personnelles. \\ \cline{2-2}
+ & 2. Il accepte la politique de confidentialité. \\ \cline{2-2}
+ & 3. Le frontend valide les données et le mot de passe. \\ \cline{2-2}
+ & 4. Le système crée le compte dans Keycloak. \\ \cline{2-2}
+ & 5. Le backend crée le profil local avec le rôle LEARNER. \\ \cline{2-2}
+ & 6. Le consentement est enregistré. \\ \cline{2-2}
+ & 7. Le rôle \texttt{LEARNER} est attribué. \\ \cline{2-2}
+ & 8. Keycloak envoie l'email de vérification. \\ \cline{2-2}
+ & 9. L'utilisateur est redirigé vers la connexion. \\ \hline
+\textbf{Scénario alternatif} & Données invalides, adresse déjà utilisée, mot de passe non conforme ou échec de création du profil métier. \\ \hline
+\end{longtable}}
+
+
+\intertitre{{Diagramme de séquence du cas d'utilisation « S'inscrire »}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\textwidth,height=0.78\textheight,keepaspectratio]{images/p048_fig1.png}
+\caption{Diagramme de séquence du cas d'utilisation « S'inscrire »}
+\end{figure}
+
+
+\intertitre{{Description textuelle du cas d'utilisation « S'authentifier »}}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.45cm}|>{\raggedright\arraybackslash}p{10.42cm}|}
+\caption{Cas d'utilisation : S'authentifier}\\
+\hline
+\textbf{Acteur} & Utilisateur \\ \hline
+\textbf{Préconditions} & L'utilisateur possède un compte actif et une adresse électronique vérifiée. \\ \hline
+\textbf{Postcondition} & Une session NextAuth est créée et l'utilisateur accède à son espace selon son rôle. \\ \hline
+\textbf{Scénario nominal} & 1. L'utilisateur saisit son adresse électronique et son mot de passe.\newline 2. NextAuth transmet les identifiants à Keycloak.\newline 3. Keycloak vérifie le compte et retourne les tokens.\newline 4. NextAuth extrait l'identité et les rôles.\newline 5. Le backend synchronise le profil PostgreSQL.\newline 6. NextAuth crée la session JWT.\newline 7. L'utilisateur est redirigé vers son tableau de bord. \\ \hline
+\textbf{Scénarios alternatifs} & Identifiants invalides, compte désactivé ou adresse électronique non vérifiée. \\ \hline
+\end{longtable}}
+
+
+\intertitre{{Diagramme de séquence du cas d'utilisation « S'authentifier »}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.78\textheight,keepaspectratio]{images/p049_fig2.png}
+\caption{Diagramme de séquence du cas d'utilisation « S'authentifier »}
+\end{figure}
+
+
+\intertitre{{Description textuelle du cas d'utilisation « Soumettre une demande de promotion »}}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.46cm}|>{\raggedright\arraybackslash}p{10.42cm}|}
+\caption{Cas d'utilisation : Soumettre une demande de promotion}\\
+\hline
+\textbf{Acteur} & Étudiant \\ \hline
+\textbf{Préconditions} & L'étudiant est authentifié, possède le rôle \texttt{learner} et ne dispose d'aucune demande en attente. \\ \hline
+\textbf{Postcondition} & Une demande contenant le CV est enregistrée avec le statut \texttt{pending}. \\ \hline
+\textbf{Scénario nominal} & 1. L'étudiant accède au formulaire de promotion.\newline 2. Il sélectionne son CV.\newline 3. Le système valide le format et la taille du fichier.\newline 4. Le système récupère l'identité depuis le token.\newline 5. Le système vérifie l'absence d'une demande en attente.\newline 6. Le CV est enregistré.\newline 7. La demande est créée avec le statut \texttt{pending}.\newline 8. Une confirmation est affichée. \\ \hline
+\textbf{Scénarios alternatifs} & CV absent, format non autorisé, taille supérieure à 5 Mo, demande en attente déjà existante ou rôle non autorisé. \\ \hline
+\end{longtable}}
+
+
+\intertitre{{Diagramme de séquence du cas d'utilisation « Soumettre une demande de promotion »}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.66\textwidth,height=0.78\textheight,keepaspectratio]{images/p051_fig3.png}
+\caption{Diagramme de séquence du cas d'utilisation « Soumettre une demande de promotion »}
+\end{figure}
+
+
+\intertitre{{Description textuelle du cas d'utilisation « Traiter une demande de promotion »}}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.46cm}|>{\raggedright\arraybackslash}p{10.42cm}|}
+\caption{Cas d'utilisation : Traiter une demande de promotion}\\
+\hline
+\textbf{Acteur} & Administrateur \\ \hline
+\textbf{Préconditions} & L'administrateur est authentifié et la demande sélectionnée possède le statut \texttt{pending}. \\ \hline
+\textbf{Postcondition} & La décision, l'administrateur et la date du traitement sont enregistrés. En cas d'acceptation, le rôle Enseignant est attribué. \\ \hline
+\textbf{Scénario nominal} & 1. L'administrateur consulte les demandes en attente.\newline 2. Il ouvre une demande et consulte le CV.\newline 3. Il choisit d'accepter ou de refuser la demande.\newline 4. Le système vérifie que la demande est encore en attente.\newline 5. Le système enregistre la décision et les informations de traitement.\newline 6. En cas d'acceptation, les rôles PostgreSQL et Keycloak sont mis à jour.\newline 7. La liste des demandes est actualisée. \\ \hline
+\textbf{Scénarios alternatifs} & Demande inexistante, demande déjà traitée, utilisateur non-administrateur ou motif de refus supérieur à 500 caractères. \\ \hline
+\end{longtable}}
+
+
+\intertitre{{Diagramme de séquence du cas d'utilisation « Traiter une demande de promotion »}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.79\textwidth,height=0.78\textheight,keepaspectratio]{images/p053_fig4.png}
+\caption{Diagramme de séquence du cas d'utilisation « Traiter une demande de promotion »}
+\end{figure}
+
+
+\subsection{Tests et Validation du Sprint}
+
+La validation du Sprint 1 a été assurée par une campagne de tests fonctionnels couvrant l'ensemble des fonctionnalités implémentées au cours de ce sprint. Les scénarios de test sont résumés dans le tableau 4.6.
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.47cm}|>{\raggedright\arraybackslash}p{5.75cm}|>{\raggedright\arraybackslash}p{4.46cm}|>{\raggedright\arraybackslash}p{1.37cm}|}
+\caption{Scénarios de test du Sprint 1}\\
+\hline
+\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Statut} \\ \hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Statut} \\ \hline
+\endhead
+TEST-01 & Inscription avec des informations valides. & Compte Keycloak, profil PostgreSQL et consentement créés ; email de vérification envoyé. & Réussi \\ \hline
+TEST-02 & Inscription avec une adresse électronique déjà utilisée. & Message d'erreur affiché et compte non créé. & Réussi \\ \hline
+TEST-03 & Inscription avec un mot de passe non conforme. & Erreurs de validation affichées et demande non transmise. & Réussi \\ \hline
+TEST-04 & Connexion avec des identifiants valides. & Authentification réussie, session créée et redirection vers le tableau de bord. & Réussi \\ \hline
+TEST-05 & Connexion avec des identifiants invalides. & Message d'erreur affiché et accès refusé. & Réussi \\ \hline
+TEST-06 & Connexion avec un compte désactivé. & Authentification refusée et utilisateur informé. & Réussi \\ \hline
+TEST-07 & Connexion avec une adresse électronique non vérifiée. & Authentification refusée et vérification de l'adresse demandée. & Réussi \\ \hline
+TEST-08 & Accès à une route protégée sans token valide. & Réponse \texttt{401 Unauthorized} et redirection vers la connexion. & Réussi \\ \hline
+TEST-09 & Accès à une fonctionnalité avec un rôle insuffisant. & Réponse \texttt{403 Forbidden} et accès refusé. & Réussi \\ \hline
+TEST-10 & Déconnexion de l'utilisateur connecté. & Session fermée et redirection vers la page de connexion. & Réussi \\ \hline
+TEST-11 & Soumission d'une demande de promotion avec un CV valide. & CV enregistré et demande créée avec le statut \texttt{pending}. & Réussi \\ \hline
+TEST-12 & Soumission d'une demande sans CV ou avec un format non autorisé. & Message de validation affiché et demande non créée. & Réussi \\ \hline
+TEST-13 & Soumission d'un CV dont la taille dépasse 5 Mo. & Fichier refusé et demande non créée. & Réussi \\ \hline
+TEST-14 & Soumission alors qu'une demande est déjà en attente. & Nouvelle demande refusée et demande existante conservée. & Réussi \\ \hline
+TEST-15 & Approbation d'une demande de promotion en attente. & Demande approuvée, informations de traitement enregistrées et rôle Enseignant attribué. & Réussi \\ \hline
+TEST-16 & Refus d'une demande avec un motif valide. & Demande rejetée et motif de refus enregistré. & Réussi \\ \hline
+\end{longtable}}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.47cm}|>{\raggedright\arraybackslash}p{5.75cm}|>{\raggedright\arraybackslash}p{4.46cm}|>{\raggedright\arraybackslash}p{1.37cm}|}
+\caption{Scénarios de test du Sprint 1 -- suite}\\
+\hline
+\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Statut} \\ \hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Statut} \\ \hline
+\endhead
+TEST-17 & Refus avec un motif supérieur à 500 caractères. & Message de validation affiché et demande non traitée. & Réussi \\ \hline
+TEST-18 & Consultation des comptes par un administrateur. & Liste des comptes et informations associées affichées. & Réussi \\ \hline
+TEST-19 & Désactivation puis réactivation d'un compte utilisateur. & Accès bloqué après désactivation puis rétabli après réactivation. & Réussi \\ \hline
+TEST-20 & Modification du rôle d'un utilisateur. & Nouveau rôle enregistré et autorisations correspondantes appliquées. & Réussi \\ \hline
+TEST-21 & Suppression d'un compte utilisateur. & Compte supprimé et accès définitivement retiré. & Réussi \\ \hline
+\end{longtable}}
+
+
+\section{Sprint 2 : Gestion des formations}
+
+
+\subsection{Objectifs et backlog du sprint}
+
+L'objectif de cette partie est de mettre en place le module de gestion des formations. L'enseignant peut créer, modifier, publier, remettre en brouillon, archiver, restaurer et supprimer sous conditions ses formations. L'étudiant peut consulter les formations publiées, s'y inscrire au moyen d'un code d'accès, se désinscrire et suivre sa progression. L'archivage conserve l'historique pédagogique, tandis que la suppression définitive reste limitée par les règles métier du système.
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.37cm}|>{\raggedright\arraybackslash}p{8.93cm}|>{\raggedright\arraybackslash}p{1.77cm}|>{\raggedright\arraybackslash}p{1.77cm}|}
+\caption{Backlog du Sprint 2 : Gestion des formations}\\
+\hline
+\rowcolor{tabhead} \textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Statut} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tabhead} \textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Statut} \\ \hline
+\endhead
+US2.1 & En tant qu'\textbf{étudiant}, je veux consulter les formations publiées afin de choisir celles qui correspondent à mes objectifs. & Haute & Terminé \\ \hline
+US2.2 & En tant qu'\textbf{enseignant}, je veux créer une formation afin d'organiser les activités pédagogiques. & Haute & Terminé \\ \hline
+US2.3 & En tant qu'\textbf{enseignant}, je veux modifier une formation afin de mettre à jour ses informations. & Haute & Terminé \\ \hline
+US2.4 & En tant qu'\textbf{enseignant}, je veux publier une formation afin de la rendre accessible aux apprenants. & Haute & Terminé \\ \hline
+US2.5 & En tant qu'\textbf{enseignant}, je veux remettre une formation publiée en brouillon afin de suspendre temporairement son accès. & Moyenne & Terminé \\ \hline
+US2.6 & En tant qu'\textbf{enseignant}, je veux archiver une formation afin de la rendre inactive tout en conservant son historique pédagogique. & Haute & Terminé \\ \hline
+US2.7 & En tant qu'\textbf{enseignant}, je veux restaurer une formation archivée afin de reprendre son exploitation. & Moyenne & Terminé \\ \hline
+US2.8 & En tant qu'\textbf{enseignant}, je veux supprimer une formation lorsque les règles métier l'autorisent afin de retirer définitivement un espace pédagogique devenu inutile. & Haute & Terminé \\ \hline
+US2.9 & En tant qu'\textbf{étudiant}, je veux m'inscrire à une formation via un code d'accès afin de participer aux activités associées. & Haute & Terminé \\ \hline
+US2.10 & En tant qu'\textbf{étudiant}, je veux me désinscrire d'une formation afin de ne plus y participer. & Moyenne & Terminé \\ \hline
+US2.11 & En tant qu'\textbf{étudiant}, je veux consulter ma progression dans une formation afin de suivre mon parcours d'apprentissage. & Moyenne & Terminé \\ \hline
+US2.12 & En tant qu'\textbf{enseignant}, je veux consulter les inscriptions à mes formations afin de suivre la participation des apprenants. & Moyenne & Terminé \\ \hline
+\end{longtable}}
+
+
+\subsection{Diagramme de classes du Sprint 2}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.79\textwidth,height=0.78\textheight,keepaspectratio]{images/p057_1305.png}
+\caption{Diagramme de classes du Sprint 2}
+\end{figure}
+
+
+\subsection{Raffinement et description des cas d'utilisation}
+
+Cette section regroupe le diagramme de cas d'utilisation du module de gestion des formations, puis détaille trois cas représentatifs : la création, l'inscription et l'archivage d'une formation. Chaque description textuelle est accompagnée de son diagramme de séquence.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\textwidth,height=0.78\textheight,keepaspectratio]{images/p058_1310.png}
+\caption{Diagramme de cas d'utilisation : Gestion des formations}
+\end{figure}
+
+
+\intertitre{{Description textuelle du cas d'utilisation « Créer une formation »}}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.46cm}|>{\raggedright\arraybackslash}p{10.42cm}|}
+\caption{Cas d'utilisation : Créer une formation}\\
+\hline
+\textbf{Cas d'utilisation} & Créer une formation \\ \hline
+\textbf{Acteur} & Enseignant \\ \hline
+\textbf{Pré-condition} & L'enseignant est authentifié et dispose des technologies et des quiz nécessaires. \\ \hline
+\textbf{Postcondition} & La formation est créée avec le statut \texttt{brouillon}, reste non publique et possède un code d'accès. \\ \hline
+\textbf{Scénario nominal} & 1. L'enseignant accède au formulaire de création.\newline 2. Il saisit le titre, la description, la durée, le niveau, la catégorie et les dates éventuelles.\newline 3. Il sélectionne au moins une technologie et un quiz.\newline 4. Le système valide les données saisies.\newline 5. Le système génère un code d'accès si aucun code n'est fourni.\newline 6. Les quiz sélectionnés sont clonés et associés à la formation.\newline 7. La formation est enregistrée en brouillon. \\ \hline
+\textbf{Scénario alternatif} & Données invalides ou absence de technologie ou de quiz. \\ \hline
+\end{longtable}}
+
+
+\intertitre{{Diagramme de séquence du cas d'utilisation « Créer une formation »}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.68\textwidth,height=0.78\textheight,keepaspectratio]{images/p059_fig5.png}
+\caption{Diagramme de séquence du cas d'utilisation « Créer une formation »}
+\end{figure}
+
+
+\intertitre{{Description textuelle du cas d'utilisation « S'inscrire à une formation »}}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.45cm}|>{\raggedright\arraybackslash}p{10.43cm}|}
+\caption{Cas d'utilisation : S'inscrire à une formation}\\
+\hline
+\textbf{Cas d'utilisation} & S'inscrire à une formation \\ \hline
+\textbf{Acteur} & Étudiant \\ \hline
+\textbf{Pré-condition} & L'étudiant est authentifié, la formation est publiée et aucune inscription à cette formation n'existe. \\ \hline
+\textbf{Postcondition} & Une inscription active est créée. \\ \hline
+\textbf{Scénario nominal} & 1. L'étudiant consulte une formation publiée.\newline 2. Il demande son inscription et saisit le code d'accès lorsque celui-ci est requis.\newline 3. Le système vérifie le statut de la formation.\newline 4. Le système valide le code d'accès.\newline 5. Le système vérifie l'absence d'une inscription existante.\newline 6. L'inscription est créée avec le statut \texttt{active}.\newline 7. Le système confirme l'inscription. \\ \hline
+\textbf{Scénario alternatif} & Code d'accès incorrect. \\ \hline
+\end{longtable}}
+
+
+\intertitre{{Diagramme de séquence du cas d'utilisation « S'inscrire à une formation »}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.60\textwidth,height=0.78\textheight,keepaspectratio]{images/p060_fig6.png}
+\caption{Diagramme de séquence du cas d'utilisation « S'inscrire à une formation »}
+\end{figure}
+
+
+\intertitre{{Description textuelle du cas d'utilisation « Archiver une formation »}}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.44cm}|>{\raggedright\arraybackslash}p{10.44cm}|}
+\caption{Cas d'utilisation : Archiver une formation}\\
+\hline
+\textbf{Cas d'utilisation} & Archiver une formation \\ \hline
+\textbf{Acteur} & Enseignant \\ \hline
+\textbf{Pré-condition} & L'enseignant est authentifié, la formation existe, lui appartient et possède le statut \texttt{brouillon} ou \texttt{publié}. \\ \hline
+\textbf{Postcondition} & La formation possède le statut \texttt{archivé} et n'est plus publique ; son historique pédagogique est conservé. \\ \hline
+\textbf{Scénario nominal} & 1. L'enseignant consulte ses formations.\newline 2. Il sélectionne la formation à archiver.\newline 3. Le système vérifie les droits de l'enseignant.\newline 4. L'enseignant confirme l'archivage.\newline 5. Le système attribue le statut \texttt{archivé}.\newline 6. La formation devient non publique sans supprimer ses inscriptions, quiz, activités ou résultats. \\ \hline
+\textbf{Scénario alternatif} & Utilisateur non autorisé ou formation déjà archivée. \\ \hline
+\end{longtable}}
+
+
+\intertitre{{Diagramme de séquence du cas d'utilisation « Archiver une formation »}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.57\textwidth,height=0.78\textheight,keepaspectratio]{images/p061_fig7.png}
+\caption{Diagramme de séquence du cas d'utilisation « Archiver une formation »}
+\end{figure}
+
+
+\subsection{Tests et Validation du Sprint}
+
+La validation du Sprint 2 a été assurée par une campagne de tests fonctionnels couvrant l'ensemble des fonctionnalités implémentées au cours de ce sprint. Les scénarios de test sont résumés dans le tableau 4.11.
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.47cm}|>{\raggedright\arraybackslash}p{5.75cm}|>{\raggedright\arraybackslash}p{4.46cm}|>{\raggedright\arraybackslash}p{1.38cm}|}
+\caption{Scénarios de test du Sprint 2}\\
+\hline
+\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Statut} \\ \hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Statut} \\ \hline
+\endhead
+TEST-22 & Consultation du catalogue des formations. & Seules les formations publiées sont affichées. & Réussi \\ \hline
+TEST-23 & Création d'une formation avec des données valides. & Formation créée en brouillon avec un code d'accès. & Réussi \\ \hline
+TEST-24 & Création sans technologie ou sans quiz. & Message de validation affiché et formation non créée. & Réussi \\ \hline
+TEST-25 & Modification d'une formation en brouillon par son propriétaire. & Modifications enregistrées et associations actualisées. & Réussi \\ \hline
+TEST-26 & Tentative de modification d'une formation publiée. & Modification refusée. & Réussi \\ \hline
+TEST-27 & Publication d'une formation complète. & Statut \texttt{publié}, visibilité publique et date de publication enregistrés. & Réussi \\ \hline
+TEST-28 & Publication d'une formation contenant un quiz sans question. & Publication refusée et formation maintenue en brouillon. & Réussi \\ \hline
+TEST-29 & Retour en brouillon d'une formation sans inscription. & Formation remise en \texttt{brouillon} et rendue non publique. & Réussi \\ \hline
+TEST-30 & Retour en brouillon d'une formation possédant une inscription active. & Opération refusée et formation maintenue publiée. & Réussi \\ \hline
+TEST-31 & Archivage d'une formation publiée. & Formation archivée, rendue non publique et historique conservé. & Réussi \\ \hline
+TEST-32 & Restauration d'une formation précédemment publiée. & Conditions revérifiées et formation restaurée en \texttt{publié}. & Réussi \\ \hline
+TEST-33 & Suppression d'une formation en brouillon sans dépendance. & Formation et associations techniques supprimées. & Réussi \\ \hline
+TEST-34 & Suppression d'une formation possédant des données pédagogiques. & Suppression refusée et données conservées. & Réussi \\ \hline
+TEST-35 & Inscription à une formation publiée avec le bon code. & Inscription active et première tentative créées. & Réussi \\ \hline
+TEST-36 & Inscription avec un code d'accès incorrect. & Inscription refusée et message d'erreur affiché. & Réussi \\ \hline
+\end{longtable}}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.47cm}|>{\raggedright\arraybackslash}p{5.75cm}|>{\raggedright\arraybackslash}p{4.46cm}|>{\raggedright\arraybackslash}p{1.37cm}|}
+\caption{Scénarios de test du Sprint 2 -- suite}\\
+\hline
+\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Statut} \\ \hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Statut} \\ \hline
+\endhead
+TEST-37 & Nouvelle inscription à une formation déjà rejointe. & Double inscription refusée. & Réussi \\ \hline
+TEST-38 & Désinscription d'une formation. & Inscription supprimée et utilisateur désinscrit. & Réussi \\ \hline
+TEST-39 & Consultation de la progression dans une formation. & Progression de l'étudiant affichée. & Réussi \\ \hline
+TEST-40 & Consultation des inscriptions par le propriétaire. & Informations d'inscription de la formation affichées. & Réussi \\ \hline
+\end{longtable}}
+
+
+\section{Implémentation}
+
+Cette section présente les principales interfaces graphiques réalisées au cours de la Release 1, illustrant les fonctionnalités de gestion des accès, des utilisateurs et des formations.
+
+
+\intertitre{{Inscription d'un utilisateur}}
+
+Cette interface permet à un nouvel utilisateur de renseigner ses informations personnelles, d'accepter la politique de confidentialité et de créer son compte avant la vérification de son adresse électronique.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.78\textheight,keepaspectratio]{images/p064_1410.png}
+\caption{Interface : Page d'inscription}
+\end{figure}
+
+
+\intertitre{{Connexion à la plateforme}}
+
+La page de connexion permet à l'utilisateur de saisir ses identifiants afin d'ouvrir une session sécurisée et d'accéder à l'espace correspondant à son rôle.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.78\textheight,keepaspectratio]{images/p064_1411.png}
+\caption{Interface : Page de connexion}
+\end{figure}
+
+
+\intertitre{{Demande de promotion au rôle Enseignant}}
+
+Cette interface permet à un étudiant de transmettre son CV et de soumettre une demande afin d'obtenir le rôle Enseignant.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.78\textheight,keepaspectratio]{images/p065_1418.png}
+\caption{Interface : Soumission d'une demande de promotion}
+\end{figure}
+
+
+\intertitre{{Consultation des demandes de promotion}}
+
+L'administrateur accède à la liste des demandes reçues et peut consulter leur état afin de traiter en priorité celles qui sont encore en attente.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.78\textheight,keepaspectratio]{images/p065_1419.png}
+\caption{Interface : Traitement des demandes de promotion}
+\end{figure}
+
+
+\intertitre{{Traitement d'une demande de promotion}}
+
+Cette interface présente les informations détaillées de la demande et le CV transmis. Elle permet à l'administrateur d'accepter ou de refuser la promotion de l'étudiant.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.78\textheight,keepaspectratio]{images/p066_1426.png}
+\caption{Interface : Détail d'une demande de promotion}
+\end{figure}
+
+
+\intertitre{{Gestion des comptes utilisateurs}}
+
+L'administrateur peut consulter les comptes de la plateforme, rechercher un utilisateur et gérer les informations nécessaires à leur administration.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.78\textheight,keepaspectratio]{images/p066_1427.png}
+\caption{Interface : Gestion des comptes utilisateurs}
+\end{figure}
+
+
+\intertitre{{Consultation du catalogue des formations}}
+
+Le catalogue permet à l'étudiant de parcourir les formations disponibles, d'en consulter les principales informations et d'accéder au parcours souhaité.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.78\textheight,keepaspectratio]{images/p067_1434.png}
+\caption{Interface : Catalogue des formations}
+\end{figure}
+
+
+\intertitre{{Création d'une formation}}
+
+Cette interface permet à l'enseignant de renseigner les caractéristiques d'une formation, de sélectionner les technologies et les quiz requis, puis de l'enregistrer en brouillon.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.78\textheight,keepaspectratio]{images/p067_1435.png}
+\caption{Interface : Création d'une formation}
+\end{figure}
+
+
+\intertitre{{Consultation d'une formation}}
+
+La page de détail regroupe les informations pédagogiques de la formation et les actions disponibles selon le rôle et l'état de celle-ci.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.78\textheight,keepaspectratio]{images/p068_1443.png}
+\caption{Interface : Détail d'une formation}
+\end{figure}
+
+
+\intertitre{{Archivage d'une formation}}
+
+Cette interface permet à l'enseignant d'archiver une formation afin de la rendre non publique tout en conservant son contenu et son historique pédagogique.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.78\textheight,keepaspectratio]{images/p068_1444.png}
+\caption{Interface : Archivage d'une formation}
+\end{figure}
+
+
+\sectionsansnum{Conclusion}
+
+Cette première release a permis de mettre en place le socle fonctionnel de la plateforme. Le Sprint 1 a couvert la gestion des accès et des utilisateurs à travers l'inscription, l'authentification, la gestion des comptes et le traitement des demandes de promotion des étudiants souhaitant devenir enseignants. L'intégration de Keycloak, NextAuth et PostgreSQL assure une gestion cohérente des identités, des sessions et des profils métier.
+
+Le Sprint 2 a introduit le module de gestion des formations. Il permet aux enseignants de créer, publier, modifier, archiver, restaurer et supprimer sous conditions leurs formations, tandis que les étudiants peuvent consulter le catalogue, s'inscrire et suivre leur progression. L'archivage garantit la conservation de l'historique pédagogique, alors que la suppression définitive demeure encadrée par les règles métier. Les tests fonctionnels réalisés ont permis de valider les principaux scénarios de cette release. Cette base fonctionnelle prépare ainsi l'intégration du module d'évaluation par les pairs prévu dans la release suivante.
+
+
+%% ==================================================================
+\chapter{Release 2 : Évaluation par les pairs}
+\planchapitre
+
+
+\sectionsansnum{Introduction}
+
+Le présent chapitre décrit la deuxième phase de réalisation du projet, correspondant à la \textbf{Release 2}. Cette release a pour objectif de mettre en place le processus d'évaluation par les pairs, depuis la préparation des activités jusqu'à la remise des évaluations par les étudiants.
+
+La \textbf{Release 2} s'articule autour de trois sprints successifs. Le \textbf{Sprint 3} est consacré à la création et à la configuration des activités d'évaluation, notamment à travers la définition des dates limites, de l'anonymat, du nombre d'évaluateurs et de la grille de critères. Le \textbf{Sprint 4} porte sur la soumission des travaux par les étudiants ainsi que sur le suivi des soumissions par les enseignants. Enfin, le \textbf{Sprint} \textbf{5} couvre la distribution équitable des travaux, la consultation des assignations et l'évaluation des soumissions à l'aide d'une grille de critères et de commentaires structurés.
+
+Ce chapitre présente les objectifs, la conception, les spécifications fonctionnelles, les tests de validation et les principales interfaces réalisées pour chacun de ces trois sprints.
+
+
+\section{Sprint 3 : Gestion des activités d'évaluation}
+
+
+\subsection{Objectifs et backlog du sprint}
+
+Ce sprint a pour objectif de permettre à l'enseignant de créer et de configurer une activité d'évaluation par les pairs rattachée à l'une de ses formations. La configuration porte notamment sur les dates limites, l'anonymat, le nombre d'évaluateurs par soumission et la grille de critères. Une activité est d'abord enregistrée en brouillon, puis peut être publiée lorsque sa configuration satisfait les règles métier.
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.47cm}|>{\raggedright\arraybackslash}p{9.13cm}|>{\raggedright\arraybackslash}p{1.67cm}|>{\raggedright\arraybackslash}p{1.57cm}|}
+\caption{Backlog du Sprint 3 : Gestion des activités d'évaluation}\\
+\hline
+\rowcolor{tabhead} \textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Statut} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tabhead} \textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Statut} \\ \hline
+\endhead
+US3.1 & En tant qu'\textbf{enseignant}, je veux créer une activité afin d'organiser l'évaluation des travaux des étudiants. & Haute & Terminé \\ \hline
+US3.2 & En tant qu'\textbf{enseignant}, je veux configurer les paramètres d'une activité afin d'encadrer son déroulement. & Haute & Terminé \\ \hline
+US3.3 & En tant qu'\textbf{enseignant}, je veux définir les critères d'évaluation afin d'adapter la grille aux objectifs pédagogiques de l'activité. & Haute & Terminé \\ \hline
+US3.4 & En tant qu'\textbf{enseignant}, je veux publier une activité afin de la rendre accessible aux étudiants concernés. & Haute & Terminé \\ \hline
+US3.5 & En tant qu'\textbf{enseignant}, je veux consulter les activités visibles afin de connaître les évaluations disponibles. & Moyenne & Terminé \\ \hline
+US3.6 & En tant qu'\textbf{enseignant}, je veux consulter une activité afin d'en connaître la configuration. & Moyenne & Terminé \\ \hline
+US3.7 & En tant qu'\textbf{enseignant}, je veux modifier une activité afin d'actualiser sa configuration. & Haute & Terminé \\ \hline
+US3.8 & En tant qu'\textbf{enseignant}, je veux modifier un critère afin de corriger la grille d'évaluation. & Moyenne & Terminé \\ \hline
+US3.9 & En tant qu'\textbf{enseignant}, je veux supprimer un critère afin de retirer un élément devenu inutile de la grille. & Moyenne & Terminé \\ \hline
+US3.10 & En tant qu'\textbf{enseignant}, je veux supprimer une activité afin de retirer une activité devenue inutile. & Moyenne & Terminé \\ \hline
+\end{longtable}}
+
+
+\subsection{Diagramme de classes du Sprint 3}
+
+La figure 5.1 représente le diagramme de classes du sprint « Gestion des activités d'évaluation ».
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth,height=0.78\textheight,keepaspectratio]{images/p072_1466.png}
+\caption{Diagramme de classes : Gestion des activités d'évaluation}
+\end{figure}
+
+
+\subsection{Raffinement et description des cas d'utilisation}
+
+Cette section présente le diagramme de cas d'utilisation du Sprint 3, puis détaille trois cas représentatifs : la création d'une activité, la définition de ses critères et sa publication. Chaque description textuelle sera accompagnée de son diagramme de séquence.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.91\textwidth,height=0.78\textheight,keepaspectratio]{images/p073_1471.png}
+\caption{Diagramme de cas d'utilisation : Gestion des activités d'évaluation}
+\end{figure}
+
+
+\intertitre{{Description textuelle du cas d'utilisation « Créer une activité d'évaluation »}}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.46cm}|>{\raggedright\arraybackslash}p{10.42cm}|}
+\caption{Cas d'utilisation : Créer une activité d'évaluation}\\
+\hline
+\textbf{Cas d'utilisation} & Créer une activité d'évaluation \\ \hline
+\textbf{Acteur} & Enseignant \\ \hline
+\textbf{Pré-condition} & L'enseignant est authentifié et la formation sélectionnée lui appartient. \\ \hline
+\textbf{Postcondition} & L'activité est enregistrée avec le statut \texttt{draft} et reste non publiée. \\ \hline
+\textbf{Scénario nominal} & 1. L'enseignant accède au formulaire de création d'une activité.\newline 2. Il sélectionne une formation et saisit le titre ainsi que la description.\newline 3. Il choisit le type d'activité.\newline 4. Il définit les dates limites de soumission et d'évaluation.\newline 5. Il configure l'anonymat et le nombre d'évaluateurs par soumission.\newline 6. Le système valide les informations et la cohérence des dates.\newline 7. L'activité est enregistrée en brouillon.\newline 8. Le système confirme la création de l'activité. \\ \hline
+\textbf{Scénario alternatif} & Données obligatoires invalides, dates non futures ou date de soumission postérieure à la date d'évaluation. \\ \hline
+\end{longtable}}
+
+
+\intertitre{{Diagramme de séquence du cas d'utilisation « Créer une activité d'évaluation »}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.61\textwidth,height=0.78\textheight,keepaspectratio]{images/p074_fig8.png}
+\caption{Diagramme de séquence du cas d'utilisation « Créer une activité d'évaluation »}
+\end{figure}
+
+
+\intertitre{{Description textuelle du cas d'utilisation « Définir les critères d'évaluation »}}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.46cm}|>{\raggedright\arraybackslash}p{10.42cm}|}
+\caption{Cas d'utilisation : Définir les critères d'évaluation}\\
+\hline
+\textbf{Cas d'utilisation} & Définir les critères d'évaluation \\ \hline
+\textbf{Acteur} & Enseignant \\ \hline
+\textbf{Pré-condition} & L'enseignant est authentifié et l'activité appartient à l'une de ses formations. \\ \hline
+\textbf{Postcondition} & La somme des poids des critères doit être égale à 100\%. \\ \hline
+\textbf{Scénario nominal} & 1. L'enseignant ouvre la configuration des critères de l'activité.\newline 2. Le système affiche les modèles de critères actifs.\newline 3. L'enseignant ajoute les critères souhaités.\newline 4. Pour chaque critère, il renseigne le nom, la description, le type et le poids.\newline 5. Pour un critère numérique, il définit les valeurs minimale et maximale.\newline 6. Le système valide le nombre de critères, leurs poids et leurs bornes.\newline 7. Les critères sont enregistrés et associés à l'activité. \\ \hline
+\textbf{Scénario alternatif} & Somme des poids différente de 100\% ou bornes numériques incohérentes. \\ \hline
+\end{longtable}}
+
+
+\intertitre{{Diagramme de séquence du cas d'utilisation « Définir les critères d'évaluation »}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.53\textwidth,height=0.78\textheight,keepaspectratio]{images/p076_fig9.png}
+\caption{Diagramme de séquence du cas d'utilisation « Définir les critères d'évaluation »}
+\end{figure}
+
+
+\intertitre{{Description textuelle du cas d'utilisation « Publier une activité d'évaluation »}}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.46cm}|>{\raggedright\arraybackslash}p{10.42cm}|}
+\caption{Cas d'utilisation : Publier une activité d'évaluation}\\
+\hline
+\textbf{Cas d'utilisation} & Publier une activité d'évaluation \\ \hline
+\textbf{Acteur} & Enseignant \\ \hline
+\textbf{Pré-condition} & L'enseignant est authentifié, l'activité lui appartient, possède le statut \textbf{brouillon}, des dates futures et une grille de critères valide. \\ \hline
+\textbf{Postcondition} & L'activité possède le statut \textbf{publié} et devient accessible aux étudiants concernés. \\ \hline
+\textbf{Scénario nominal} & 1. L'enseignant ouvre une activité en \textbf{brouillon}.\newline 2. Il demande sa publication.\newline 3. Le système vérifie que l'activité contient entre un et dix critères.\newline 4. Le système vérifie que la somme des poids des critères est égale à 100\%.\newline 5. Le système vérifie que les deux dates limites sont encore futures.\newline 6. Le statut de l'activité passe à \textbf{publié}.\newline 7. Le système rend l'activité accessible. \\ \hline
+\textbf{Scénario alternatif} & Somme des poids différente de 100\% ou date non valide. \\ \hline
+\end{longtable}}
+
+
+\intertitre{{Diagramme de séquence du cas d'utilisation « Publier une activité d'évaluation »}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.47\textwidth,height=0.78\textheight,keepaspectratio]{images/p078_fig10.png}
+\caption{Diagramme de séquence du cas d'utilisation « Publier une activité d'évaluation »}
+\end{figure}
+
+
+\subsection{Tests et validation du Sprint}
+
+La validation du Sprint 3 porte sur la création, la configuration et la publication des activités d'évaluation. Les scénarios exécutés sont résumés dans le tableau 5.5. Tous les tests ont été réalisés avec succès.
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.47cm}|>{\raggedright\arraybackslash}p{5.75cm}|>{\raggedright\arraybackslash}p{4.46cm}|>{\raggedright\arraybackslash}p{1.37cm}|}
+\caption{Scénarios de test du Sprint 3}\\
+\hline
+\rowcolor{tabhead} \textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Statut} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tabhead} \textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Statut} \\ \hline
+\endhead
+TEST-41 & Création d'une activité avec des informations valides. & Activité enregistrée avec le statut \textbf{brouillon}. & Réussi \\ \hline
+TEST-42 & Création avec une formation appartenant à un autre enseignant. & Création refusée. & Réussi \\ \hline
+TEST-43 & Création avec une date de soumission postérieure à la date d'évaluation. & Message de validation affiché et activité non créée. & Réussi \\ \hline
+TEST-44 & Configuration d'un nombre d'évaluateurs inférieur à trois. & Configuration refusée. & Réussi \\ \hline
+TEST-45 & Création d'une grille de critères valide. & Critères enregistrés dans l'ordre indiqué. & Réussi \\ \hline
+TEST-46 & Enregistrement de critères dont la somme des poids diffère de 1. & Grille refusée et message d'erreur affiché. & Réussi \\ \hline
+TEST-47 & Ajout d'un critère numérique avec des bornes incohérentes. & Critère refusé. & Réussi \\ \hline
+TEST-48 & Publication d'une activité correctement configurée. & Statut \textbf{publié} et notification des participants. & Réussi \\ \hline
+TEST-49 & Publication d'une activité sans critère. & Publication refusée et activité maintenue en \textbf{brouillon}. & Réussi \\ \hline
+TEST-50 & Consultation des activités visibles par un étudiant. & Liste des activités accessibles affichée. & Réussi \\ \hline
+\end{longtable}}
+
+
+\section{Sprint 4 : Soumission des travaux}
+
+
+\subsection{Objectifs et backlog du sprint}
+
+Ce sprint a pour objectif de permettre aux étudiants de soumettre leurs réponses aux activités d'évaluation avant la date limite. Une soumission peut être consultée et remplacée tout en conservant l'historique de ses versions. L'enseignant peut, quant à lui, suivre la participation à une activité et identifier les étudiants n'ayant pas encore soumis leur travail.
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.47cm}|>{\raggedright\arraybackslash}p{9.13cm}|>{\raggedright\arraybackslash}p{1.67cm}|>{\raggedright\arraybackslash}p{1.57cm}|}
+\caption{Backlog du Sprint 4 : Soumission des travaux}\\
+\hline
+\rowcolor{tabhead} \textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Statut} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tabhead} \textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Statut} \\ \hline
+\endhead
+US4.1 & En tant qu'\textbf{étudiant}, je veux soumettre mon travail afin qu'il soit pris en compte dans l'activité. & Élevée & Terminé \\ \hline
+US4.2 & En tant qu'\textbf{étudiant}, je veux modifier ma soumission avant la date limite afin de corriger mon travail. & Élevée & Terminé \\ \hline
+US4.3 & En tant qu'\textbf{étudiant}, je veux consulter l'état de ma soumission afin de vérifier qu'elle a bien été enregistrée. & Moyenne & Terminé \\ \hline
+US4.4 & En tant qu'\textbf{enseignant}, je veux consulter les travaux soumis afin de suivre la participation à l'activité. & Moyenne & Terminé \\ \hline
+US4.5 & En tant qu'\textbf{enseignant}, je veux identifier les étudiants sans soumission afin de relancer les participants concernés. & Moyenne & Terminé \\ \hline
+\end{longtable}}
+
+
+\subsection{Diagramme de classes du Sprint 4}
+
+La figure 5.6 représente le diagramme de classes du sprint « Soumission des travaux ».
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth,height=0.78\textheight,keepaspectratio]{images/p080_1586.png}
+\caption{Diagramme de classes : Soumission des travaux}
+\end{figure}
+
+
+\subsection{Raffinement et description des cas d'utilisation}
+
+Cette section présentera le diagramme de cas d'utilisation du Sprint 4, puis détaillera trois cas représentatifs : la soumission d'un travail, la modification d'une soumission et la consultation des travaux soumis.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.91\textwidth,height=0.78\textheight,keepaspectratio]{images/p081_1592.png}
+\caption{Diagramme de cas d'utilisation : Soumission des travaux}
+\end{figure}
+
+
+\intertitre{{Description textuelle du cas d'utilisation « Soumettre un travail »}}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.46cm}|>{\raggedright\arraybackslash}p{10.42cm}|}
+\caption{Cas d'utilisation : Soumettre un travail}\\
+\hline
+\textbf{Cas d'utilisation} & Soumettre un travail \\ \hline
+\textbf{Acteur} & Étudiant \\ \hline
+\textbf{Pré-condition} & L'étudiant est authentifié, inscrit à la formation et l'activité possède le statut \textbf{publié}. La date limite de soumission n'est pas dépassée. \\ \hline
+\textbf{Postcondition} & La soumission et sa première version sont enregistrées avec le statut \textbf{soumis}. \\ \hline
+\textbf{Scénario nominal} & 1. L'étudiant consulte une activité publiée.\newline 2. Le système affiche les questions de l'activité.\newline 3. L'étudiant renseigne toutes les réponses.\newline 4. Il demande l'enregistrement de son travail.\newline 5. Le système vérifie l'activité, l'inscription et la date limite.\newline 6. Le système vérifie la présence, l'unicité et le type des réponses.\newline 7. La soumission est enregistrée avec le statut \textbf{soumis}.\newline 8. La première version est conservée dans l'historique.\newline 9. Le système confirme la soumission du travail. \\ \hline
+\textbf{Scénario alternatif} & Date limite dépassée. \\ \hline
+\end{longtable}}
+
+
+\intertitre{{Diagramme de séquence du cas d'utilisation « Soumettre un travail »}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.52\textwidth,height=0.78\textheight,keepaspectratio]{images/p082_fig11.png}
+\caption{Diagramme de séquence du cas d'utilisation « Soumettre un travail »}
+\end{figure}
+
+
+\intertitre{{Description textuelle du cas d'utilisation « Modifier une soumission »}}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.46cm}|>{\raggedright\arraybackslash}p{10.42cm}|}
+\caption{Cas d'utilisation : Modifier une soumission}\\
+\hline
+\textbf{Cas d'utilisation} & Modifier une soumission \\ \hline
+\textbf{Acteur} & Étudiant \\ \hline
+\textbf{Pré-condition} & L'étudiant est authentifié, une soumission existe pour l'activité, l'activité possède le statut \textbf{publié} et la date limite n'est pas dépassée. \\ \hline
+\textbf{Postcondition} & Les nouvelles réponses remplacent le contenu courant, le numéro de version est incrémenté et une nouvelle version est ajoutée à l'historique. La soumission possède le statut \textbf{soumis}. \\ \hline
+\textbf{Scénario nominal} & 1. L'étudiant consulte sa soumission.\newline 2. Il demande sa modification.\newline 3. Le système affiche les réponses enregistrées.\newline 4. L'étudiant modifie ses réponses.\newline 5. Il soumet la nouvelle version du travail.\newline 6. Le système vérifie l'activité, la date limite et la version courante.\newline 7. Le système valide les nouvelles réponses.\newline 8. Le contenu courant est remplacé et le numéro de version est incrémenté.\newline 9. Une nouvelle version est ajoutée à l'historique.\newline 10. Le système confirme la modification. \\ \hline
+\textbf{Scénario alternatif} & Date limite dépassée. \\ \hline
+\end{longtable}}
+
+
+\intertitre{{Diagramme de séquence du cas d'utilisation « Modifier une soumission »}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\textwidth,height=0.78\textheight,keepaspectratio]{images/p084_fig12.png}
+\caption{Diagramme de séquence du cas d'utilisation « Modifier une soumission »}
+\end{figure}
+
+
+\intertitre{{Description textuelle du cas d'utilisation « Consulter les travaux soumis »}}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.46cm}|>{\raggedright\arraybackslash}p{10.42cm}|}
+\caption{Cas d'utilisation : Consulter les travaux soumis}\\
+\hline
+\textbf{Cas d'utilisation} & Consulter les travaux soumis \\ \hline
+\textbf{Acteur} & Enseignant \\ \hline
+\textbf{Pré-condition} & L'enseignant est authentifié et l'activité appartient à l'une de ses formations. \\ \hline
+\textbf{Postcondition} & La liste paginée des participants et l'état de leur soumission sont affichés avec les indicateurs de participation. \\ \hline
+\textbf{Scénario nominal} & 1. L'enseignant consulte l'une de ses activités.\newline 2. Il ouvre le suivi des soumissions.\newline 3. Le système vérifie que l'activité appartient à l'enseignant.\newline 4. Le système recherche les étudiants inscrits à la formation.\newline 5. Le système associe chaque participant à sa soumission courante.\newline 6. Le système calcule le nombre de travaux soumis, le nombre de non-soumis et le taux de participation.\newline 7. La liste paginée des participants est affichée.\newline 8. L'enseignant peut filtrer la liste selon l'état de participation. \\ \hline
+\end{longtable}}
+
+
+\intertitre{{Diagramme de séquence du cas d'utilisation « Consulter les travaux soumis »}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.57\textwidth,height=0.78\textheight,keepaspectratio]{images/p085_fig13.png}
+\caption{Diagramme de séquence du cas d'utilisation « Consulter les travaux soumis »}
+\end{figure}
+
+
+\subsection{Tests et validation du Sprint}
+
+La validation du Sprint 4 porte sur la création, la modification et la consultation des soumissions ainsi que sur le suivi de la participation. Les scénarios exécutés sont résumés dans le tableau 5.10. Tous les tests ont été réalisés avec succès.
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.47cm}|>{\raggedright\arraybackslash}p{5.75cm}|>{\raggedright\arraybackslash}p{4.46cm}|>{\raggedright\arraybackslash}p{1.37cm}|}
+\caption{Scénarios de test du Sprint 4}\\
+\hline
+\rowcolor{tabhead} \textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Statut} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tabhead} \textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Statut} \\ \hline
+\endhead
+TEST-51 & Soumission de réponses valides avant la date limite. & Soumission créée avec le statut \textbf{soumis} et version 1 enregistrée. & Réussi \\ \hline
+TEST-52 & Soumission comportant une réponse manquante. & Soumission refusée et message de validation affiché. & Réussi \\ \hline
+TEST-53 & Soumission d'une valeur Likert hors de l'intervalle de 1 à 5. & Soumission refusée. & Réussi \\ \hline
+TEST-54 & Soumission après la date limite. & Soumission refusée. & Réussi \\ \hline
+TEST-55 & Modification d'une soumission avant la date limite. & Contenu remplacé, numéro de version incrémenté et historique conservé. & Réussi \\ \hline
+TEST-56 & Modification avec une version concurrente différente. & Modification refusée avec un conflit de version. & Réussi \\ \hline
+TEST-57 & Retrait d'une soumission avant la date limite. & Soumission conservée avec le statut \textbf{retiré}. & Réussi \\ \hline
+TEST-58 & Consultation de sa soumission par un étudiant. & Contenu, statut, version et date de remise affichés. & Réussi \\ \hline
+TEST-59 & Consultation des participants d'une activité par son enseignant. & Participants, états de soumission et indicateurs de participation affichés. & Réussi \\ \hline
+TEST-60 & Filtrage des étudiants sans soumission. & Seuls les participants sans soumission sont affichés. & Réussi \\ \hline
+\end{longtable}}
+
+
+\section{Sprint 5 : Distribution et évaluation par les pairs}
+
+
+\subsection{Objectifs et backlog du sprint}
+
+Ce sprint constitue le c\oe{}ur algorithmique de la plateforme. Il a pour objectif de distribuer équitablement les travaux soumis entre les étudiants admissibles, puis de permettre à chaque évaluateur de consulter ses affectations et de réaliser les évaluations demandées. La distribution doit respecter l'interdiction de l'auto-évaluation, les exclusions manuelles, la diversité historique et l'équilibre des charges.
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.47cm}|>{\raggedright\arraybackslash}p{9.13cm}|>{\raggedright\arraybackslash}p{1.67cm}|>{\raggedright\arraybackslash}p{1.57cm}|}
+\caption{Backlog du Sprint 5 : Distribution et évaluation par les pairs}\\
+\hline
+\rowcolor{tabhead} \textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Statut} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tabhead} \textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Statut} \\ \hline
+\endhead
+US5.1 & En tant qu'\textbf{enseignant}, je veux lancer la distribution des travaux afin d'attribuer équitablement les soumissions aux évaluateurs. & Élevée & Terminé \\ \hline
+US5.2 & En tant qu'\textbf{enseignant}, je veux consulter la répartition générée afin de vérifier son équilibre. & Élevée & Terminé \\ \hline
+US5.3 & En tant qu'\textbf{étudiant}, je veux consulter les travaux qui me sont assignés afin de savoir quelles soumissions je dois évaluer. & Élevée & Terminé \\ \hline
+US5.4 & En tant qu'\textbf{étudiant}, je veux attribuer une note à un travail à l'aide d'une grille de critères afin de produire une évaluation exploitable. & Élevée & Terminé \\ \hline
+US5.5 & En tant qu'\textbf{étudiant}, je veux rédiger un retour structuré afin de justifier mon appréciation. & Moyenne & Terminé \\ \hline
+US5.6 & En tant qu'\textbf{étudiant}, je veux valider mon évaluation afin de transmettre définitivement la note et le commentaire. & Élevée & Terminé \\ \hline
+\end{longtable}}
+
+
+\subsection{Diagramme de classes du Sprint 5}
+
+La figure 5.11 représente le diagramme de classes du sprint « Distribution et évaluation par les pairs ».
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth,height=0.78\textheight,keepaspectratio]{images/p087_1693.png}
+\caption{Diagramme de classes : Distribution et évaluation par les pairs}
+\end{figure}
+
+
+\subsection{Conception de la distribution équilibrée}
+
+La distribution repose sur une approche gloutonne pondérée. Une méthode gloutonne construit progressivement une solution en sélectionnant, à chaque étape, le choix local jugé le plus avantageux selon une fonction de coût \cite{ref18}. Dans notre cas, cette fonction privilégie d'abord l'équilibre des charges, puis la diversité des relations auteur--évaluateur.
+
+
+\subsubsection{Contraintes de distribution}
+
+Avant toute affectation, le système construit les couples admissibles entre les soumissions et les évaluateurs. Une affectation est autorisée lorsque l'évaluateur n'est pas l'auteur du travail, qu'aucune exclusion manuelle ne concerne la paire, que la limite historique n'est pas dépassée et que l'évaluateur possède lui-même une soumission valide. Les étudiants sans soumission restent inscrits à la formation, mais sont exclus du groupe des évaluateurs.
+
+
+\input{maths_sprint5}
+\subsection{Raffinement et description des cas d'utilisation}
+
+Cette section présente le diagramme de cas d'utilisation du Sprint 5, puis détaille trois cas représentatifs : le lancement de la distribution, la consultation des travaux assignés et la validation d'une évaluation.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth,height=0.78\textheight,keepaspectratio]{images/p091_1741.png}
+\caption{Diagramme de cas d'utilisation : Distribution et évaluation par les pairs}
+\end{figure}
+
+
+\intertitre{{Description textuelle du cas d'utilisation « Lancer la distribution des travaux »}}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.46cm}|>{\raggedright\arraybackslash}p{10.42cm}|}
+\caption{Cas d'utilisation : Lancer la distribution des travaux}\\
+\hline
+\textbf{Cas d'utilisation} & Lancer la distribution des travaux \\ \hline
+\textbf{Acteur} & Enseignant \\ \hline
+\textbf{Pré-condition} & L'enseignant est authentifié, l'activité lui appartient, possède le statut \textbf{soumissions clôturées} et contient des soumissions valides. \\ \hline
+\textbf{Postcondition} & Les affectations sont créées avec le statut \textbf{en attente} et l'activité passe au statut \textbf{évaluation en cours}. \\ \hline
+\textbf{Scénario nominal} & 1. L'enseignant ouvre une activité dont les soumissions sont clôturées.\newline 2. Il demande la distribution des travaux.\newline 3. Le système charge les soumissions et les participants admissibles.\newline 4. Le système retire les étudiants sans soumission.\newline 5. Le système construit la matrice d'éligibilité.\newline 6. Les soumissions sont traitées de la plus contrainte à la moins contrainte.\newline 7. Le système sélectionne les évaluateurs selon la fonction de coût pondérée.\newline 8. Le système vérifie les contraintes et l'équilibre des charges.\newline 9. Les affectations sont enregistrées dans une transaction.\newline 10. Le système affiche le résultat de la distribution. \\ \hline
+\textbf{Scénario alternatif} & Nombre d'évaluateurs insuffisant nécessitant une confirmation, exclusions trop contraignantes ou distribution concurrente déjà effectuée. \\ \hline
+\end{longtable}}
+
+
+\intertitre{{Diagramme de séquence du cas d'utilisation « Lancer la distribution des travaux »}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.64\textwidth,height=0.78\textheight,keepaspectratio]{images/p092_fig14.png}
+\caption{Diagramme de séquence du cas d'utilisation « Lancer la distribution des travaux »}
+\end{figure}
+
+
+\intertitre{{Description textuelle du cas d'utilisation « Consulter les travaux assignés »}}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.46cm}|>{\raggedright\arraybackslash}p{10.43cm}|}
+\caption{Cas d'utilisation : Consulter les travaux assignés}\\
+\hline
+\textbf{Cas d'utilisation} & Consulter les travaux assignés \\ \hline
+\textbf{Acteur} & Étudiant \\ \hline
+\textbf{Pré-condition} & L'étudiant est authentifié et possède au moins une affectation d'évaluation. \\ \hline
+\textbf{Postcondition} & Le travail, la grille de critères et les informations nécessaires à l'évaluation sont affichés. Une affectation en attente passe au statut \textbf{en cours}. \\ \hline
+\textbf{Scénario nominal} & 1. L'étudiant consulte la liste de ses travaux assignés.\newline 2. Le système affiche les affectations et leurs statuts.\newline 3. L'étudiant sélectionne une affectation.\newline 4. Le système vérifie qu'elle appartient à l'étudiant.\newline 5. Le système charge la soumission et les critères ordonnés.\newline 6. Si l'affectation est en attente, son statut passe à \textbf{en cours}.\newline 7. Le travail et la grille d'évaluation sont affichés.\newline 8. L'identité de l'auteur est masquée lorsque l'activité est anonyme. \\ \hline
+\end{longtable}}
+
+
+\intertitre{{Diagramme de séquence du cas d'utilisation « Consulter les travaux assignés »}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.57\textwidth,height=0.78\textheight,keepaspectratio]{images/p093_fig15.png}
+\caption{Diagramme de séquence du cas d'utilisation « Consulter les travaux assignés »}
+\end{figure}
+
+
+\intertitre{{Description textuelle du cas d'utilisation « Valider une évaluation »}}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.46cm}|>{\raggedright\arraybackslash}p{10.42cm}|}
+\caption{Cas d'utilisation : Valider une évaluation}\\
+\hline
+\textbf{Cas d'utilisation} & Valider une évaluation \\ \hline
+\textbf{Acteur} & Étudiant \\ \hline
+\textbf{Pré-condition} & L'étudiant est authentifié, l'affectation lui appartient, possède le statut \textbf{en attente} ou \textbf{en cours} et la date limite d'évaluation n'est pas dépassée. \\ \hline
+\textbf{Postcondition} & L'évaluation et ses scores sont enregistrés avec le statut \textbf{soumis}. L'affectation passe au statut \textbf{terminé} et l'historique auteur--évaluateur est actualisé. \\ \hline
+\textbf{Scénario nominal} & 1. L'étudiant ouvre un travail qui lui est assigné.\newline 2. Il attribue une valeur à chaque critère.\newline 3. Il renseigne les commentaires demandés et un commentaire général.\newline 4. Il demande la validation de l'évaluation.\newline 5. Le système vérifie l'affectation et la date limite.\newline 6. Le système vérifie que chaque critère est présent une seule fois.\newline 7. Le système valide les valeurs et la longueur des commentaires. 8. L'évaluation et ses scores sont enregistrés dans une transaction.\newline 9. L'affectation passe au statut \textbf{terminé}.\newline 10. L'historique auteur--évaluateur est incrémenté.\newline 11. Le système confirme la validation de l'évaluation. \\ \hline
+\textbf{Scénario alternatif} & Date limite dépassée. \\ \hline
+\end{longtable}}
+
+
+\intertitre{{Diagramme de séquence du cas d'utilisation « Valider une évaluation »}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.58\textwidth,height=0.78\textheight,keepaspectratio]{images/p095_fig16.png}
+\caption{Diagramme de séquence du cas d'utilisation « Valider une évaluation »}
+\end{figure}
+
+
+\subsection{Tests et validation du Sprint}
+
+La validation du Sprint 5 couvre l'éligibilité, l'équilibrage, la concurrence de la distribution et le parcours d'évaluation. Les scénarios retenus sont résumés dans le tableau 5.16. Tous les tests exécutés ont été réalisés avec succès.
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.47cm}|>{\raggedright\arraybackslash}p{5.75cm}|>{\raggedright\arraybackslash}p{4.46cm}|>{\raggedright\arraybackslash}p{1.37cm}|}
+\caption{Scénarios de test du Sprint 5}\\
+\hline
+\rowcolor{tabhead} \textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Statut} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tabhead} \textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Statut} \\ \hline
+\endhead
+TEST-61 & Distribution avec suffisamment d'évaluateurs admissibles. & Chaque soumission reçoit le nombre demandé d'évaluateurs. & Réussi \\ \hline
+TEST-62 & Vérification de l'interdiction de l'auto-évaluation. & Aucun étudiant ne reçoit son propre travail. & Réussi \\ \hline
+TEST-63 & Distribution comportant des exclusions manuelles. & Toutes les exclusions sont respectées. & Réussi \\ \hline
+TEST-64 & Distribution avec des étudiants sans soumission. & Les étudiants concernés sont retirés du groupe des évaluateurs. & Réussi \\ \hline
+TEST-65 & Nombre d'évaluateurs disponibles inférieur au nombre demandé. & Une réduction est proposée et aucune affectation n'est créée avant confirmation. & Réussi \\ \hline
+TEST-66 & Validation de l'équilibre des charges. & La différence entre les charges maximale et minimale ne dépasse pas 1. & Réussi \\ \hline
+TEST-67 & Deux demandes concurrentes de distribution. & Une seule distribution est créée et la seconde demande reçoit un conflit. & Réussi \\ \hline
+TEST-68 & Consultation d'une affectation en attente. & L'affectation passe au statut \textbf{en cours} et la grille est affichée. & Réussi \\ \hline
+TEST-69 & Validation d'une évaluation complète. & L'évaluation est enregistrée et l'affectation passe au statut \textbf{terminé}. & Réussi \\ \hline
+TEST-70 & Deux validations concurrentes de la même affectation. & Une seule évaluation est enregistrée et la seconde demande reçoit un conflit. & Réussi \\ \hline
+\end{longtable}}
+
+
+\section{Implémentation}
+
+Cette section présente les principales interfaces réalisées au cours de la Release 2. Elles illustrent la préparation des activités, la soumission des travaux ainsi que leur distribution et leur évaluation par les pairs.
+
+
+\intertitre{{Création d'une activité d'évaluation}}
+
+Cette interface permet à l'enseignant de renseigner les informations générales d'une activité, de sélectionner la formation concernée et d'enregistrer la configuration en brouillon avant de poursuivre sa préparation.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth,height=0.78\textheight,keepaspectratio]{images/p097_1839.png}
+\caption{Interface de création d'une activité d'évaluation}
+\end{figure}
+
+
+\intertitre{{Configuration de la grille de critères}}
+
+Le constructeur de critères permet à l'enseignant d'ajouter les critères d'évaluation, de préciser leur type, leur description, leurs bornes et leur poids, tout en vérifiant que la somme des poids atteint 100\%.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth,height=0.78\textheight,keepaspectratio]{images/p097_1844.png}
+\caption{Interface de configuration des critères d'évaluation}
+\end{figure}
+
+
+\intertitre{{Soumission d'un travail}}
+
+Cette interface permet à l'étudiant de répondre successivement aux questions de l'activité avant l'expiration du temps disponible. Une barre de progression indique son avancement dans le questionnaire.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth,height=0.78\textheight,keepaspectratio]{images/p098_1852.png}
+\caption{Interface de soumission d'un travail par l'étudiant}
+\end{figure}
+
+
+\intertitre{{Consultation de l'historique d'une soumission}}
+
+L'étudiant peut consulter les versions successives de sa soumission. Chaque version conserve les questions, les réponses enregistrées et la date de remise correspondante.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth,height=0.78\textheight,keepaspectratio]{images/p098_1853.png}
+\caption{Interface de consultation des versions d'une soumission}
+\end{figure}
+
+
+\intertitre{{Suivi des soumissions}}
+
+Cette interface fournit à l'enseignant une vue détaillée de la participation. Elle présente le nombre de participants, les travaux remis, les étudiants sans soumission et le taux global de participation, avec des fonctions de filtrage et de recherche.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth,height=0.78\textheight,keepaspectratio]{images/p099_1860.png}
+\caption{Interface de suivi des soumissions par l'enseignant}
+\end{figure}
+
+
+\intertitre{{Résultat de la distribution équilibrée}}
+
+L'écran de supervision présente la répartition générée sous forme de matrice. Il affiche les charges minimale, maximale et moyenne ainsi que leur écart, permettant à l'enseignant de vérifier immédiatement l'équilibre des affectations.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth,height=0.78\textheight,keepaspectratio]{images/p099_1861.png}
+\caption{Interface de supervision de la distribution équilibrée}
+\end{figure}
+
+
+\intertitre{{Consultation des travaux assignés}}
+
+L'étudiant accède à la liste des travaux qui lui sont confiés. Il peut les filtrer selon leur statut, consulter leur échéance et ouvrir une affectation, tandis que l'identité de l'auteur reste masquée lorsque l'activité est anonyme.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth,height=0.78\textheight,keepaspectratio]{images/p100_1869.png}
+\caption{Interface de consultation des travaux assignés}
+\end{figure}
+
+
+\intertitre{{Évaluation d'un travail}}
+
+Cette interface permet à l'étudiant évaluateur de consulter la réponse reçue, d'attribuer une valeur à chaque critère et de rédiger les commentaires requis. Un commentaire général complète la grille avant la validation définitive de l'évaluation.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth,height=0.78\textheight,keepaspectratio]{images/p100_1870.png}
+\caption{Interface d'évaluation d'un travail assigné}
+\end{figure}
+
+
+\sectionsansnum{Conclusion}
+
+Ce chapitre a présenté la réalisation de la Release 2 consacrée à l'évaluation par les pairs. Le Sprint 3 a permis de créer, de configurer et de publier les activités d'évaluation. Le Sprint 4 a ensuite couvert la soumission des travaux, leur versionnement et le suivi de la participation. Enfin, le Sprint 5 a mis en \oe{}uvre la distribution équilibrée des soumissions et le processus d'évaluation selon une grille de critères.
+
+Le principal apport de cette release réside dans l'algorithme glouton pondéré, qui respecte les contraintes d'éligibilité tout en maintenant un écart maximal d'une affectation entre les charges des évaluateurs. Les tests réalisés ont validé les règles fonctionnelles, l'équilibre de la répartition et la persistance atomique des opérations. La release suivante sera consacrée à l'exploitation et à la supervision des résultats, aux notifications, à l'administration et à la conformité de la plateforme, avant d'aborder les tests finaux et le déploiement.
+
+
+%% ==================================================================
+\chapter{Release 3 : Résultats, Administration et Déploiement}
+\planchapitre
+
+
+\sectionsansnum{Introduction}
+
+Ce chapitre décrit la troisième et dernière phase de réalisation du projet, correspondant à la \textbf{Release 3}. Cette release a pour objectif de finaliser la plateforme en intégrant la gestion et la supervision des résultats, les notifications, l'administration et la protection des données personnelles, puis en assurant la qualité du code et le déploiement de la solution sur une infrastructure AWS.
+
+La \textbf{Release 3} s'articule autour de trois sprints. Le \textbf{Sprint 6} couvre le calcul, la supervision et la publication des résultats. Le \textbf{Sprint 7} est consacré aux notifications, à l'administration des utilisateurs et aux mécanismes de conformité. Enfin, le \textbf{Sprint 8} est dédié aux tests, au déploiement sur AWS et à la mise en place du pipeline CI/CD avec GitHub Actions.
+
+
+\section{Sprint 6 : Résultats et supervision}
+
+
+\subsection{Objectifs et backlog du sprint}
+
+L'objectif de cette partie est de permettre à l'enseignant de superviser et de modérer les évaluations, puis de prévisualiser et de publier les notes finales. L'étudiant peut ensuite consulter son résultat détaillé et les commentaires reçus.
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.47cm}|>{\raggedright\arraybackslash}p{9.13cm}|>{\raggedright\arraybackslash}p{1.67cm}|>{\raggedright\arraybackslash}p{1.57cm}|}
+\caption{Backlog du Sprint 6 : Résultats et supervision}\\
+\hline
+\textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Statut} \\ \hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Statut} \\ \hline
+\endhead
+US6.1 & En tant qu'\textbf{enseignant}, je veux consulter l'état d'avancement des évaluations afin de superviser la complétion de l'activité. & Haute & Terminé \\ \hline
+US6.2 & En tant qu'\textbf{enseignant}, je veux identifier les évaluations suspectes afin de repérer les résultats à vérifier. & Haute & Terminé \\ \hline
+US6.3 & En tant qu'\textbf{enseignant}, je veux modérer les évaluations suspectes afin d'améliorer la fiabilité des résultats. & Haute & Terminé \\ \hline
+US6.4 & En tant qu'\textbf{enseignant}, je veux publier les notes finales afin de rendre les résultats accessibles aux étudiants. & Haute & Terminé \\ \hline
+US6.5 & En tant qu'\textbf{étudiant}, je veux consulter mes résultats détaillés afin de comprendre ma performance. & Haute & Terminé \\ \hline
+US6.6 & En tant qu'\textbf{étudiant}, je veux consulter les commentaires reçus afin de comprendre les remarques des évaluateurs. & Haute & Terminé \\ \hline
+US6.7 & En tant qu'\textbf{enseignant}, je veux exporter les résultats d'une activité afin de les archiver ou de les analyser hors plateforme. & Moyenne & Terminé \\ \hline
+\end{longtable}}
+
+
+\subsection{Diagramme de classes du Sprint 6}
+
+La figure 6.1 représente le diagramme de classes du sprint « Résultats et supervision ».
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth,height=0.78\textheight,keepaspectratio]{images/p104_1693.png}
+\caption{Diagramme de classes : Résultats et supervision}
+\end{figure}
+
+
+\subsection{Gestion des résultats et supervision}
+
+
+\input{maths_sprint6}
+\subsubsection{Raffinement et description des cas d'utilisation}
+
+Cette section présente le diagramme de cas d'utilisation du module de gestion des résultats et de supervision, ainsi que la description textuelle de deux cas d'utilisation représentatifs accompagnés de leurs diagrammes de séquence respectifs.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth,height=0.78\textheight,keepaspectratio]{images/p106_1916.png}
+\caption{Diagramme de cas d'utilisation : Résultats et supervision}
+\end{figure}
+
+
+\intertitre{{Description textuelle du cas d'utilisation « Modérer une évaluation suspecte »}}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.46cm}|>{\raggedright\arraybackslash}p{10.42cm}|}
+\caption{Cas d'utilisation : Modérer une évaluation suspecte}\\
+\hline
+\textbf{Cas d'utilisation} & Modérer une évaluation suspecte \\ \hline
+\textbf{Acteur} & Enseignant \\ \hline
+\textbf{Pré-condition} & L'enseignant est authentifié et l'activité lui appartient. \\ \hline
+\textbf{Postcondition} & L'évaluation est marquée comme modérée. Les anciennes valeurs et les nouvelles valeurs sont conservées dans le journal d'audit. \\ \hline
+\textbf{Scénario nominal} & 1. L'enseignant consulte la supervision d'une activité.\newline 2. Le système affiche l'avancement et les valeurs suspectes détectées.\newline 3. L'enseignant ouvre une évaluation signalée.\newline 4. Il renseigne le motif de la modération.\newline 5. Il corrige les scores ou les commentaires concernés.\newline 6. Le système vérifie les critères et les bornes.\newline 7. Le système enregistre les valeurs avant et après modification.\newline 8. L'évaluation est marquée comme modérée. \\ \hline
+\textbf{Scénario alternatif} & Motif absent, critère manquant ou valeur située hors des bornes autorisées. \\ \hline
+\end{longtable}}
+
+
+\intertitre{{Diagramme de séquence du cas d'utilisation « Modérer une évaluation suspecte »}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\textwidth,height=0.78\textheight,keepaspectratio]{images/p108_fig17.png}
+\caption{Diagramme de séquence du cas d'utilisation « Modérer une évaluation suspecte »}
+\end{figure}
+
+
+\intertitre{{Description textuelle du cas d'utilisation « Publier les résultats »}}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.46cm}|>{\raggedright\arraybackslash}p{10.42cm}|}
+\caption{Cas d'utilisation : Publier les résultats}\\
+\hline
+\textbf{Cas d'utilisation} & Publier les résultats \\ \hline
+\textbf{Acteur} & Enseignant \\ \hline
+\textbf{Pré-condition} & L'enseignant est authentifié, l'activité lui appartient, possède le statut \textbf{évaluation clôturée} et toutes les affectations sont terminées. \\ \hline
+\textbf{Postcondition} & Les notes finales sont enregistrées, l'activité possède le statut \textbf{terminé} et les participants sont notifiés. \\ \hline
+\textbf{Scénario nominal} & 1. L'enseignant ouvre les résultats prévisionnels de l'activité.\newline 2. Il demande la publication des résultats.\newline 3. Le système vérifie l'état de l'activité et la complétion des affectations.\newline 4. Le système charge les critères, les soumissions et les scores exploitables.\newline 5. Le système vérifie la grille de critères.\newline 6. Les valeurs sont normalisées et pondérées.\newline 7. Les notes finales sont calculées.\newline 8. Le système revendique atomiquement la publication.\newline 9. Les notes sont enregistrées dans une transaction.\newline 10. L'activité passe au statut \textbf{terminé}.\newline 11. Les participants sont notifiés. \\ \hline
+\end{longtable}}
+
+
+\intertitre{{Diagramme de séquence du cas d'utilisation « Publier les résultats »}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.69\textwidth,height=0.78\textheight,keepaspectratio]{images/p110_fig18.png}
+\caption{Diagramme de séquence du cas d'utilisation « Publier les résultats »}
+\end{figure}
+
+
+\subsection{Tests et validation du Sprint}
+
+La validation du Sprint 6 a été assurée par une campagne de tests couvrant l'ensemble des fonctionnalités implémentées au cours de ce sprint. Les principaux scénarios sont résumés dans le tableau 6.5. Tous les tests exécutés ont été réalisés avec succès.
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.50cm}|>{\raggedright\arraybackslash}p{5.72cm}|>{\raggedright\arraybackslash}p{4.76cm}|>{\raggedright\arraybackslash}p{1.37cm}|}
+\caption{Scénarios de test du Sprint 6}\\
+\hline
+\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Statut} \\ \hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Statut} \\ \hline
+\endhead
+TEST-71 & Calcul d'une note à partir de critères de types différents. & Les valeurs sont normalisées, pondérées et la note finale est arrondie à deux décimales. & Réussi \\ \hline
+TEST-72 & Détection d'une valeur aberrante par les méthodes statistiques. & La valeur suspecte est signalée et exclue du calcul tant qu'elle n'est pas modérée. & Réussi \\ \hline
+TEST-73 & Prévisualisation des résultats avant publication. & Les notes prévisionnelles sont calculées sans modifier l'état de l'activité. & Réussi \\ \hline
+TEST-74 & Publication des résultats d'une activité valide. & Les notes sont persistées, l'activité devient terminée et les participants sont notifiés. & Réussi \\ \hline
+TEST-75 & Deux demandes concurrentes de publication. & Une seule publication est exécutée et la seconde demande reçoit un conflit. & Réussi \\ \hline
+TEST-76 & Consultation de la supervision par l'enseignant propriétaire. & La participation, l'avancement et les anomalies de l'activité sont affichés. & Réussi \\ \hline
+TEST-77 & Réaffectation d'une évaluation. & L'ancienne affectation est annulée et une nouvelle affectation valide est créée. & Réussi \\ \hline
+TEST-78 & Modération d'une évaluation suspecte avec un motif valide. & Les nouvelles valeurs sont enregistrées et un journal avant/après est créé. & Réussi \\ \hline
+TEST-79 & Export des résultats et de la supervision. & Le fichier demandé est généré dans le format sélectionné. & Réussi \\ \hline
+TEST-80 & Consultation d'un résultat publié par l'étudiant. & La note, le détail par critère, les statistiques et les commentaires autorisés sont affichés. & Réussi \\ \hline
+\end{longtable}}
+
+
+\section{Sprint 7 : Notifications, administration et conformité}
+
+
+\subsection{Objectifs et backlog du sprint}
+
+Ce sprint permet d'informer les étudiants des principaux événements pédagogiques au moyen de notifications persistantes, instantanées et, lorsque cela est nécessaire, envoyées par email. Il fournit également une vue globale de la plateforme à l'administrateur et met à la disposition de l'étudiant les mécanismes nécessaires à l'exercice de ses droits sur ses données personnelles.
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.47cm}|>{\raggedright\arraybackslash}p{9.13cm}|>{\raggedright\arraybackslash}p{1.67cm}|>{\raggedright\arraybackslash}p{1.57cm}|}
+\caption{Backlog du Sprint 7 : Notifications, administration et conformité}\\
+\hline
+\textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Statut} \\ \hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Statut} \\ \hline
+\endhead
+US7.1 & En tant qu'\textbf{étudiant}, je veux consulter mes notifications pédagogiques afin de suivre les événements liés à mes activités. & Moyenne & Terminé \\ \hline
+US7.2 & En tant qu'\textbf{étudiant}, je veux être alerté des échéances proches afin de respecter les dates des activités. & Moyenne & Terminé \\ \hline
+US8.1 & En tant qu'\textbf{administrateur}, je veux consulter un tableau de bord global afin de superviser l'utilisation de la plateforme. & Moyenne & Terminé \\ \hline
+US8.2 & En tant qu'\textbf{étudiant}, je veux exporter mes données personnelles afin d'exercer mon droit à la portabilité. & Moyenne & Terminé \\ \hline
+US8.3 & En tant qu'\textbf{étudiant}, je veux demander la suppression de mes données personnelles afin d'exercer mon droit à l'oubli. & Moyenne & Terminé \\ \hline
+\end{longtable}}
+
+
+\subsection{Diagramme de classes du Sprint 7}
+
+La figure 6.5 représente le diagramme de classes du sprint « Notifications, administration et conformité ».
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.81\textwidth,height=0.78\textheight,keepaspectratio]{images/p112_1991.png}
+\caption{Diagramme de classes : Notifications, administration et conformité}
+\end{figure}
+
+
+\subsection{Notifications multicanales}
+
+Une notification est d'abord enregistrée dans PostgreSQL avec l'état non lu. Elle est ensuite transmise en temps réel à l'étudiant connecté par Socket.IO. Lorsqu'un email est requis, une tâche est ajoutée à une file \textbf{BullMQ} reposant sur Redis \cite{ref19}, puis traitée de manière asynchrone par le service SMTP. L'étudiant peut consulter ses notifications, connaître leur nombre non lu et marquer une notification ou l'ensemble de sa boîte comme lus.
+
+
+\subsection{Administration et conformité}
+
+Le tableau de bord administrateur présente les principaux indicateurs relatifs aux utilisateurs, aux formations, aux activités, aux soumissions et aux évaluations. Les opérations administratives sensibles sont enregistrées dans un journal d'audit afin d'assurer leur traçabilité.
+
+La conformité repose sur l'export des données personnelles et l'anonymisation d'un compte lors de sa suppression personnelle. L'export est fourni sous la forme d'une archive ZIP contenant des fichiers JSON et CSV. L'anonymisation conserve les données pédagogiques indispensables afin de protéger l'historique des formations et des évaluations, conformément aux principes de protection des données personnelles \cite{ref20}.
+
+
+\subsection{Raffinement et description des cas d'utilisation}
+
+Cette section présente le diagramme de cas d'utilisation du module de gestion des notifications, de l'administration et de la conformité, ainsi que la description textuelle des principaux cas d'utilisation accompagnés de leurs diagrammes de séquence respectifs.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.89\textwidth,height=0.78\textheight,keepaspectratio]{images/p113_1999.png}
+\caption{Diagramme de cas d'utilisation : Notifications, administration et conformité}
+\end{figure}
+
+
+\intertitre{{Description textuelle du cas d'utilisation « Consulter ses notifications »}}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.46cm}|>{\raggedright\arraybackslash}p{10.42cm}|}
+\caption{Cas d'utilisation : Consulter ses notifications}\\
+\hline
+\textbf{Cas d'utilisation} & Consulter ses notifications \\ \hline
+\textbf{Acteur} & Étudiant \\ \hline
+\textbf{Pré-condition} & L'étudiant est authentifié. \\ \hline
+\textbf{Postcondition} & Les notifications de l'étudiant sont affichées avec leur état de lecture. \\ \hline
+\textbf{Scénario nominal} & 1. L'étudiant ouvre son espace de notifications.\newline 2. Le système récupère les notifications qui lui appartiennent.\newline 3. Le système affiche les notifications et leur état de lecture.\newline 4. L'étudiant sélectionne une notification non lue.\newline 5. Le système marque la notification comme lue.\newline 6. Le compteur des notifications non lues est actualisé. \\ \hline
+\end{longtable}}
+
+
+\intertitre{{Diagramme de séquence du cas d'utilisation « Consulter ses notifications »}}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth,height=0.78\textheight,keepaspectratio]{images/p114_fig19.png}
+\caption{Diagramme de séquence du cas d'utilisation « Consulter ses notifications »}
+\end{figure}
+
+
+\intertitre{{Description textuelle du cas d'utilisation « Consulter le tableau de bord administrateur}}
+
+\noindent \textbf{»}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.46cm}|>{\raggedright\arraybackslash}p{10.42cm}|}
+\caption{Cas d'utilisation : Consulter le tableau de bord administrateur}\\
+\hline
+\textbf{Cas d'utilisation} & Consulter le tableau de bord administrateur \\ \hline
+\textbf{Acteur} & Administrateur \\ \hline
+\textbf{Pré-condition} & L'administrateur est authentifié. \\ \hline
+\textbf{Postcondition} & Les indicateurs globaux de la plateforme sont affichés. \\ \hline
+\textbf{Scénario nominal} & 1. L'administrateur accède au tableau de bord.\newline 2. Le système vérifie son rôle.\newline 3. Le système calcule les indicateurs disponibles.\newline 4. Le système affiche les statistiques relatives aux utilisateurs, aux formations, aux activités, aux soumissions, aux évaluations et aux demandes en attente. \\ \hline
+\end{longtable}}
+
+
+\intertitre{{Diagramme de séquence du cas d'utilisation « Consulter le tableau de bord administrateur}}
+
+\noindent \textbf{»}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth,height=0.78\textheight,keepaspectratio]{images/p115_fig20.png}
+\caption{Diagramme de séquence du cas d'utilisation « Consulter le tableau de bord administrateur »}
+\end{figure}
+
+
+\subsection{Tests et validation du Sprint}
+
+La validation du Sprint 7 a été assurée par une campagne de tests fonctionnels couvrant l'ensemble des fonctionnalités implémentées au cours de ce sprint. Les scénarios de test sont résumés dans le tableau 6.9.
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.47cm}|>{\raggedright\arraybackslash}p{5.75cm}|>{\raggedright\arraybackslash}p{4.75cm}|>{\raggedright\arraybackslash}p{1.38cm}|}
+\caption{Scénarios de test du Sprint 7}\\
+\hline
+\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Statut} \\ \hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Statut} \\ \hline
+\endhead
+TEST-81 & Création d'une notification pédagogique. & La notification est persistée avec l'état non lu et transmise au destinataire. & Réussi \\ \hline
+TEST-82 & Consultation des notifications d'un utilisateur. & Seules les notifications du compte authentifié sont retournées. & Réussi \\ \hline
+TEST-83 & Marquage d'une notification comme lue. & Son état est actualisé et le compteur non lu diminue. & Réussi \\ \hline
+TEST-84 & Mise en file d'un email de notification. & La tâche est ajoutée à la file et prise en charge de manière asynchrone. & Réussi \\ \hline
+TEST-85 & Consultation du tableau de bord administrateur. & Les indicateurs globaux disponibles sont calculés et affichés. & Réussi \\ \hline
+TEST-86 & Export des données personnelles. & Une archive ZIP contenant les données aux formats JSON et CSV est générée. & Réussi \\ \hline
+TEST-87 & Suppression personnelle avec un mot de passe valide. & Le compte d'identité est supprimé et les données locales sont anonymisées. & Réussi \\ \hline
+TEST-88 & Suppression personnelle avec un mot de passe incorrect. & L'opération est refusée et les données demeurent inchangées. & Réussi \\ \hline
+TEST-89 & Traçabilité d'une opération sensible. & Une entrée contenant l'action et les informations utiles est ajoutée au journal d'audit. & Réussi \\ \hline
+\end{longtable}}
+
+
+\section{Implémentation}
+
+Cette section présente les principales interfaces graphiques réalisées au cours des Sprints 6 et 7, illustrant les fonctionnalités de gestion des résultats, de notifications, d'administration et de conformité de la plateforme.
+
+
+\intertitre{{Modération d'une évaluation suspecte}}
+
+Cette interface permet à l'enseignant de consulter une évaluation signalée, de comparer les valeurs initiales aux valeurs corrigées et d'enregistrer sa décision de modération.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.78\textheight,keepaspectratio]{images/p117_2061.png}
+\caption{Interface : Modération d'une évaluation suspecte}
+\end{figure}
+
+
+\intertitre{{Consultation des résultats}}
+
+Cette interface présente à l'étudiant ses résultats publiés, les notes obtenues dans chaque activité et l'accès au détail de chaque évaluation.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.78\textheight,keepaspectratio]{images/p117_2066.png}
+\caption{Interface : Consultation des résultats}
+\end{figure}
+
+
+\intertitre{{Consultation des notifications}}
+
+Le centre de notifications permet à l'étudiant de consulter les événements pédagogiques reçus, de distinguer les éléments non lus et de les marquer comme lus.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.78\textheight,keepaspectratio]{images/p118_2073.png}
+\caption{Interface : Centre de notifications}
+\end{figure}
+
+
+\intertitre{{Consultation du tableau de bord administrateur}}
+
+Cette interface regroupe les principaux indicateurs de la plateforme et fournit à l'administrateur une vue synthétique de son utilisation.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.78\textheight,keepaspectratio]{images/p118_2074.png}
+\caption{Interface : Tableau de bord administrateur}
+\end{figure}
+
+
+\intertitre{{Consultation du journal d'audit}}
+
+Le journal d'audit présente les opérations sensibles réalisées sur la plateforme avec leur date, leur auteur, l'entité concernée et les changements enregistrés.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.78\textheight,keepaspectratio]{images/p119_2081.png}
+\caption{Interface : Journal d'audit}
+\end{figure}
+
+
+\intertitre{{Export des données personnelles}}
+
+Cette interface permet à l'étudiant de télécharger une archive de ses données personnelles dans le cadre de l'exercice de son droit à la portabilité.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.78\textheight,keepaspectratio]{images/p119_2082.png}
+\caption{Interface : Export des données personnelles}
+\end{figure}
+
+
+\section{Sprint 8 : Tests et déploiement}
+
+
+\subsection{Objectifs et backlog du sprint}
+
+Ce sprint a pour objectif de finaliser le cycle de développement de la plateforme en assurant trois axes complémentaires. Le premier axe porte sur la validation de la qualité du code à travers une campagne de tests couvrant les principaux modules de l'application. Le deuxième axe concerne le déploiement de la plateforme sur une infrastructure AWS. Le troisième axe porte sur la mise en place d'un pipeline CI/CD GitHub Actions automatisant les phases de test, de build et de déploiement du projet.
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.48cm}|>{\raggedright\arraybackslash}p{9.13cm}|>{\raggedright\arraybackslash}p{1.67cm}|>{\raggedright\arraybackslash}p{1.57cm}|}
+\caption{Backlog du Sprint 8 : Tests et déploiement}\\
+\hline
+\textbf{ID} & \textbf{Tâche technique} & \textbf{Priorité} & \textbf{Statut} \\ \hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Tâche technique} & \textbf{Priorité} & \textbf{Statut} \\ \hline
+\endhead
+T8.1 & Exécuter les tests unitaires des principaux modules backend et frontend. & Haute & Terminé \\ \hline
+T8.2 & Valider les parcours critiques au moyen des tests d'intégration et de bout en bout. & Haute & Terminé \\ \hline
+T8.3 & Conteneuriser les composants applicatifs et préparer les images de déploiement. & Haute & Terminé \\ \hline
+T8.4 & Provisionner et configurer l'infrastructure de déploiement sur AWS. & Haute & Terminé \\ \hline
+T8.5 & Automatiser les tests, le build et le déploiement avec le pipeline CI/CD GitHub Actions. & Haute & Terminé \\ \hline
+\end{longtable}}
+
+
+\subsection{Tests unitaires}
+
+Afin de garantir la qualité et la fiabilité du code produit, une campagne de tests a été mise en place sur le backend et le frontend de la plateforme. L'objectif est de valider le comportement des principaux modules de manière isolée, sans dépendre de l'infrastructure réelle.
+
+Les outils suivants ont été utilisés :
+
+\begin{itemize}
+  \item \textbf{Jest} : framework de test utilisé pour exécuter les tests unitaires et les tests d'intégration du backend NestJS, puis générer le rapport de couverture \cite{ref21}.
+  \item \textbf{Vitest} : framework de test utilisé pour valider les composants et les fonctions du frontend Next.js \cite{ref22}.
+  \item \textbf{Supertest} : bibliothèque permettant de simuler des requêtes HTTP vers l'application NestJS lors des tests d'intégration \cite{ref23}.
+  \item \textbf{Playwright} : outil utilisé pour définir les scénarios de test de bout en bout reproduisant les principaux parcours utilisateur dans un navigateur \cite{ref24}.
+\end{itemize}
+
+
+\intertitre{{Infrastructure de test :}}
+
+Les tests unitaires isolent les composants backend et frontend avec des dépendances simulées et un nettoyage automatique entre les tests. Les tests d'intégration et E2E vérifient les interactions entre les routes, les services et la persistance. Enfin, Playwright reproduit les principaux parcours utilisateur dans un navigateur isolé.
+
+
+\intertitre{{Tests par module :}}
+
+La campagne de tests couvre quatre modules principaux du projet, représentés par quatre fichiers de test distincts.
+
+
+\intertitre{{Module Distribution équilibrée ---} \texttt{distribution-algorithm.service.spec.ts}}
+
+Ce fichier contient les tests unitaires consacrés à l'algorithme de distribution des travaux. Les scénarios vérifient notamment l'absence d'auto-évaluation, le respect des exclusions et l'équilibre des affectations entre les étudiants admissibles.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.93\textwidth,height=0.78\textheight,keepaspectratio]{images/p121_2101.png}
+\caption{Code de test : Algorithme de distribution équilibrée}
+\end{figure}
+
+
+\intertitre{{Module Calcul des notes ---} \texttt{grade-calculator.service.spec.ts}}
+
+Ces tests unitaires valident les différentes étapes du calcul des résultats à partir des évaluations reçues. Ils contrôlent en particulier la normalisation des valeurs, l'application des poids des critères et le calcul de la note finale.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.93\textwidth,height=0.78\textheight,keepaspectratio]{images/p122_2102.png}
+\caption{Code de test : Calcul des notes finales}
+\end{figure}
+
+
+\intertitre{{Module Évaluation ---} \texttt{evaluation-flow.spec.ts}}
+
+Ce test d'intégration vérifie le fonctionnement du flux d'évaluation entre les composants concernés. Il s'assure qu'une évaluation valide est correctement traitée et enregistrée tout en respectant les règles métier du processus.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.93\textwidth,height=0.78\textheight,keepaspectratio]{images/p123_2115.png}
+\caption{Code de test : Flux d'évaluation}
+\end{figure}
+
+
+\intertitre{{Module Distribution ---} \texttt{activity-distribution.e2e.spec.ts}}
+
+Ce scénario de bout en bout reproduit avec Playwright le lancement d'une distribution depuis l'interface de l'application. Il vérifie que l'opération aboutit et que la répartition générée est correctement présentée à l'utilisateur.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.93\textwidth,height=0.78\textheight,keepaspectratio]{images/p124_2121.png}
+\caption{Code de test Playwright : Distribution d'une activité}
+\end{figure}
+
+
+\intertitre{{Résultats globaux :}}
+
+L'ensemble des 15 tests définis a été exécuté avec succès, couvrant les quatre modules principaux de l'application.
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.26cm}|>{\raggedright\arraybackslash}p{5.65cm}|>{\raggedright\arraybackslash}p{1.18cm}|>{\raggedright\arraybackslash}p{1.57cm}|}
+\caption{Résultats des tests présentés}\\
+\hline
+\textbf{Fichier} & \textbf{Ce qui est testé} & \textbf{Tests} & \textbf{Statut} \\ \hline
+\endfirsthead
+\hline
+\textbf{Fichier} & \textbf{Ce qui est testé} & \textbf{Tests} & \textbf{Statut} \\ \hline
+\endhead
+\texttt{distribution-algorithm. service.spec.ts} & Validité de la distribution et équilibre des charges. & 5 & Passé \\ \hline
+\texttt{grade-calculator. service.spec.ts} & Calcul des moyennes, des médianes et des notes pondérées. & 8 & Passé \\ \hline
+\texttt{evaluation-flow.spec.ts} & Intégration du flux d'évaluation. & 1 & Passé \\ \hline
+\texttt{activity-distribution. e2e.spec.ts} & Parcours Playwright de distribution d'une activité. & 1 & Passé \\ \cline{1-1} \cline{3-4}
+\textbf{Total} &  & \textbf{15} & \textbf{15/15} \\ \hline
+\end{longtable}}
+
+
+\subsection{Déploiement sur AWS}
+
+Le déploiement de la plateforme est assuré par Amazon Web Services. L'architecture repose sur les composants principaux suivants :
+
+\begin{itemize}
+  \item \textbf{Amazon EC2} : une instance \texttt{t3.small} sous Ubuntu héberge les services de la plateforme dans des conteneurs Docker. Elle exécute le frontend Next.js, le backend NestJS, le Service Keycloak, Redis et deux bases PostgreSQL distinctes \cite{ref25}.
+  \item \textbf{VPC Gateway Endpoint} : ce point de terminaison permet à l'instance EC2 d'accéder directement au bucket Amazon S3 à travers le réseau privé d'AWS, sans faire transiter les fichiers de l'application par Internet. Il renforce ainsi la sécurité des échanges entre la plateforme et son espace de stockage \cite{ref26}.
+  \item \textbf{Nginx et Let's Encrypt} : Nginx assure le rôle de reverse proxy et dirige les requêtes vers les différents services. Les communications publiques sont protégées par HTTPS au moyen de certificats Let's Encrypt \cite{ref27}, \cite{ref28}.
+  \item \textbf{Amazon S3} : un bucket privé conserve les fichiers produits et utilisés par l'application.
+  \item \textbf{Terraform} : cet outil provisionne le réseau, le groupe de sécurité, l'instance EC2, les volumes et le bucket S3.
+  \item \textbf{Ansible} : cet outil prépare le serveur et orchestre le déploiement des services à partir des images publiées dans GitHub Container Registry.
+\end{itemize}
+
+La figure 6.19 présente l'architecture de déploiement de la plateforme sur AWS.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.73\textwidth,height=0.78\textheight,keepaspectratio]{images/p125_2133.png}
+\caption{Architecture de déploiement AWS}
+\end{figure}
+
+
+\subsection{Pipeline CI/CD GitHub Actions}
+
+La plateforme est organisée sous la forme d'un monorepo et dispose d'un seul pipeline CI/CD GitHub Actions prenant en charge le backend et le frontend \cite{ref29}. Le pipeline est déclenché automatiquement lors des pushes et des pull requests vers les branches \texttt{main} et \texttt{develop}. Le build des images et le déploiement sont exécutés après une mise à jour de la branche \texttt{main} et dépendent de la réussite des tests.
+
+
+\intertitre{{Pipeline du monorepo :}}
+
+La première étape vérifie la qualité des deux applications. Pour le backend, le pipeline installe les dépendances avec \texttt{npm ci}, génère le client Prisma, exécute le lint, build l'application NestJS et lance les tests Jest avec le rapport de couverture. Il installe ensuite les dépendances du frontend, exécute le lint, lance les tests unitaires Vitest et build l'application Next.js.
+
+La figure 6.20 présente le fichier de configuration du pipeline CI/CD du monorepo.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.87\textwidth,height=0.78\textheight,keepaspectratio]{images/p126_2146.png}
+\caption{Fichier GitHub Actions du pipeline CI/CD}
+\end{figure}
+
+La figure 6.21 présente l'exécution réussie du pipeline du monorepo, depuis les vérifications jusqu'au déploiement sur AWS.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.78\textheight,keepaspectratio]{images/p126_2148.png}
+\caption{Exécution du pipeline CI/CD du monorepo}
+\end{figure}
+
+
+\intertitre{{Build et déploiement :}}
+
+Après la réussite des vérifications sur la branche \texttt{main}, GitHub Actions build les images Docker du frontend et du backend, puis les publie dans GitHub Container Registry \cite{ref30}. Le workflow installe ensuite Ansible sur le runner, établit la connexion SSH avec l'instance AWS et exécute le playbook de déploiement. Le serveur télécharge les images et démarre les services au moyen de Docker Compose.
+
+La figure 6.22 montre les conteneurs Docker démarrés sur l'instance EC2 après l'exécution du déploiement automatisé.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.78\textheight,keepaspectratio]{images/p127_2157.png}
+\caption{Exécution des conteneurs Docker sur AWS}
+\end{figure}
+
+
+\intertitre{{Variables CI/CD :}}
+
+Les secrets nécessaires au déploiement sont enregistrés dans les paramètres du dépôt GitHub. La figure 6.23 présente leur configuration sans afficher leurs valeurs.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.89\textwidth,height=0.78\textheight,keepaspectratio]{images/p127_2159.png}
+\caption{Configuration des secrets GitHub Actions}
+\end{figure}
+
+
+\sectionsansnum{Conclusion}
+
+Cette troisième et dernière release a permis de finaliser la plateforme sur trois axes complémentaires. Le \textbf{Sprint 6} a introduit la gestion des résultats, permettant à l'enseignant de superviser et de modérer les évaluations, puis de calculer et de publier les notes finales.
+
+Le \textbf{Sprint 7} a mis en place les notifications pédagogiques, le tableau de bord administrateur et les mécanismes de conformité liés aux données personnelles. Le \textbf{Sprint 8} a clôturé le cycle de développement en assurant la qualité du code à travers les tests présentés, le déploiement de la solution sur \textbf{AWS} et la mise en place d'un pipeline \textbf{CI/CD GitHub Actions} automatisant les phases de test, de build et de déploiement.
+
+L'ensemble des fonctionnalités développées au cours des trois releases constitue une plateforme d'e-learning , centrée sur l'évaluation par les pairs et répondant aux besoins identifiés lors de l'analyse des besoins.
+
+
+%% ==================================================================
+\chapitresansnum{Conclusion générale et perspectives}
+
+Au terme de ce projet de fin d'études, l'objectif central a été atteint : concevoir et développer une plateforme d'e-learning capable d'organiser un processus d'évaluation par les pairs. La solution permet aux enseignants de créer des formations et des activités, puis aux étudiants de soumettre leurs travaux, d'évaluer les travaux qui leur sont attribuées et de consulter leurs résultats.
+
+Sur le plan technique, la plateforme repose sur une architecture structurée selon les principes de la \textbf{Clean Architecture} et du \textbf{Domain-Driven Design}. L'algorithme de distribution équilibrée permet de répartir les soumissions entre les évaluateurs admissibles, tandis que la normalisation, la pondération des critères et les méthodes statistiques contribuent à produire des résultats cohérents. Les notifications, la supervision et la modération complètent le suivi du processus pédagogique.
+
+Sur le plan méthodologique, l'adoption de \textbf{Scrum} a organisé le développement en huit sprints répartis sur trois releases. La modélisation \textbf{UML} a accompagné chaque étape de conception et assuré la correspondance entre les besoins exprimés, les cas d'utilisation et les fonctionnalités implémentées. Les tests présentés ont tous été exécutés avec succès.
+
+Ce projet m'a permis de consolider mes compétences en développement full-stack, en modélisation logicielle, en conception d'algorithmes, en traitement statistique et en automatisation du déploiement, depuis l'analyse des besoins jusqu'à la mise à disposition de la solution sur \textbf{AWS}.
+
+Bien que fonctionnelle, la plateforme ouvre plusieurs perspectives d'évolution. L'ajout d'indicateurs pédagogiques plus détaillés permettrait aux enseignants de mieux suivre la progression des étudiants. La personnalisation des notifications offrirait à chaque utilisateur un meilleur contrôle sur les événements reçus. Enfin, l'évolution de l'infrastructure pourrait accompagner une augmentation du nombre d'utilisateurs et du volume des travaux traités.
+
+Cette plateforme ne constitue donc pas seulement l'aboutissement d'un projet académique, mais une base fonctionnelle pouvant évoluer vers une solution plus complète au service de l'apprentissage collaboratif et de l'évaluation par les pairs.

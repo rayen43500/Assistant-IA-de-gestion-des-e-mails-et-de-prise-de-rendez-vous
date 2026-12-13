@@ -1,0 +1,13 @@
+{
+  "accuracy": 0.25,
+  "f1_score": 0.1976,
+  "samples_count": 47,
+  "categories": [
+    "APPOINTMENT",
+    "PRICING",
+    "ADMINISTRATIVE",
+    "EMERGENCY",
+    "SPAM"
+  ],
+  "engine": "Scikit-Learn TF-IDF N-Grams + LogisticRegression"
+}
