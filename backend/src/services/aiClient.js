@@ -23,21 +23,7 @@ export const classifyEmailContent = async (emailData) => {
   }
 };
 
-export const queryKnowledgeRAG = async (query, clinicId) => {
-  try {
-    const response = await axios.post(`${AI_SERVICE_URL}/api/ai/rag-query`, {
-      query,
-      clinicId: clinicId.toString(),
-    }, { timeout: Number(process.env.AI_SERVICE_TIMEOUT_MS) || 5000 });
-    return response.data;
-  } catch (error) {
-    console.warn(`[AI-Service] RAG indisponible : ${error.message}`);
-    return {
-      reply: 'Informations temporairement indisponibles via l\'agent RAG.',
-      sources: [],
-    };
-  }
-};
+// L'assistant documentaire (RAG) est servi par le backend lui-même : services/ragService.js (BM25).
 
 export const checkHealthAI = async () => {
   try {

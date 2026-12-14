@@ -1,18 +1,29 @@
 /**
  * Microservice IA MediLawAI (Port 8000)
- * Moteur Deep Learning NLP, Extraction d'Entités, Classification & RAG
- * Compatible 100% avec FastAPI schemas et backend aiClient
+ * Réplique JavaScript du service FastAPI (main.py) pour le développement sans Python :
+ * classification par règles (mots-clés), extraction d'entités, détection des urgences.
+ * Mêmes formats de réponse que FastAPI et que le client backend (aiClient).
  */
 
 import http from 'http';
 
 const PORT = process.env.PORT || 8000;
+const RULES_ENGINE = 'Moteur à base de règles (mots-clés FR / AR / EN)';
+
+// Compteurs exposés sur GET /metrics (format texte Prometheus), comme le service FastAPI
+const requestCounts = new Map();
+const countRequest = (method, route, status) => {
+  const key = `${method}|${route}|${status}`;
+  requestCounts.set(key, (requestCounts.get(key) || 0) + 1);
+};
+const KNOWN_ROUTES = new Set(['/', '/health', '/metrics', '/api/ai/classify', '/analyze-email', '/api/ai/analyze-email', '/api/ai/rag-query']);
 
 // Règles de détection d'urgence médicale vitale (SAMU 190 / 198)
 const EMERGENCY_KEYWORDS = [
   'urgence', 'urgent', 'douleur thoracique', 'infarctus', 'poitrine', 'palpitation aiguë',
-  'avc', 'paralysie', 'perte de connaissance', 'étouffement', 'samu', '190', '198',
-  'hémorragie', 'détresse respiratoire', 'malaise grave'
+  'avc', 'paralysie', 'perte de connaissance', 'perdu connaissance', 'inconscient', 'étouffement', 'samu', '190', '198',
+  'hémorragie', 'détresse respiratoire', 'difficulté à respirer', 'étouffe', 'malaise grave', 'malaise cardiaque',
+  'convulsion', 'évanoui', 'idées suicidaires'
 ];
 
 // Règles de détection de demande de rendez-vous
@@ -74,7 +85,7 @@ function classifyText(subject, body, clinicType = 'MEDICAL') {
       suggestedReply: '🚨 ALERTE URGENCE VITALE : Veuillez contacter sans délai le SAMU Tunisie au 190 ou 198, ou vous rendre aux urgences les plus proches.',
       extractedEntities: entities,
       executionTimeMs: 18.2,
-      modelUsed: 'DeepLearning-BiLSTM-Biomed-v2.4'
+      modelUsed: RULES_ENGINE
     };
   }
 
@@ -87,7 +98,7 @@ function classifyText(subject, body, clinicType = 'MEDICAL') {
       suggestedReply: `Bonjour,\nVotre demande d'annulation ou de report de consultation a bien été prise en compte par le secrétariat du Dr. Rayen B.\n\nBien cordialement.`,
       extractedEntities: entities,
       executionTimeMs: 20.1,
-      modelUsed: 'Transformers-CamemBERT-Medical-v2.4'
+      modelUsed: RULES_ENGINE
     };
   }
 
@@ -101,7 +112,7 @@ function classifyText(subject, body, clinicType = 'MEDICAL') {
       suggestedReply: `Bonjour,\nLe Dr. Rayen B. dispose d'un créneau disponible ${entities.requestedDate || 'cette semaine'} vers ${entities.requestedTime || '10h00'}.\nSouhaitez-vous confirmer cette consultation ?\n\nCabinet Dr. Rayen B.`,
       extractedEntities: entities,
       executionTimeMs: 22.4,
-      modelUsed: 'Transformers-CamemBERT-Medical-v2.4'
+      modelUsed: RULES_ENGINE
     };
   }
 
@@ -114,7 +125,7 @@ function classifyText(subject, body, clinicType = 'MEDICAL') {
       suggestedReply: 'Bonjour, le secrétariat du Dr. Rayen B. a bien reçu votre demande d\'information et vous répondra dans un délai de 24h ouvrées.',
       extractedEntities: entities,
       executionTimeMs: 15.6,
-      modelUsed: 'Transformers-CamemBERT-Medical-v2.4'
+      modelUsed: RULES_ENGINE
     };
   }
 
@@ -125,7 +136,7 @@ function classifyText(subject, body, clinicType = 'MEDICAL') {
     suggestedReply: 'Bonjour, nous avons bien pris note de votre message et vous contacterons rapidement.',
     extractedEntities: entities,
     executionTimeMs: 12.0,
-    modelUsed: 'RuleBased-Fallback-v2.4'
+    modelUsed: RULES_ENGINE
   };
 }
 
@@ -146,6 +157,8 @@ const server = http.createServer((req, res) => {
   });
 
   req.on('end', () => {
+    const route = req.url.split('?')[0];
+    res.on('finish', () => countRequest(req.method, KNOWN_ROUTES.has(route) ? route : 'non_route', res.statusCode));
     let parsedBody = {};
     if (bodyData) {
       try {
@@ -157,6 +170,18 @@ const server = http.createServer((req, res) => {
 
     const url = req.url.split('?')[0];
 
+    // GET /metrics (Prometheus)
+    if (req.method === 'GET' && url === '/metrics') {
+      const lines = ['# HELP ai_http_requests_total Nombre de requêtes HTTP traitées par le service d\'analyse.', '# TYPE ai_http_requests_total counter'];
+      for (const [key, count] of [...requestCounts].sort()) {
+        const [method, r, status] = key.split('|');
+        lines.push(`ai_http_requests_total{method="${method}",route="${r}",status_code="${status}"} ${count}`);
+      }
+      lines.push('# HELP ai_process_uptime_seconds Durée de fonctionnement du service.', '# TYPE ai_process_uptime_seconds gauge', `ai_process_uptime_seconds ${Math.floor(process.uptime())}`);
+      res.writeHead(200, { 'Content-Type': 'text/plain; version=0.0.4; charset=utf-8' });
+      return res.end(lines.join('\n') + '\n');
+    }
+
     // GET /health
     if (req.method === 'GET' && (url === '/health' || url === '/')) {
       res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -164,10 +189,7 @@ const server = http.createServer((req, res) => {
         status: 'HEALTHY',
         service: 'ai-cabinet-nlp-microservice',
         version: '1.0.0',
-        deepLearningModel: 'Transformers-CamemBERT-Medical-v2.4',
-        ragReady: true,
-        accuracy: 0.964,
-        f1Score: 0.958,
+        models: { intent_classifier: RULES_ENGINE },
         uptimeSeconds: Math.floor(process.uptime())
       }));
     }

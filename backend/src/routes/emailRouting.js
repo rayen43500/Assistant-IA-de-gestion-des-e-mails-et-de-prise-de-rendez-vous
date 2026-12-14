@@ -1,7 +1,6 @@
 import express from 'express';
 import { validateObjectIdParam } from '../middleware/validateId.js';
 import Integration from '../models/Integration.js';
-import Doctor from '../models/Doctor.js';
 import Email from '../models/Email.js';
 import EmailDraft from '../models/EmailDraft.js';
 import Conversation from '../models/Conversation.js';
@@ -10,7 +9,11 @@ import { calculateDoctorAvailability } from '../services/availabilityService.js'
 import { queryAiService } from '../services/aiClient.js';
 import { getPractitionerScope } from '../middleware/practitionerScope.js';
 import { protect, authorize } from '../middleware/auth.js';
+import { gmailWebhookAuth } from '../middleware/internalOnly.js';
 import { sendValidatedReply } from './emails.js';
+import { parseDateFromText } from '../services/smartBookingDecisionService.js';
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 const router = express.Router();
 router.param('id', validateObjectIdParam);
@@ -20,7 +23,7 @@ router.param('id', validateObjectIdParam);
  * Endpoint de notification Push Google Pub/Sub ou ingestion automatisée par boîte aux lettres.
  * Route automatiquement le message vers le bon médecin selon la boîte réceptrice (recipient).
  */
-router.post('/google/gmail', async (req, res) => {
+router.post('/google/gmail', gmailWebhookAuth, async (req, res) => {
   try {
     let emailPayload = req.body;
 
@@ -34,8 +37,21 @@ router.post('/google/gmail', async (req, res) => {
       }
     }
 
-    const recipientEmail = (emailPayload.recipient || emailPayload.to || emailPayload.emailAddress || '').toLowerCase().trim();
-    const sender = emailPayload.sender || { name: emailPayload.fromName || 'Expéditeur Inconnu', email: emailPayload.from || '' };
+    if (!emailPayload || typeof emailPayload !== 'object') {
+      return res.status(400).json({ message: 'Notification Gmail invalide.' });
+    }
+    const recipientEmail = String(emailPayload.recipient || emailPayload.to || emailPayload.emailAddress || '').toLowerCase().trim();
+    if (!/^[^\s@]+@[^\s@]+$/.test(recipientEmail)) {
+      return res.status(400).json({ message: 'Boîte réceptrice absente ou invalide (champ recipient).' });
+    }
+    // Expéditeur : objet { name, email } ou texte « Nom <adresse> »
+    const rawSender = emailPayload.sender || emailPayload.from || '';
+    const sender = typeof rawSender === 'object'
+      ? { name: String(rawSender.name || 'Expéditeur Inconnu'), email: String(rawSender.email || '').toLowerCase().trim() }
+      : {
+          name: String(emailPayload.fromName || String(rawSender).replace(/<[^>]*>/, '').trim() || 'Expéditeur Inconnu'),
+          email: ((String(rawSender).match(/<([^>]+)>/) || [])[1] || String(rawSender)).toLowerCase().trim(),
+        };
     const subject = emailPayload.subject || 'Sans objet';
     const body = emailPayload.body || emailPayload.snippet || '';
     const providerMessageId = emailPayload.id || emailPayload.messageId || `msg_${Date.now()}`;
@@ -51,24 +67,28 @@ router.post('/google/gmail', async (req, res) => {
     if (!integration) {
       console.warn(`[EmailRouting] Boîte réceptrice non identifiée (${recipientEmail}). Message placé dans la file non résolue.`);
       
-      // Sauvegarder dans la file non résolue sans deviner le praticien
-      const unresolvedEmail = await Email.create({
-        clinicId: emailPayload.clinicId || (await Doctor.findOne())?.tenantId,
-        sender,
-        recipient: recipientEmail,
-        subject,
-        body,
-        intent: 'UNCERTAIN',
-        processingStatus: 'UNRESOLVED_MAILBOX',
-        providerMessageId,
-        threadId,
-      });
+      // Sans deviner ni le praticien ni le cabinet : le message n'est enregistré dans la file non résolue
+      // que si la notification désigne explicitement son cabinet (jamais le « premier cabinet » venu).
+      const clinicId = /^[0-9a-f]{24}$/i.test(String(emailPayload.clinicId || '')) ? emailPayload.clinicId : null;
+      const unresolvedEmail = clinicId
+        ? await Email.create({
+            clinicId,
+            sender,
+            recipient: recipientEmail,
+            subject,
+            body,
+            intent: 'UNCERTAIN',
+            processingStatus: 'UNRESOLVED_MAILBOX',
+            providerMessageId,
+            threadId,
+          })
+        : null;
 
       return res.status(202).json({
         routed: false,
         status: 'UNRESOLVED_MAILBOX',
-        message: 'Boîte non liée à un médecin. Message mis en quarantaine pour supervision admin.',
-        emailId: unresolvedEmail._id,
+        message: 'Boîte non liée à un praticien : message non routé, à superviser par l\'administrateur.',
+        emailId: unresolvedEmail?._id || null,
       });
     }
 
@@ -110,11 +130,15 @@ router.post('/google/gmail', async (req, res) => {
     }
 
     // 5. Calculer la vraie disponibilité du médecin cible (JAMAIS inventée par l'IA)
+    // Date demandée au format AAAA-MM-JJ : date ISO renvoyée par l'analyse, sinon date (même relative,
+    // « demain », « lundi prochain ») lue dans le message, sinon le lendemain
     const tomorrowStr = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+    const aiDate = aiAnalysis.extractedEntities?.requestedDate;
+    const requestedDate = (ISO_DATE.test(aiDate || '') && aiDate) || parseDateFromText(`${subject} ${body}`) || tomorrowStr;
     const availability = await calculateDoctorAvailability({
       tenantId,
       doctorId,
-      date: aiAnalysis.extractedEntities?.requestedDate || tomorrowStr,
+      date: requestedDate,
     });
 
     const realAvailableSlots = (availability.slots || []).filter(s => s.available).slice(0, 3);

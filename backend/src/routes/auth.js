@@ -18,6 +18,8 @@ const generateToken = (id) => {
 router.post('/register', async (req, res) => {
   try {
     const { name, email, password, role, clinicName, clinicType } = req.body || {};
+    // Cabinet juridique : « LEGAL » (interface) ou « JURIDIQUE » (modèle Clinic)
+    const isLegal = clinicType === 'LEGAL' || clinicType === 'JURIDIQUE';
     if (typeof name !== 'string' || typeof email !== 'string' || typeof password !== 'string' || !name.trim() || !email || !password) {
       return res.status(400).json({ message: 'Nom, e-mail et mot de passe sont obligatoires.' });
     }
@@ -45,7 +47,7 @@ router.post('/register', async (req, res) => {
       ? (await Clinic.findOne().sort({ createdAt: 1 })) || await Clinic.create({ name: 'Cabinet', type: 'MEDICAL' })
       : await Clinic.create({
         name: String(clinicName || `Cabinet de ${name}`).trim().slice(0, 150),
-        type: clinicType === 'LEGAL' ? 'LEGAL' : 'MEDICAL',
+        type: isLegal ? 'JURIDIQUE' : 'MEDICAL',
       });
 
     const user = await User.create({
@@ -63,8 +65,8 @@ router.post('/register', async (req, res) => {
         userId: user._id,
         name: user.name,
         professionalEmail: user.email,
-        profession: clinicType === 'LEGAL' ? 'AVOCAT' : 'MEDECIN',
-        specialty: clinicType === 'LEGAL' ? 'Conseil juridique' : 'Médecine Générale',
+        profession: isLegal ? 'AVOCAT' : 'MEDECIN',
+        specialty: isLegal ? 'Conseil juridique' : 'Médecine Générale',
         status: 'ACTIVE',
       });
       await InternalSchedule.create({ tenantId: clinic._id, doctorId: doctor._id }).catch(() => {});

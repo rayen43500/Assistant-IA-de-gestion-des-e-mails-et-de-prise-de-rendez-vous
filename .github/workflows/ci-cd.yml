@@ -132,6 +132,9 @@ jobs:
     env:
       JWT_SECRET: ci-jwt-secret-0123456789-abcdefghijklmnop
       INTERNAL_API_KEY: ci-internal-key-0123456789
+      ENCRYPTION_MASTER_KEY: ci-encryption-key-0123456789-abcdefghij
+      N8N_ENCRYPTION_KEY: ci-n8n-encryption-key-0123456789
+      GRAFANA_ADMIN_PASSWORD: ci-grafana-password-0123456789
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

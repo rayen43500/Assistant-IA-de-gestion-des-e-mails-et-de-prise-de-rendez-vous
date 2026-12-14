@@ -15,7 +15,7 @@ services:
     networks:
       - cabinet_network
 
-  # Microservice IA (Python FastAPI + Deep Learning + RAG)
+  # Service d'analyse des e-mails (Python FastAPI, moteur à base de règles)
   ai-service:
     build:
       context: ./ai-service
@@ -50,7 +50,7 @@ services:
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
       - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
       - GOOGLE_REDIRECT_URI=http://localhost:5000/api/integrations/google/callback
-      - ENCRYPTION_MASTER_KEY=${ENCRYPTION_MASTER_KEY:-change_me_in_production}
+      - ENCRYPTION_MASTER_KEY=${ENCRYPTION_MASTER_KEY:?Definissez ENCRYPTION_MASTER_KEY}
       - AUTO_REPLY_MODE=${AUTO_REPLY_MODE:-auto}
       - INTERNAL_API_KEY=${INTERNAL_API_KEY:?Definissez INTERNAL_API_KEY}
       - CORS_ORIGIN=${CORS_ORIGIN:-http://localhost:5173}
@@ -84,10 +84,8 @@ services:
     ports:
       - "5678:5678"
     environment:
-      - N8N_BASIC_AUTH_ACTIVE=true
-      - N8N_BASIC_AUTH_USER=admin
-      - N8N_BASIC_AUTH_PASSWORD=CabinetAdmin2026!
-      - DEFAULT_CLINIC_ID=66f1234567890abcdef12345
+      # Accès à l'éditeur : compte propriétaire créé au premier lancement (gestion des utilisateurs de n8n)
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY:?Definissez N8N_ENCRYPTION_KEY}
       - GENERIC_TIMEZONE=Africa/Tunis
       - TZ=Africa/Tunis
       - N8N_DEFAULT_LOCALE=fr
@@ -125,7 +123,11 @@ services:
       - "3000:3000"
     environment:
       - GF_SECURITY_ADMIN_USER=admin
-      - GF_SECURITY_ADMIN_PASSWORD=GrafanaAdmin2026!
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:?Definissez GRAFANA_ADMIN_PASSWORD}
+    volumes:
+      # Source de données Prometheus et tableau de bord MediLawAI fournis avec le dépôt
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards
     depends_on:
       - prometheus
     networks:

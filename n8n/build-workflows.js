@@ -142,7 +142,7 @@ const workflows = [
     webhook('Webhook emergency-alert', 'emergency-alert', '7b3b6a52-1d7e-4c51-9a0e-emergency001', [0, 100]),
     http('Alerte praticien d\'astreinte', {
       url: `${B}/api/integrations/whatsapp/send-notification`,
-      body: "{ type: 'EMERGENCY', message: '🚨 URGENCE : message de ' + ($json.body.patient?.name || $json.body.patient?.email || 'patient') + ' — ' + ($json.body.subject || '') + ' — ' + ($json.body.excerpt || '') }",
+      body: "{ type: 'EMERGENCY', emailId: $json.body.emailId, message: '🚨 URGENCE : message de ' + ($json.body.patient?.name || $json.body.patient?.email || 'patient') + ' — ' + ($json.body.subject || '') + ' — ' + ($json.body.excerpt || '') }",
       position: [240, 100],
     }),
   ], link(['Webhook emergency-alert', 'Alerte praticien d\'astreinte']),
@@ -171,10 +171,10 @@ const workflows = [
       },
       name: 'Selon la décision', type: 'n8n-nodes-base.switch', typeVersion: 3.2, position: [240, 100],
     },
-    setFields('RDV confirmé', [['resume', "={{ '✅ ' + $json.body.patient.email + ' → ' + ($json.body.practitioner?.name || '') + ' | réponse envoyée : ' + $json.body.replySent }}"]], [500, -60]),
-    setFields('Clarification', [['resume', "={{ '❓ ' + $json.body.patient.email + ' : praticien demandé au patient | envoyé : ' + $json.body.replySent }}"]], [500, 60]),
+    setFields('RDV confirmé', [['resume', "={{ '✅ ' + $json.body.patient.email + ' → ' + ($json.body.practitioner?.name || '') + ' | réponse envoyée : ' + $json.body.replySent }}"]], [500, -180]),
+    setFields('Clarification', [['resume', "={{ '❓ ' + $json.body.patient.email + ' : praticien demandé au patient | envoyé : ' + $json.body.replySent }}"]], [500, 0]),
     setFields('Urgence', [['resume', "={{ '🚨 ' + $json.body.patient.email }}"]], [500, 180]),
-    setFields('Autre', [['resume', "={{ 'ℹ️ ' + $json.body.decision + ' — ' + $json.body.patient.email }}"]], [500, 300]),
+    setFields('Autre', [['resume', "={{ 'ℹ️ ' + $json.body.decision + ' — ' + $json.body.patient.email }}"]], [500, 360]),
   ], link(
     ['Webhook medilawai-email-processed', 'Selon la décision'],
     ['Selon la décision', 'RDV confirmé', 0],

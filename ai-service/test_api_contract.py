@@ -69,4 +69,14 @@ def test_rag_and_metrics_endpoints():
     assert isinstance(r.json()["sources"], list)
     m = client.get("/api/ai/evaluate-metrics")
     assert m.status_code == 200
-    assert m.json()["f1Score"] >= 0.9
+    body = m.json()
+    assert body["testSampleSize"] > 0
+    assert 0.0 <= body["f1Score"] <= 1.0
+
+
+def test_prometheus_metrics_endpoint():
+    client.get("/health")
+    r = client.get("/metrics")
+    assert r.status_code == 200
+    assert r.headers["content-type"].startswith("text/plain")
+    assert 'ai_http_requests_total{method="GET",route="/health",status_code="200"}' in r.text

@@ -97,7 +97,7 @@ La figure~\ref{fig:architecture} présente l'architecture technique de la soluti
   \end{scope}
   %% Externes
   \node[ext] (nav) at (0,2.8) {Navigateur\\(praticiens, administrateurs)};
-  \node[ext] (gext) at (13.2,-6.9) {Gmail, WhatsApp,\\Google Calendar};
+  \node[ext] (gext) at (13.2,-6.9) {Sources d'e-mails\\externes};
   \node[ext] (gapi) at (6.6,2.8) {API Google\\(OAuth, Gmail, Calendar)};
   \node[ext] (pub) at (3.3,2.8) {Navigateur\\(patients, visiteurs)};
   \draw[fl,<->] (back) -- node[lab,right]{OAuth, FreeBusy, événements, notifications} (gapi);
@@ -108,7 +108,7 @@ La figure~\ref{fig:architecture} présente l'architecture technique de la soluti
   \draw[fl] (back) -- node[lab,above]{REST / JSON} (ai);
   \draw[fl] (back) -- node[lab,right]{Mongoose} (mongo);
   \draw[fl,<->] (n8n.north west) -- node[lab,sloped,above]{REST / JSON} (back.south east);
-  \draw[fl,<->] (n8n) -- node[lab,right]{API des services} (gext);
+  \draw[fl] (gext) -- node[lab,right]{webhook \texttt{ingest-email}} (n8n);
   \draw[fl] (prom.north east) -- node[lab,sloped,above]{\texttt{GET /metrics}} (back.south west);
   \draw[fl] (graf) -- node[lab,right]{requêtes} (prom);
 \end{tikzpicture}}
@@ -119,7 +119,7 @@ La partie \textbf{frontend} est développée avec \textbf{React} et \textbf{Type
 
 Le \textbf{backend}, développé avec \textbf{Node.js} et \textbf{Express}, expose l'API REST de l'application. Il assure l'authentification, le contrôle des rôles, l'isolation des données par cabinet, la journalisation et l'accès à la base \textbf{MongoDB} par l'intermédiaire de \textbf{Mongoose}. Lorsqu'un e-mail doit être analysé, il interroge le \textbf{service d'IA}, développé en Python avec \textbf{FastAPI}, qui renvoie l'intention du message, le score de confiance, les informations extraites et un brouillon de réponse. Il communique par ailleurs directement avec les \textbf{API de Google} : autorisation OAuth des comptes des praticiens, réception des notifications Gmail, consultation des plages occupées et création d'événements dans Google Calendar.
 
-Le moteur de workflows \textbf{n8n} s'exécute dans un conteneur dédié. Il appelle les points d'accès internes de l'API, protégés par une clé partagée, pour transmettre les e-mails reçus, récupérer les rendez-vous à rappeler ou mettre à jour un rendez-vous synchronisé, et il interagit avec Gmail, WhatsApp et Google Calendar. En retour, l'API notifie n8n des événements métier (rendez-vous réservé, e-mail traité, urgence) au moyen de webhooks. Pour le développement sans Docker, des scripts de démarrage lancent l'ensemble des services, le service d'analyse étant alors remplacé par une réplique en JavaScript de ses règles. Enfin, \textbf{Prometheus} collecte périodiquement les métriques exposées par l'API, et \textbf{Grafana} permet de les visualiser.
+Le moteur de workflows \textbf{n8n} s'exécute dans un conteneur dédié. Il appelle les points d'accès internes de l'API, protégés par une clé partagée, pour transmettre les e-mails reçus, récupérer les rendez-vous à rappeler ou mettre à jour un rendez-vous synchronisé. Il n'accède pas lui-même aux comptes Google : l'envoi des rappels par Gmail et la création des événements dans Google Calendar sont réalisés par l'API, seule détentrice des jetons OAuth chiffrés. En retour, l'API notifie n8n des événements métier (rendez-vous réservé, e-mail traité, urgence) au moyen de webhooks. Pour le développement sans Docker, des scripts de démarrage lancent l'ensemble des services, le service d'analyse étant alors remplacé par une réplique en JavaScript de ses règles. Enfin, \textbf{Prometheus} collecte périodiquement les métriques exposées par l'API, et \textbf{Grafana} permet de les visualiser.
 
 Le tableau~\ref{tab:echanges} récapitule les échanges entre les composants.
 
@@ -138,8 +138,8 @@ Google & Backend & \texttt{POST /api/webhooks/google/gmail}, \texttt{GET /api/in
 Backend & Google & OAuth 2.0, API Gmail, API Calendar (FreeBusy, événements) & Échange et renouvellement des jetons, lecture et envoi des e-mails, plages occupées, création d'événements \\ \hline
 Backend & Service IA & \texttt{POST /api/ai/classify}, \texttt{GET /health} & Analyse d'un message, état du service \\ \hline
 Backend & Stripe, PayPal & Stripe Checkout (clés de test), API Orders de PayPal (environnement de démonstration) & Paiement des abonnements, vérification au retour, remboursements \\ \hline
-n8n & Backend & \texttt{POST /api/emails/ingest}, \texttt{GET /api/appointments/reminders-due}, \texttt{POST /api/appointments/:id/reminder-sent}, \texttt{PUT /api/appointments/:id/sync-calendar}, \texttt{GET /api/ai/daily-summary} & Ingestion des e-mails, rappels de la veille, synchronisation de l'agenda, résumé quotidien (en-tête \texttt{x-internal-key}) \\ \hline
-Backend & n8n & Webhooks d'événements (rendez-vous réservé, e-mail traité, alerte d'urgence) & Déclenchement des workflows \\ \hline
+n8n & Backend & \texttt{POST /api/emails/ingest}, \texttt{GET /api/appointments/reminders-due}, \texttt{POST /api/appointments/send-reminder}, \texttt{POST /api/appointments/:id/sync-google}, \texttt{POST /api/integrations/\allowbreak whatsapp/\allowbreak send-notification}, \texttt{POST /api/emails/\allowbreak simulate-scenario}, \texttt{GET /health} & Ingestion des e-mails, rappels de la veille, synchronisation de l'agenda, alerte d'urgence, test de bout en bout (en-tête \texttt{x-internal-key}) \\ \hline
+Backend & n8n & Webhooks \texttt{sync-calendar-event}, \texttt{emergency-alert} et \texttt{medilawai-email-processed} & Déclenchement des workflows (rendez-vous réservé, urgence, e-mail traité) \\ \hline
 Prometheus & Backend & \texttt{GET /metrics} & Collecte des métriques toutes les 15 secondes \\ \hline
 Backend & MongoDB & Protocole MongoDB (via Mongoose) & Persistance des données \\ \hline
 \end{longtable}}
@@ -231,7 +231,7 @@ Helmet est un middleware Express qui positionne des en-têtes HTTP de sécurité
 
 n8n est une plateforme d'automatisation de workflows qui permet d'enchaîner des n\oe uds de déclenchement, de traitement et d'action, et qui propose des connecteurs pour de nombreux services \cite{n8n}.
 
-\textbf{Avantage et justification du choix :} n8n dispose de connecteurs pour Gmail, WhatsApp et Google Calendar, ce qui évite de développer et de maintenir ces intégrations dans l'API. Les workflows sont exportés au format JSON et versionnés dans le dépôt, ce qui permet de les réimporter dans toute instance de n8n. Son exécution dans un conteneur Docker permet en outre de l'intégrer à l'orchestration du projet.
+\textbf{Avantage et justification du choix :} n8n sépare l'orchestration des tâches répétitives (planification quotidienne des rappels, réaction aux événements métier, aiguillage selon la décision prise) de la logique métier, qui reste dans l'API : chaque workflow est un enchaînement visuel de déclencheurs et de requêtes HTTP vers les points d'accès internes, modifiable sans redéployer l'API, et l'historique de ses exécutions est consultable dans l'éditeur. Ses connecteurs natifs pour Gmail, WhatsApp ou Google Calendar n'ont volontairement pas été utilisés, afin que les jetons OAuth restent chiffrés dans la seule base de l'application. Les workflows sont exportés au format JSON et versionnés dans le dépôt, ce qui permet de les réimporter dans toute instance de n8n. Son exécution dans un conteneur Docker permet en outre de l'intégrer à l'orchestration du projet.
 
 
 \subsection{DevOps, déploiement et supervision}

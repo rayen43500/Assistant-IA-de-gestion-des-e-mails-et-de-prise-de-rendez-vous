@@ -52,6 +52,13 @@ export function tokenize(text = '') {
     .map(stem);
 }
 
+/**
+ * Mots qui indiquent seulement le type de question (un prix), sans en porter le sujet : « le prix
+ * d'une greffe » ne doit pas retenir la grille tarifaire par le seul synonyme prix -> tarif.
+ */
+const QUESTION_ONLY = ['prix', 'cout', 'coute', 'combien', 'payer', 'honorair'];
+const isSynonymTrigger = (t) => QUESTION_ONLY.some((key) => t.startsWith(key) || key.startsWith(t));
+
 function expandQuery(tokens) {
   const out = new Set(tokens);
   for (const t of tokens) {
@@ -96,8 +103,11 @@ export function buildIndex(passages) {
 }
 
 export function search(index, query, { k1 = 1.4, b = 0.75, limit = 4 } = {}) {
-  const terms = expandQuery(tokenize(query));
+  const original = tokenize(query);
+  const terms = expandQuery(original);
   if (!terms.length || !index.N) return [];
+  // Termes « de contenu » de la question : ni mot vide, ni simple déclencheur de synonymes
+  const contentTerms = new Set(original.filter((t) => !isSynonymTrigger(t)));
   const scored = index.docs.map((d) => {
     let score = 0;
     const matched = [];
@@ -115,7 +125,11 @@ export function search(index, query, { k1 = 1.4, b = 0.75, limit = 4 } = {}) {
       const idf = Math.log(1 + (index.N - n + 0.5) / (n + 0.5));
       score += idf * ((f * (k1 + 1)) / (f + k1 * (1 - b + b * (d.len / index.avgLen))));
     }
-    return { ...d, score, matched };
+    // Si la question a des termes de contenu, au moins l'un d'eux doit figurer dans le passage :
+    // un passage retenu par le seul synonyme d'un mot interrogatif (prix -> tarif) est hors sujet
+    const contentMatched = matched.filter((t) => contentTerms.has(t)).length;
+    if (contentTerms.size > 0 && contentMatched === 0) score = 0;
+    return { ...d, score, matched, contentMatched };
   }).filter((d) => d.score > 0);
   scored.sort((a, b2) => b2.score - a.score);
   return scored.slice(0, limit).map(({ tf, ...rest }) => rest);

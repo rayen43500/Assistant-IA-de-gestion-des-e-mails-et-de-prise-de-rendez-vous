@@ -143,8 +143,24 @@ export const EnterpriseSettingsView: React.FC = () => {
     apiClient.get('/api/integrations/ai-settings').then(({ data }) => {
       setReplyMode(data.autoReplyMode);
       setReplyModeLocked(Boolean(data.lockedByServer));
+      if (typeof data.confidenceThreshold === 'number') setThreshold(data.confidenceThreshold);
     }).catch(() => {});
   }, []);
+
+  // Seuil de confiance du cabinet (0,50 à 0,99), utilisé par le routeur en mode automatique
+  const [threshold, setThreshold] = useState(0.85);
+  const [savedThreshold, setSavedThreshold] = useState<number | null>(null);
+  const saveThreshold = async (value: number) => {
+    if (replyModeLocked || value === savedThreshold) return;
+    try {
+      const { data } = await apiClient.put('/api/integrations/ai-settings', { confidenceThreshold: value });
+      setSavedThreshold(data.confidenceThreshold);
+      setConfidenceThreshold(data.confidenceThreshold);
+      showToast({ title: 'Seuil enregistré', message: `Envoi automatique à partir de ${Math.round(data.confidenceThreshold * 100)} % de confiance.`, type: 'success' });
+    } catch (err: any) {
+      showToast({ title: 'Non enregistré', message: apiErrorMessage(err), type: 'danger' });
+    }
+  };
   const saveReplyMode = async (mode: 'auto' | 'hitl') => {
     if (replyModeLocked || mode === replyMode) return;
     const previous = replyMode;
@@ -510,7 +526,7 @@ export const EnterpriseSettingsView: React.FC = () => {
                 {replyMode === 'hitl' && <CheckCircle2 className="w-4 h-4 text-[#2563EB]" />}
               </div>
               <p className="text-[11px] text-slate-500 leading-relaxed">
-                L’IA prépare chaque réponse (confirmation, créneaux, demande de précision) et réserve les créneaux, mais rien n’est envoyé au patient sans votre validation.
+                L’IA prépare chaque réponse (confirmation, créneaux, demande de précision) et réserve les créneaux, mais rien n’est envoyé au patient sans votre validation, sauf la consigne d’urgence vitale (appel du 190 / 198).
               </p>
             </div>
 
@@ -527,9 +543,30 @@ export const EnterpriseSettingsView: React.FC = () => {
                 {replyMode === 'auto' && <CheckCircle2 className="w-4 h-4 text-[#2563EB]" />}
               </div>
               <p className="text-[11px] text-slate-500 leading-relaxed">
-                E-mail clair (praticien, date, heure) et créneau libre : RDV réservé et confirmé immédiatement. Sinon, l’IA demande la précision manquante. Les autres messages restent à valider.
+                E-mail clair (praticien, date, heure) et créneau libre : RDV réservé et confirmé immédiatement. Sinon, l’IA demande la précision manquante. Une réponse n’est envoyée seule que si la confiance de l’analyse atteint le seuil ci-dessous.
               </p>
             </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl border border-[#E5EAF2]">
+            <label htmlFor="confidence-threshold" className="text-xs font-bold text-[#14213D]">
+              Seuil de confiance pour l’envoi automatique
+            </label>
+            <input
+              id="confidence-threshold"
+              type="range"
+              min={50}
+              max={99}
+              step={1}
+              value={Math.round(threshold * 100)}
+              disabled={replyModeLocked}
+              onChange={(e) => setThreshold(Number(e.target.value) / 100)}
+              onMouseUp={() => saveThreshold(threshold)}
+              onKeyUp={() => saveThreshold(threshold)}
+              onTouchEnd={() => saveThreshold(threshold)}
+              className="flex-1 min-w-[160px] accent-[#2563EB]"
+            />
+            <span className="text-xs font-bold text-[#2563EB] w-12 text-right">{Math.round(threshold * 100)} %</span>
           </div>
 
           {replyModeLocked && (

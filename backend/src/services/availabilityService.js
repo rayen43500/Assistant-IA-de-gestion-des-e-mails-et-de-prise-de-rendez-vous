@@ -70,8 +70,11 @@ export function computeDaySlots({
   now = new Date(),
   advanceNoticeMinutes = 60,
 }) {
-  const dayName = getFrenchDayName(date);
+  const dayName = /^\d{4}-\d{2}-\d{2}$/.test(String(date || '')) ? getFrenchDayName(date) : undefined;
   const base = { date, dayName, slots: [], busyRanges: [], dayConfig: null };
+  if (!dayName) {
+    return { ...base, closed: true, invalidDate: true, reason: 'Date invalide (format attendu : AAAA-MM-JJ).' };
+  }
 
   if (holidays.some(h => date >= h.start && date <= h.end)) {
     return { ...base, closed: true, reason: 'Le praticien est en congé ou indisponible à cette date.' };

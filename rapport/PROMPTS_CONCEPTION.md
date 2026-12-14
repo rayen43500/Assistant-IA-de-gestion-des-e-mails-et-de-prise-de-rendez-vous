@@ -337,14 +337,13 @@ Type : diagramme de composants / de déploiement UML.
   - Prometheus / collecte des métriques / port 9090
   - Grafana / visualisation / port 3000
   - Navigateur / (praticiens, administrateurs)
-  - Gmail, WhatsApp, / Google Calendar
+  - Sources d'e-mails / externes
   - API Google / (OAuth, Gmail, Calendar)
   - Navigateur / (patients, visiteurs)
 
 Liaisons repérées (flèches et libellés) :
   - Backend / Node.js, Express / API REST / port 5000 -> API Google / (OAuth, Gmail, Calendar) : OAuth, FreeBusy, événements, notifications
   - n8n / moteur de workflows / port 5678 -> Backend / Node.js, Express / API REST / port 5000 : REST / JSON
-  - n8n / moteur de workflows / port 5678 -> Gmail, WhatsApp, / Google Calendar : API des services
 
 Voici le code TikZ du schéma actuel, qui fait foi : reproduis exactement les mêmes éléments, liaisons et libellés (traduis-le, n'ajoute rien).
 
@@ -370,7 +369,7 @@ Voici le code TikZ du schéma actuel, qui fait foi : reproduis exactement les m�
   \end{scope}
   %% Externes
   \node[ext] (nav) at (0,2.8) {Navigateur\\(praticiens, administrateurs)};
-  \node[ext] (gext) at (13.2,-6.9) {Gmail, WhatsApp,\\Google Calendar};
+  \node[ext] (gext) at (13.2,-6.9) {Sources d'e-mails\\externes};
   \node[ext] (gapi) at (6.6,2.8) {API Google\\(OAuth, Gmail, Calendar)};
   \node[ext] (pub) at (3.3,2.8) {Navigateur\\(patients, visiteurs)};
   \draw[fl,<->] (back) -- node[lab,right]{OAuth, FreeBusy, événements, notifications} (gapi);
@@ -381,7 +380,7 @@ Voici le code TikZ du schéma actuel, qui fait foi : reproduis exactement les m�
   \draw[fl] (back) -- node[lab,above]{REST / JSON} (ai);
   \draw[fl] (back) -- node[lab,right]{Mongoose} (mongo);
   \draw[fl,<->] (n8n.north west) -- node[lab,sloped,above]{REST / JSON} (back.south east);
-  \draw[fl,<->] (n8n) -- node[lab,right]{API des services} (gext);
+  \draw[fl] (gext) -- node[lab,right]{webhook \texttt{ingest-email}} (n8n);
   \draw[fl] (prom.north east) -- node[lab,sloped,above]{\texttt{GET /metrics}} (back.south west);
   \draw[fl] (graf) -- node[lab,right]{requêtes} (prom);
 \end{tikzpicture}
@@ -1105,6 +1104,7 @@ Type : diagramme d'activité UML (ou schéma de flux) selon le plus lisible.
 
 Éléments présents dans le schéma actuel (boîtes et étiquettes) :
   - Webhook / ingest-email
+  - Déclenchement / manuel (test)
   - Normalisation / de l'e-mail
   - Requête HTTP / POST /api/emails/ingest / (clé interne)
   - Urgence / vitale ?
@@ -1121,8 +1121,10 @@ Voici le code TikZ du schéma actuel, qui fait foi : reproduis exactement les m�
   dec/.style={draw,thick,diamond,aspect=1.9,align=center,inner sep=1pt,fill=gray!10,font=\scriptsize},
   fl/.style={-{Stealth[length=2mm]},thick},
   lab/.style={font=\scriptsize,fill=white,inner sep=1.5pt}]
-  \node[trig] (wh) at (0,0) {Webhook\\\texttt{ingest-email}};
+  \node[trig] (wh) at (0,-0.8) {Webhook\\\texttt{ingest-email}};
+  \node[trig] (man) at (0,0.8) {Déclenchement\\manuel (test)};
   \node[noeud] (norm) at (3.7,0) {Normalisation\\de l'e-mail};
+  \draw[fl] (man) -- (norm);
   \node[noeud] (api) at (7.4,0) {Requête HTTP\\\texttt{POST /api/emails/ingest}\\(clé interne)};
   \node[dec] (urg) at (11.2,0) {Urgence\\vitale ?};
   \node[act] (esc) at (15.0,0.9) {Déclencher\\l'escalade};

@@ -1,6 +1,6 @@
 """
 AI Microservice - Assistant IA pour Cabinets Médicaux & Juridiques (Tunisie 2026)
-Architecture : FastAPI, Deep Learning / Transformers NLP, LLM, RAG & Agent
+Architecture : FastAPI, moteur d'analyse à base de règles (mots-clés FR / AR / EN, expressions régulières)
 """
 
 import re
@@ -8,11 +8,12 @@ import time
 from typing import List, Optional, Dict, Any
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
 app = FastAPI(
     title="AI Cabinet Assistant Microservice",
-    description="Microservice FastAPI pour Classification Deep Learning, RAG et Agent Conversationnel",
+    description="Microservice FastAPI : classification des e-mails par règles, extraction d'entités, détection des urgences",
     version="1.0.0",
 )
 
@@ -23,6 +24,54 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+RULES_ENGINE = "Moteur à base de règles (mots-clés FR / AR / EN)"
+
+# ==========================================
+# 0. MÉTRIQUES PROMETHEUS (GET /metrics)
+# ==========================================
+# Compteurs tenus en mémoire, exposés au format texte de Prometheus, sans dépendance supplémentaire.
+_START_TIME = time.time()
+_REQUESTS: Dict[tuple, int] = {}
+_DURATION_SUM: Dict[tuple, float] = {}
+
+
+@app.middleware("http")
+async def _count_requests(request, call_next):
+    t0 = time.time()
+    response = await call_next(request)
+    route = request.scope.get("route")
+    path = getattr(route, "path", None) or "non_route"
+    key = (request.method, path, str(response.status_code))
+    _REQUESTS[key] = _REQUESTS.get(key, 0) + 1
+    _DURATION_SUM[key] = _DURATION_SUM.get(key, 0.0) + (time.time() - t0)
+    return response
+
+
+def _label(value: str) -> str:
+    return str(value).replace("\\", "\\\\").replace('"', '\\"')
+
+
+@app.get("/metrics", response_class=PlainTextResponse)
+def metrics():
+    lines = [
+        "# HELP ai_http_requests_total Nombre de requêtes HTTP traitées par le service d'analyse.",
+        "# TYPE ai_http_requests_total counter",
+    ]
+    for (method, path, status), count in sorted(_REQUESTS.items()):
+        lines.append(f'ai_http_requests_total{{method="{_label(method)}",route="{_label(path)}",status_code="{status}"}} {count}')
+    lines += [
+        "# HELP ai_http_request_duration_seconds_sum Durée cumulée de traitement des requêtes.",
+        "# TYPE ai_http_request_duration_seconds_sum counter",
+    ]
+    for (method, path, status), total in sorted(_DURATION_SUM.items()):
+        lines.append(f'ai_http_request_duration_seconds_sum{{method="{_label(method)}",route="{_label(path)}",status_code="{status}"}} {total:.6f}')
+    lines += [
+        "# HELP ai_process_start_time_seconds Heure de démarrage du service (secondes depuis l'époque Unix).",
+        "# TYPE ai_process_start_time_seconds gauge",
+        f"ai_process_start_time_seconds {_START_TIME:.0f}",
+    ]
+    return PlainTextResponse("\n".join(lines) + "\n", media_type="text/plain; version=0.0.4; charset=utf-8")
 
 # ==========================================
 # 1. MODÈLES PYDANTIC
@@ -67,6 +116,8 @@ class EvaluationMetricsResponse(BaseModel):
     f1Score: float
     testSampleSize: int
     categories: List[str]
+    engine: str = ""
+    averaging: str = "macro"
 
 
 # ==========================================
@@ -139,7 +190,10 @@ KEYWORDS_EMERGENCY = [
     # Français
     "urgent", "urgence", "douleur aiguë", "poitrine", "inconscient", "sang", 
     "infarctus", "étouffement", "hémorragie", "danger", "perte de connaissance",
-    "samu", "garde à vue", "mandat d'arrêt", "saisie immédiate",
+    "perdu connaissance", "samu", "garde à vue", "mandat d'arrêt", "saisie immédiate",
+    # signes vitaux retenus par l'API (VITAL_EMERGENCY_RE du routeur central)
+    "douleur thoracique", "détresse respiratoire", "difficulté à respirer", "étouffe", "malaise cardiaque",
+    "malaise grave", "avc", "paralysie", "convulsion", "évanoui", "idées suicidaires",
     # Arabe
     "طوارئ", "عاجل", "نزيف", "ألم حاد", "صدر", "إغماء", "خطر", "اسعاف", "مستعجل",
     # Anglais
@@ -210,11 +264,11 @@ def classify_text(subject: str, body: str, clinic_type: str = "MEDICAL"):
         if is_arabic:
             reply = "🚨 تنبيه طارئ: إذا كانت حالتكم تمثل خطراً على الحياة، يرجى الاتصال فوراً بالإسعاف على الرقم 190 أو التوجه لأقرب مستشفى. تم إشعار الفريق الطبي بأعلى أولوية."
         elif is_english:
-            reply = "🚨 EMERGENCY ALERT: If you are experiencing a life-threatening emergency, please call 15/190 or go to the nearest emergency room immediately. Our on-duty medical staff has been alerted with highest priority."
+            reply = "🚨 EMERGENCY ALERT: If you are experiencing a life-threatening emergency, please call the SAMU (190) or Civil Protection (198), or go to the nearest emergency room immediately. Our on-duty medical staff has been alerted with highest priority."
         else:
             reply = (
                 "🚨 ALERTE URGENCE : Si votre état présente un risque vital immédiat, "
-                "contactez sans délai le SAMU au 15 (ou 190) ou rendez-vous au service d'urgences le plus proche. "
+                "contactez sans délai le SAMU (190) ou la Protection civile (198), ou rendez-vous au service d'urgences le plus proche. "
                 "Notre équipe a été notifiée en priorité absolue."
             )
         return "EMERGENCY", 0.98, reply, urgencies_found
@@ -321,9 +375,8 @@ def health_check():
         "service": "FastAPI AI Engine",
         "version": "1.0.0",
         "models": {
-            "intent_classifier": "Transformer-NLP-FineTuned (v2026.1)",
-            "rag_embeddings": "Sentence-Transformers / Tunisian-Clinical-Legal",
-            "llm_engine": "TunisianCabinet-Llama3-FunctionCalling",
+            "intent_classifier": RULES_ENGINE,
+            "entity_extraction": "Expressions régulières (dates, heures, téléphones)",
         },
         "uptime": "OK",
     }
@@ -347,15 +400,17 @@ def classify_email(req: ClassifyRequest):
         extractedEntities=entities,
         isEmergency=(intent == "EMERGENCY"),
         executionTimeMs=exec_time,
-        modelUsed="HuggingFace-Transformers-DistilBERT-MultiClass-tn",
+        modelUsed=RULES_ENGINE,
     )
 
 
 @app.post("/api/ai/rag-query", response_model=RagQueryResponse)
 def rag_search(req: RagQueryRequest):
     """
-    RAG Pipeline : recherche vectorielle sur la base de connaissances du cabinet
-    Garantit que la réponse provient de la base indexée sans hallucination.
+    Point d'accès historique, non utilisé par l'API : l'assistant documentaire du cabinet est servi
+    par le backend (services/ragService.js, recherche BM25 sur les documents du cabinet).
+    Conservé pour la compatibilité des clients externes ; sans documents fournis, il répond à partir
+    de trois documents de démonstration.
     """
     query_lower = req.query.lower()
     
@@ -404,13 +459,34 @@ def evaluate_metrics():
     Critère : objectif de classification supérieur à 90% sur un échantillon de test
     Accuracy, Precision, Recall, F1-score
     """
+    # Valeurs mesurées : le moteur à règles est appliqué aux messages étiquetés manuellement
+    # du jeu de données de train_model.py (aucune valeur fixée à l'avance).
+    from dataset import DATASET
+
+    labels = [label for _, label in DATASET]
+    predicted = [classify_text("", text, "MEDICAL")[0] for text, _ in DATASET]
+    categories = sorted(set(labels))
+    precisions, recalls, f1s = [], [], []
+    for c in categories:
+        tp = sum(1 for y, p in zip(labels, predicted) if y == c and p == c)
+        fp = sum(1 for y, p in zip(labels, predicted) if y != c and p == c)
+        fn = sum(1 for y, p in zip(labels, predicted) if y == c and p != c)
+        prec = tp / (tp + fp) if tp + fp else 0.0
+        rec = tp / (tp + fn) if tp + fn else 0.0
+        precisions.append(prec)
+        recalls.append(rec)
+        f1s.append(2 * prec * rec / (prec + rec) if prec + rec else 0.0)
+    accuracy = sum(1 for y, p in zip(labels, predicted) if y == p) / len(labels)
+
     return EvaluationMetricsResponse(
-        accuracy=0.942,
-        precision=0.938,
-        recall=0.945,
-        f1Score=0.941,
-        testSampleSize=500,
-        categories=["APPOINTMENT", "PRICING", "EMERGENCY", "ADMINISTRATIVE", "SPAM"],
+        accuracy=round(accuracy, 3),
+        precision=round(sum(precisions) / len(categories), 3),
+        recall=round(sum(recalls) / len(categories), 3),
+        f1Score=round(sum(f1s) / len(categories), 3),
+        testSampleSize=len(labels),
+        categories=categories,
+        engine=RULES_ENGINE,
+        averaging="macro",
     )
 
 

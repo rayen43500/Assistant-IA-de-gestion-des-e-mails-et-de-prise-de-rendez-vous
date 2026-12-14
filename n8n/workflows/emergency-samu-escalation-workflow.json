@@ -33,7 +33,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ type: 'EMERGENCY', message: '🚨 URGENCE : message de ' + ($json.body.patient?.name || $json.body.patient?.email || 'patient') + ' — ' + ($json.body.subject || '') + ' — ' + ($json.body.excerpt || '') }) }}",
+        "jsonBody": "={{ JSON.stringify({ type: 'EMERGENCY', emailId: $json.body.emailId, message: '🚨 URGENCE : message de ' + ($json.body.patient?.name || $json.body.patient?.email || 'patient') + ' — ' + ($json.body.subject || '') + ' — ' + ($json.body.excerpt || '') }) }}",
         "options": {
           "timeout": 30000
         }

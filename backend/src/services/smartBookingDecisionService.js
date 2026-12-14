@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import Appointment from '../models/Appointment.js';
 import Doctor from '../models/Doctor.js';
+import { withSlotLock } from './slotLock.js';
 import {
   loadPractitionerDay,
   checkTimeInDay,
@@ -426,8 +427,13 @@ export async function evaluateBookingRequest({
     let conflict = false;
     if (!dryRun && dbConnected && mongoose.isValidObjectId(String(doctorId)) && mongoose.isValidObjectId(String(clinicId || ''))) {
       try {
-        createdAppointment = (await Appointment.create(aptPayload)).toObject();
-        persisted = true;
+        // Revérification et création sous verrou : le créneau a pu être pris depuis le calcul de la journée
+        await withSlotLock(doctorId, date, async () => {
+          const taken = await Appointment.exists({ doctorId, date, 'timeSlot.start': time, status: { $in: ['SCHEDULED', 'CONFIRMED'] } });
+          if (taken) { conflict = true; return; }
+          createdAppointment = (await Appointment.create(aptPayload)).toObject();
+          persisted = true;
+        });
       } catch (err) {
         if (err.code === 11000) conflict = true; // réservé entre-temps (index unique anti double-booking)
         else console.warn('[SmartBooking] Échec création RDV:', err.message);

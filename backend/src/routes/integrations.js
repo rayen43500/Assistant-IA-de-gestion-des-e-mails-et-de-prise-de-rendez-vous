@@ -6,7 +6,9 @@ import Integration from '../models/Integration.js';
 import Doctor from '../models/Doctor.js';
 import Clinic from '../models/Clinic.js';
 import { protect, authorize } from '../middleware/auth.js';
-import { encryptData } from '../services/cryptoService.js';
+import { encryptData, decryptData } from '../services/cryptoService.js';
+import { verifyWhatsAppCredentials, sendWhatsAppText } from '../services/whatsappService.js';
+import Email from '../models/Email.js';
 import {
   GOOGLE_SCOPES,
   getGoogleClientCredentials,
@@ -56,6 +58,42 @@ setInterval(() => {
  */
 // Boîte centrale unique du cabinet : configuration réservée à l'administration de la plateforme
 const CENTRAL_MAILBOX_ADMINS = ['ADMIN', 'SUPER_ADMIN'];
+
+/**
+ * Enregistre l'intégration WhatsApp du cabinet. Les identifiants (numéro, identifiant du numéro chez
+ * Meta, jeton d'accès) sont chiffrés ; l'état CONNECTED n'est attribué qu'après validation par l'API
+ * WhatsApp Cloud de Meta, sinon l'intégration reste PENDING.
+ */
+async function saveWhatsAppIntegration(req, { phoneNumber, phoneNumberId, accessToken }) {
+  let doctor = await Doctor.findOne({ userId: req.user._id });
+  if (!doctor) doctor = await Doctor.findOne({ tenantId: req.clinicId });
+  if (!doctor) return { notFound: true };
+
+  const verification = await verifyWhatsAppCredentials({ phoneNumberId, accessToken });
+  const integration = await Integration.findOneAndUpdate(
+    { doctorId: doctor._id, provider: 'WHATSAPP' },
+    {
+      tenantId: req.clinicId,
+      doctorId: doctor._id,
+      provider: 'WHATSAPP',
+      providerAccountEmail: phoneNumber,
+      encryptedCredentialReference: encryptData({ phoneNumber, phoneNumberId: phoneNumberId || null, accessToken: accessToken || null }),
+      connectionStatus: verification.ok ? 'CONNECTED' : 'PENDING',
+      syncStatus: verification.ok ? 'ACTIVE' : 'PAUSED',
+      lastSyncAt: new Date(),
+    },
+    { upsert: true, new: true }
+  );
+  return { doctor, integration, verification };
+}
+
+function whatsappVerificationMessage(verification) {
+  if (verification.ok) return `WhatsApp Business vérifié auprès de Meta (${verification.displayPhoneNumber || 'numéro validé'}).`;
+  if (verification.reason === 'MISSING_CREDENTIALS') {
+    return 'Numéro enregistré, en attente de vérification : renseignez l\'identifiant du numéro (Phone Number ID) et le jeton d\'accès Meta.';
+  }
+  return `Numéro enregistré mais refusé par Meta : ${verification.reason}`;
+}
 
 router.get('/google/config', protect, authorize(...CENTRAL_MAILBOX_ADMINS), async (req, res) => {
   try {
@@ -196,33 +234,24 @@ router.post('/whatsapp/config', protect, authorize(...CENTRAL_MAILBOX_ADMINS), a
     };
     await clinic.save();
 
-    // Mettre à jour l'intégration du médecin
-    let doctor = await Doctor.findOne({ userId: req.user._id });
-    if (!doctor) doctor = await Doctor.findOne({ tenantId: req.clinicId });
-    if (doctor) {
-      doctor.phone = phoneNumber.trim();
-      await doctor.save();
-
-      await Integration.findOneAndUpdate(
-        { doctorId: doctor._id, provider: 'WHATSAPP' },
-        {
-          tenantId: req.clinicId,
-          doctorId: doctor._id,
-          provider: 'WHATSAPP',
-          providerAccountEmail: phoneNumber.trim(),
-          connectionStatus: 'CONNECTED',
-          syncStatus: 'ACTIVE',
-          lastSyncAt: new Date(),
-          encryptedCredentialReference: encryptedToken
-        },
-        { upsert: true, new: true }
-      );
+    // Intégration : CONNECTED uniquement si Meta valide le numéro et le jeton
+    let accessToken = metaAccessToken?.trim() || null;
+    if (!accessToken && existingToken) {
+      try { accessToken = decryptData(existingToken); } catch { accessToken = null; }
     }
+    const saved = await saveWhatsAppIntegration(req, {
+      phoneNumber: phoneNumber.trim(),
+      phoneNumberId: phoneNumberId?.trim() || null,
+      accessToken,
+    });
+    const verification = saved.verification || { ok: false, reason: 'MISSING_CREDENTIALS' };
 
     return res.json({
       success: true,
-      message: 'Configuration WhatsApp Business enregistrée avec succès.',
-      isConfigured: true
+      isConfigured: true,
+      connected: verification.ok,
+      status: verification.ok ? 'CONNECTED' : 'PENDING',
+      message: `Configuration WhatsApp Business enregistrée. ${whatsappVerificationMessage(verification)}`,
     });
   } catch (error) {
     res.status(500).json({ message: 'Erreur enregistrement config WhatsApp', error: error.message });
@@ -621,17 +650,51 @@ router.delete('/google/disconnect', protect, authorize(...CENTRAL_MAILBOX_ADMINS
  *  - auto : confirmations, demandes de précision et propositions de créneaux envoyées automatiquement
  *  - hitl : toutes les réponses restent en brouillon jusqu'à validation humaine
  */
-router.get('/ai-settings', protect, async (req, res) => {
-  const cfg = readLocalIntegrationsConfig();
+/*
+ * Mode de réponse de l'assistant, propre à chaque cabinet (Clinic.aiSettings) :
+ *   « auto » = SEMI_AUTONOMOUS (envoi automatique si la confiance atteint le seuil du cabinet),
+ *   « hitl » = HUMAN_IN_THE_LOOP (toute réponse attend la validation du praticien ; défaut du cahier des charges).
+ * AUTO_REPLY_MODE=hitl côté serveur impose la validation humaine à tous les cabinets.
+ */
+const AUTONOMY_LEVELS = ['HUMAN_IN_THE_LOOP', 'SEMI_AUTONOMOUS', 'FULL_AUTONOMOUS'];
+const aiSettingsView = (aiSettings = {}) => {
   const envForced = process.env.AUTO_REPLY_MODE === 'hitl';
-  res.json({ autoReplyMode: envForced ? 'hitl' : (cfg.autoReplyMode || 'auto'), lockedByServer: envForced });
+  const autonomyLevel = aiSettings.autonomyLevel || 'HUMAN_IN_THE_LOOP';
+  return {
+    autoReplyMode: envForced || autonomyLevel === 'HUMAN_IN_THE_LOOP' ? 'hitl' : 'auto',
+    autonomyLevel,
+    confidenceThreshold: typeof aiSettings.confidenceThreshold === 'number' ? aiSettings.confidenceThreshold : 0.85,
+    lockedByServer: envForced,
+  };
+};
+
+router.get('/ai-settings', protect, async (req, res) => {
+  const clinic = req.clinicId && /^[0-9a-f]{24}$/i.test(String(req.clinicId))
+    ? await Clinic.findById(req.clinicId).select('aiSettings').lean()
+    : null;
+  res.json(aiSettingsView(clinic?.aiSettings));
 });
 
 router.put('/ai-settings', protect, authorize('PRATICIEN', 'ADMIN', 'SUPER_ADMIN'), async (req, res) => {
-  const mode = req.body?.autoReplyMode;
-  if (!['auto', 'hitl'].includes(mode)) return res.status(400).json({ message: 'Mode invalide (auto ou hitl).' });
-  writeLocalIntegrationsConfig({ autoReplyMode: mode });
-  res.json({ autoReplyMode: mode, lockedByServer: process.env.AUTO_REPLY_MODE === 'hitl' });
+  const { autoReplyMode, autonomyLevel, confidenceThreshold } = req.body || {};
+  const update = {};
+  if (autoReplyMode !== undefined) {
+    if (!['auto', 'hitl'].includes(autoReplyMode)) return res.status(400).json({ message: 'Mode invalide (auto ou hitl).' });
+    update['aiSettings.autonomyLevel'] = autoReplyMode === 'auto' ? 'SEMI_AUTONOMOUS' : 'HUMAN_IN_THE_LOOP';
+  }
+  if (autonomyLevel !== undefined) {
+    if (!AUTONOMY_LEVELS.includes(autonomyLevel)) return res.status(400).json({ message: 'Niveau d\'autonomie invalide.' });
+    update['aiSettings.autonomyLevel'] = autonomyLevel;
+  }
+  if (confidenceThreshold !== undefined) {
+    const t = Number(confidenceThreshold);
+    if (!(t >= 0.5 && t <= 0.99)) return res.status(400).json({ message: 'Seuil de confiance invalide (entre 0,50 et 0,99).' });
+    update['aiSettings.confidenceThreshold'] = t;
+  }
+  if (!Object.keys(update).length) return res.status(400).json({ message: 'Aucun réglage à modifier.' });
+  const clinic = await Clinic.findByIdAndUpdate(req.clinicId, { $set: update }, { new: true }).select('aiSettings').lean();
+  if (!clinic) return res.status(404).json({ message: 'Cabinet introuvable.' });
+  res.json(aiSettingsView(clinic.aiSettings));
 });
 
 /**
@@ -696,48 +759,27 @@ router.get('/whatsapp/status', protect, authorize('PRATICIEN', 'ADMIN', 'SUPER_A
  */
 router.post('/whatsapp/connect', protect, authorize(...CENTRAL_MAILBOX_ADMINS), async (req, res) => {
   try {
-    const { phoneNumber, metaAccountId, webhookSecret } = req.body;
+    const { phoneNumber, phoneNumberId, accessToken, metaAccessToken } = req.body || {};
 
-    if (!phoneNumber) {
+    if (!phoneNumber || typeof phoneNumber !== 'string') {
       return res.status(400).json({ message: 'Numéro de téléphone WhatsApp requis (ex: +216 98 123 456).' });
     }
 
-    let doctor = await Doctor.findOne({ userId: req.user._id });
-    if (!doctor) {
-      doctor = await Doctor.findOne({ tenantId: req.clinicId });
-    }
-
-    if (!doctor) {
+    const saved = await saveWhatsAppIntegration(req, {
+      phoneNumber: phoneNumber.trim(),
+      phoneNumberId: typeof phoneNumberId === 'string' ? phoneNumberId.trim() : null,
+      accessToken: String(accessToken || metaAccessToken || '').trim() || null,
+    });
+    if (saved.notFound) {
       return res.status(404).json({ message: 'Profil praticien introuvable.' });
     }
 
-    const encryptedCredentials = encryptData({
-      phoneNumber,
-      metaAccountId: metaAccountId || 'meta_wa_act_default',
-      webhookSecret: webhookSecret || 'secret_wa_meta',
-      connectedAt: new Date()
-    });
-
-    await Integration.findOneAndUpdate(
-      { doctorId: doctor._id, provider: 'WHATSAPP' },
-      {
-        tenantId: req.clinicId,
-        doctorId: doctor._id,
-        provider: 'WHATSAPP',
-        providerAccountEmail: phoneNumber,
-        encryptedCredentialReference: encryptedCredentials,
-        connectionStatus: 'CONNECTED',
-        syncStatus: 'ACTIVE',
-        lastSyncAt: new Date()
-      },
-      { upsert: true, new: true }
-    );
-
     res.json({
       success: true,
-      connected: true,
+      connected: saved.verification.ok,
+      status: saved.verification.ok ? 'CONNECTED' : 'PENDING',
       phoneNumber,
-      message: 'WhatsApp Business connecté avec succès aux rappels automatisés 24h.'
+      message: whatsappVerificationMessage(saved.verification),
     });
   } catch (error) {
     res.status(500).json({ message: 'Erreur lors de la connexion WhatsApp', error: error.message });
@@ -783,18 +825,44 @@ router.delete('/whatsapp/disconnect', protect, authorize(...CENTRAL_MAILBOX_ADMI
  */
 router.post('/whatsapp/send-notification', internalOnly, async (req, res) => {
   try {
-    const { recipient, message, template } = req.body || {};
-    const fileCfg = readLocalIntegrationsConfig();
-    const docPhone = fileCfg.whatsapp?.phoneNumber || '+216 98 111 222';
+    const { recipient, message, emailId, clinicId: bodyClinicId } = req.body || {};
+    if (!message || typeof message !== 'string') {
+      return res.status(400).json({ success: false, delivered: false, message: 'Texte du message requis.' });
+    }
 
-    return res.json({
-      success: true,
-      delivered: true,
-      channel: 'WhatsApp Cloud API / SMS Prioritaire',
-      recipient: recipient || docPhone,
-      messagePreview: (message || template || 'Notification automatique MediLawAI').slice(0, 120),
+    // Cabinet concerné : celui de l'e-mail d'urgence (emailId), sinon celui indiqué
+    let clinicId = /^[0-9a-f]{24}$/i.test(String(bodyClinicId || '')) ? bodyClinicId : null;
+    if (/^[0-9a-f]{24}$/i.test(String(emailId || ''))) {
+      const email = await Email.findById(emailId).select('clinicId').lean();
+      if (email?.clinicId) clinicId = email.clinicId;
+    }
+    if (!clinicId) {
+      return res.status(400).json({ success: false, delivered: false, reason: 'UNKNOWN_CLINIC', message: 'Cabinet introuvable (emailId ou clinicId requis).' });
+    }
+
+    const clinic = await Clinic.findById(clinicId).select('aiSettings phone').lean();
+    const integration = await Integration.findOne({ tenantId: clinicId, provider: 'WHATSAPP', connectionStatus: 'CONNECTED' });
+    if (!integration) {
+      return res.status(503).json({ success: false, delivered: false, reason: 'WHATSAPP_NOT_CONNECTED', message: 'Aucun compte WhatsApp Business vérifié pour ce cabinet.' });
+    }
+    let creds = {};
+    try { creds = decryptData(integration.encryptedCredentialReference, true) || {}; } catch { creds = {}; }
+
+    // Numéro d'escalade des urgences, sinon téléphone d'astreinte du cabinet (Paramètres > Général)
+    const to = recipient || clinic?.aiSettings?.emergencyEscalationPhone || clinic?.phone;
+    if (!to) {
+      return res.status(400).json({ success: false, delivered: false, reason: 'NO_ESCALATION_PHONE', message: 'Aucun numéro d\'escalade des urgences dans les paramètres du cabinet.' });
+    }
+
+    const result = await sendWhatsAppText({ phoneNumberId: creds.phoneNumberId, accessToken: creds.accessToken, to, text: message });
+    return res.status(result.sent ? 200 : 502).json({
+      success: result.sent,
+      delivered: result.sent,
+      channel: 'WHATSAPP_CLOUD_API',
+      recipient: to,
+      messageId: result.messageId || null,
+      reason: result.reason || null,
       timestamp: new Date().toISOString(),
-      status: 'DELIVERED'
     });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });

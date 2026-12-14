@@ -4,9 +4,13 @@ const ALGORITHM = 'aes-256-gcm';
 const IV_LENGTH = 16;
 const AUTH_TAG_LENGTH = 16;
 
+// En production, la clé doit être fournie par l'environnement : pas de valeur par défaut connue
+if (process.env.NODE_ENV === 'production' && !process.env.ENCRYPTION_MASTER_KEY) {
+  throw new Error('ENCRYPTION_MASTER_KEY doit être défini en production.');
+}
+
 /**
- * Obtenir la clé secrète de chiffrement depuis les variables d'environnement
- * ou fallback déterministe sécurisé pour l'environnement de développement.
+ * Clé de chiffrement dérivée de ENCRYPTION_MASTER_KEY (valeur de repli réservée au développement local).
  */
 function getEncryptionKey() {
   const secret = process.env.ENCRYPTION_MASTER_KEY || 'medilawai_master_encryption_key_32bytes_sec!';

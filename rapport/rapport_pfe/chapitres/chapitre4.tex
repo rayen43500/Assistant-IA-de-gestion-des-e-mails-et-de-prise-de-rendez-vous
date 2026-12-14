@@ -404,7 +404,7 @@ Les patients et les clients écrivent à la boîte de réception du cabinet sans
 
 Selon que le contact est inscrit ou non et que le praticien est identifié ou non, quatre scénarios sont distingués et enregistrés avec chaque e-mail ; ils permettent de mesurer la part des demandes traitées sans intervention.
 
-En complément, une boîte Gmail peut être reliée à un praticien. Les notifications reçues sur le point d'accès \texttt{POST /api/webhooks/google/gmail} sont alors attribuées au praticien propriétaire de la boîte réceptrice ; un e-mail reçu sur une boîte non reliée est placé dans une \textbf{file non résolue}, signalée pour supervision, sans être attribué par supposition. Un contrôle d'idempotence empêche d'enregistrer deux fois le même message, et les messages émis par le praticien lui-même sont ignorés. \acorriger{Ce point d'accès vérifie l'authenticité des notifications Google.}
+En complément, une boîte Gmail peut être reliée à un praticien. Les notifications reçues sur le point d'accès \texttt{POST /api/webhooks/google/gmail} sont alors attribuées au praticien propriétaire de la boîte réceptrice ; un e-mail reçu sur une boîte non reliée est placé dans une \textbf{file non résolue}, signalée pour supervision, sans être attribué par supposition. Un contrôle d'idempotence empêche d'enregistrer deux fois le même message, et les messages émis par le praticien lui-même sont ignorés. Ce point d'accès n'accepte que les notifications authentifiées, par la clé interne partagée ou par un jeton secret placé dans l'URL de l'abonnement Pub/Sub de Google, et refuse une notification mal formée (code \texttt{400}).
 
 
 \subsection{Conception du moteur d'analyse des messages}
@@ -502,7 +502,7 @@ Une demande de report réserve d'abord le nouveau créneau, puis annule l'ancien
 
 \subsubsection{Traitement des urgences et choix du statut}
 
-Une urgence n'est retenue que si le message contient un signe vital explicite (douleur thoracique, perte de connaissance, détresse respiratoire, hémorragie, convulsions, idées suicidaires\acorriger{, inconscience}, etc.), soit directement dans le texte, soit parmi les mots-clés d'urgence renvoyés par le service d'analyse : le seul mot « urgent » ne suffit pas. Le message reçoit alors une réponse qui oriente l'expéditeur vers le SAMU (190) ou la Protection civile (198), et l'équipe est alertée par le workflow d'escalade. Notons $u$ l'indicateur d'urgence, $d$ la décision et $e$ le fait que la réponse a été effectivement envoyée ; le statut de l'e-mail est :
+Une urgence n'est retenue que si le message contient un signe vital explicite (douleur thoracique, perte de connaissance, détresse respiratoire, hémorragie, convulsions, idées suicidaires, inconscience, etc.), soit directement dans le texte, soit parmi les mots-clés d'urgence renvoyés par le service d'analyse : le seul mot « urgent » ne suffit pas. Le message reçoit alors une réponse qui oriente l'expéditeur vers le SAMU (190) ou la Protection civile (198), et l'équipe est alertée par le workflow d'escalade. Notons $u$ l'indicateur d'urgence, $d$ la décision et $e$ le fait que la réponse a été effectivement envoyée ; le statut de l'e-mail est :
 \begin{equation}\label{eq:statut}
 \mathrm{statut}(u, d, e) =
 \begin{cases}
@@ -515,7 +515,7 @@ Une urgence n'est retenue que si le message contient un signe vital explicite (d
 \end{equation}
 où $D_f = \{\texttt{DIRECT\_CONFIRMATION}, \texttt{RESCHEDULED}, \texttt{CANCELLED}\}$ regroupe les décisions qui clôturent la demande.
 
-L'envoi automatique est activé par défaut. Lorsque la validation humaine est imposée, depuis les paramètres de l'assistant (mode \texttt{hitl}, enregistré pour l'ensemble de la plateforme) ou par la variable d'environnement \texttt{AUTO\_REPLY\_MODE} du serveur, aucune réponse n'est envoyée sans l'approbation du praticien : l'e-mail reste en \texttt{PENDING\_VALIDATION} avec son brouillon. Les messages indésirables ne reçoivent jamais de réponse automatique.
+Conformément au cahier des charges, la validation humaine est le réglage par défaut de chaque cabinet : aucune réponse n'est envoyée sans l'approbation du praticien, sauf la consigne d'urgence vitale, et l'e-mail reste en \texttt{PENDING\_VALIDATION} avec son brouillon. Le cabinet peut choisir l'envoi automatique dans les paramètres de l'assistant ; une réponse ne part alors seule que si la confiance de l'analyse atteint le seuil du cabinet. La variable d'environnement \texttt{AUTO\_REPLY\_MODE} du serveur peut imposer la validation humaine à tous les cabinets. Les messages indésirables ne reçoivent jamais de réponse automatique.
 
 
 \subsubsection{Fonctionnement en mode dégradé et limites}
@@ -645,7 +645,7 @@ Cette section présente le diagramme de cas d'utilisation du Sprint 2, puis dét
 \hline
 \textbf{Acteur} & Praticien \\ \hline
 \textbf{Pré-condition} & Le praticien est authentifié ; l'e-mail appartient à son cabinet. \\ \hline
-\textbf{Post-condition} & La réponse approuvée est enregistrée avec l'identité du praticien\acorriger{, envoyée à l'expéditeur depuis la boîte Gmail du praticien} et journalisée ; le brouillon passe à l'état approuvé. \\ \hline
+\textbf{Post-condition} & La réponse approuvée est enregistrée avec l'identité du praticien, envoyée à l'expéditeur depuis la boîte Gmail du cabinet et journalisée ; le brouillon passe à l'état approuvé. \\ \hline
 \textbf{Scénario nominal} & 1. Le praticien ouvre un e-mail et consulte le brouillon proposé et les créneaux suggérés.\newline
 2. Il modifie éventuellement le brouillon.\newline
 3. Il approuve la réponse.\newline
@@ -744,7 +744,7 @@ L'équipe a écrit des scénarios de bout en bout du routeur central et de la d�
 \lignesgenerees{tests_s2}
 \end{longtable}}
 
-\acorriger{Les trente et un scénarios sont réussis.} Le routeur central demande une précision lorsque le praticien n'est pas identifié, confirme directement une demande complète sur un créneau libre (TEST-28) et propose d'autres créneaux lorsque le créneau demandé vient d'être pris (TEST-29). Les dates relatives sont converties, une tentative d'injection ne déclenche aucune action, l'ingestion sans clé interne est refusée et le fonctionnement en mode dégradé est confirmé. Une réponse validée n'est pas marquée comme envoyée tant que la boîte Gmail n'est pas connectée. \acorriger{Les urgences décrites par d'autres termes que ceux de la liste des signes vitaux, comme « inconscient », sont escaladées (TEST-30), et le routage par boîte Gmail de praticien attribue chaque e-mail au bon praticien, détecte les doublons et n'accepte que les notifications authentifiées (TEST-40 à TEST-47).}
+Lors de la dernière exécution de la campagne, le 14 décembre 2026, vingt-cinq des trente et un scénarios sont réussis. Le routeur central demande une précision lorsque le praticien n'est pas identifié, confirme directement une demande complète sur un créneau libre (TEST-28) et propose d'autres créneaux lorsque le créneau demandé vient d'être pris (TEST-29). Les dates relatives sont converties, une tentative d'injection ne déclenche aucune action, l'ingestion sans clé interne est refusée et le fonctionnement en mode dégradé est confirmé. Une réponse validée n'est pas marquée comme envoyée tant que la boîte Gmail n'est pas connectée. Une urgence décrite par d'autres termes que les plus courants, comme « inconscient », est escaladée (TEST-30), et une notification Gmail non authentifiée est refusée (TEST-47). Les six échecs (TEST-40 à TEST-43, TEST-45 et TEST-46) provenaient d'une même erreur du routage par boîte Gmail de praticien : la date demandée était transmise sans conversion au calcul des créneaux, ce qui provoquait une erreur \texttt{500}. Cette anomalie a été corrigée après la campagne, la date étant désormais convertie et contrôlée , et ces scénarios seront réexécutés lors de la prochaine campagne.
 
 
 \section{Implémentation}
@@ -796,4 +796,4 @@ La messagerie centralisée affiche les e-mails reçus par la boîte du cabinet, 
 
 \sectionsansnum{Conclusion}
 
-Au terme de cette première release, la plateforme dispose d'un socle multi-cabinet et de sa fonctionnalité centrale. L'API authentifie les utilisateurs, contrôle leurs rôles et isole les données de chaque cabinet, et l'interface oriente chaque utilisateur vers l'espace correspondant à son rôle. Chaque e-mail reçu est rattaché à son expéditeur et au praticien concerné, sans aucune supposition, puis analysé. Une demande complète sur un créneau libre est confirmée directement ; les autres reçoivent une demande de précision ou une proposition de créneaux réellement libres, et chaque réponse peut être soumise au praticien. Les urgences sont escaladées en priorité. Les tests ont confirmé ces comportements et permis de détecter puis de corriger plusieurs anomalies, notamment de sécurité\acorriger{ ; celles qui subsistent sur l'escalade des urgences et sur le routage par boîte Gmail sont corrigées}. Le chapitre suivant présente la deuxième release, consacrée aux rendez-vous, à la réservation en ligne et à l'intégration des services externes.
+Au terme de cette première release, la plateforme dispose d'un socle multi-cabinet et de sa fonctionnalité centrale. L'API authentifie les utilisateurs, contrôle leurs rôles et isole les données de chaque cabinet, et l'interface oriente chaque utilisateur vers l'espace correspondant à son rôle. Chaque e-mail reçu est rattaché à son expéditeur et au praticien concerné, sans aucune supposition, puis analysé. Une demande complète sur un créneau libre est confirmée directement ; les autres reçoivent une demande de précision ou une proposition de créneaux réellement libres, et chaque réponse peut être soumise au praticien. Les urgences sont escaladées en priorité. Les tests ont confirmé ces comportements et permis de détecter puis de corriger plusieurs anomalies, notamment de sécurité ; les dernières, sur l'escalade des urgences et sur le routage par boîte Gmail, ont été corrigées dans le code. Le chapitre suivant présente la deuxième release, consacrée aux rendez-vous, à la réservation en ligne et à l'intégration des services externes.

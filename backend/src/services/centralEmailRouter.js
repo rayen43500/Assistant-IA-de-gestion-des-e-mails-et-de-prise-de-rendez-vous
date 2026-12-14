@@ -19,7 +19,7 @@ import {
   parseReasonFromText,
 } from './smartBookingDecisionService.js';
 import { sendGmailMessage, buildReplySubject } from './gmailSenderService.js';
-import { getCentralMailboxAddresses, readIntegrationsConfig } from './googleAuthService.js';
+import { getCentralMailboxAddresses } from './googleAuthService.js';
 import { notifyN8n, N8N_EVENTS } from './n8nNotifier.js';
 
 /**
@@ -111,7 +111,7 @@ export function detectLanguage(text = '') {
 }
 
 // Urgence vitale uniquement (un « RDV urgent » n'est PAS une urgence vitale)
-const VITAL_EMERGENCY_RE = /douleur(s)? (thoracique|a la poitrine|dans la poitrine)|poitrine serree|infarctus|\bavc\b|paralysie|perte de connaissance|evanoui|ne respire|difficulte(s)? a respirer|detresse respiratoire|etouffe|hemorragie|saigne(ment)? abondant|convulsion|\bsamu\b|idees? suicidaires|suicide|chest pain|can'?t breathe|unconscious/;
+const VITAL_EMERGENCY_RE = /douleur(s)? (thoracique|a la poitrine|dans la poitrine)|poitrine serree|infarctus|\bavc\b|paralysie|perte de connaissance|perdu connaissance|perd connaissance|sans connaissance|inconscient|evanoui|ne respire|difficulte(s)? a respirer|detresse respiratoire|etouffe|hemorragie|saigne(ment)? abondant|convulsion|\bsamu\b|idees? suicidaires|suicide|chest pain|can'?t breathe|unconscious/;
 
 const APPOINTMENT_RE = /rendez[- ]vous|\brdv\b|consultation|creneau|disponibilit|\bvoir le (dr|docteur|medecin)|appointment|prendre (un )?rdv|reserver|reservation|controle|visite/;
 const CANCEL_RE = /\bannul|\bcancel|ne (pourrai|pourrais|peux) (pas|plus) venir|empechement|desister|supprimer (mon|le) (rdv|rendez)/;
@@ -151,6 +151,36 @@ async function resolveDefaultTenantId() {
     } catch {}
   }
   return DEFAULT_TENANT_ID;
+}
+
+/** Réglages de l'assistant du cabinet (valeurs par défaut du cahier des charges si absents) */
+async function loadClinicAiSettings(tenantId) {
+  if (isDbConnected() && mongoose.isValidObjectId(String(tenantId || ''))) {
+    try {
+      const clinic = await Clinic.findById(tenantId).select('aiSettings').lean();
+      if (clinic?.aiSettings) return clinic.aiSettings;
+    } catch {}
+  }
+  return { autonomyLevel: 'HUMAN_IN_THE_LOOP', confidenceThreshold: 0.85 };
+}
+
+/**
+ * Envoi automatique autorisé par le cabinet ?
+ *  - HUMAN_IN_THE_LOOP (défaut) : tout passe par la validation du praticien, sauf la consigne
+ *    d'urgence vitale (appel du 190 / 198), qui ne contient aucun avis médical et ne doit pas attendre ;
+ *  - SEMI_AUTONOMOUS : envoi si la confiance de l'analyse atteint le seuil du cabinet ;
+ *  - FULL_AUTONOMOUS : envoi de toute réponse envoyable.
+ * @returns {{ allowed: boolean, reason?: string }}
+ */
+export function applyAutonomyPolicy({ aiSettings = {}, decision, confidence }) {
+  if (decision === 'EMERGENCY') return { allowed: true };
+  const level = aiSettings.autonomyLevel || 'HUMAN_IN_THE_LOOP';
+  const threshold = typeof aiSettings.confidenceThreshold === 'number' ? aiSettings.confidenceThreshold : 0.85;
+  if (level === 'FULL_AUTONOMOUS') return { allowed: true };
+  if (level === 'SEMI_AUTONOMOUS') {
+    return (Number(confidence) || 0) >= threshold ? { allowed: true } : { allowed: false, reason: 'BELOW_CONFIDENCE_THRESHOLD' };
+  }
+  return { allowed: false, reason: 'CLINIC_HUMAN_IN_THE_LOOP' };
 }
 
 async function loadActiveDoctors() {
@@ -438,7 +468,8 @@ export async function processIncomingEmail({
   }
 
   const stableThreadId = threadId || gmailMessageId || `thread-${Date.now()}`;
-  const autoSendEnabled = autoSend && process.env.AUTO_REPLY_MODE !== 'hitl' && readIntegrationsConfig().autoReplyMode !== 'hitl';
+  // Verrou serveur global ; le réglage propre au cabinet est appliqué à l'étape 7 (applyAutonomyPolicy)
+  const autoSendEnabled = autoSend && process.env.AUTO_REPLY_MODE !== 'hitl';
 
   // ─── Étape 2 : contact ───────────────────────────────────────────────────
   const contact = await identifyContact(cleanSender, senderName);
@@ -525,7 +556,7 @@ export async function processIncomingEmail({
   if (intent === 'RESCHEDULE') intent = 'APPOINTMENT';
 
   // L'IA seule (mot « urgent », numéro « 190 »…) ne suffit pas : il faut un signe vital explicite
-  const VITAL_AI_KEYWORDS = ['infarctus', 'avc', 'paralysie', 'perte de connaissance', 'étouffement', 'hémorragie', 'détresse respiratoire', 'malaise grave', 'douleur thoracique'];
+  const VITAL_AI_KEYWORDS = ['infarctus', 'avc', 'paralysie', 'perte de connaissance', 'perdu connaissance', 'inconscient', 'étouffement', 'hémorragie', 'détresse respiratoire', 'malaise grave', 'douleur thoracique'];
   const isEmergency = VITAL_EMERGENCY_RE.test(normalized)
     || (aiResult.intent === 'EMERGENCY' && !aiResult.isFallback && (aiResult.urgencyKeywords || []).some(k => VITAL_AI_KEYWORDS.includes(k)));
   if (isEmergency) intent = 'EMERGENCY';
@@ -639,8 +670,17 @@ export async function processIncomingEmail({
 
   if (intent === 'SPAM') shouldAutoSend = false;
 
+  // Politique du cabinet (Paramètres > Assistant) : niveau d'autonomie et seuil de confiance
+  const policy = applyAutonomyPolicy({
+    aiSettings: await loadClinicAiSettings(tenantId),
+    decision,
+    confidence: aiResult.confidence,
+  });
+  const blockedByPolicy = shouldAutoSend && !policy.allowed;
+  if (blockedByPolicy) shouldAutoSend = false;
+
   // ─── Étape 7 : envoi (ou brouillon HITL) ─────────────────────────────────
-  let sendResult = { sent: false, reason: autoSendEnabled ? 'NOT_AUTO_SENDABLE' : 'HITL_MODE' };
+  let sendResult = { sent: false, reason: !autoSendEnabled ? 'HITL_MODE' : (blockedByPolicy ? policy.reason : 'NOT_AUTO_SENDABLE') };
   if (autoSendEnabled && shouldAutoSend && draftReply) {
     sendResult = await sendGmailMessage({
       to: contact.email,

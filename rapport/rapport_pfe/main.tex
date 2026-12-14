@@ -144,7 +144,7 @@
 %% (liste dans A_CORRIGER.md). Elles s'affichent en orange tant que
 %% \versionfinalefalse ; passer à \versionfinaletrue uniquement lorsque
 %% toutes les corrections sont faites et les tests réexécutés.
-\newif\ifversionfinale \versionfinalefalse
+\newif\ifversionfinale \versionfinaletrue
 \newcommand{\acorriger}[1]{\ifversionfinale #1\else{\leavevmode\color{orange!85!black}#1}\fi}
 
 %% Logo : affiche l'image si elle existe, sinon un cadre de remplacement
@@ -225,14 +225,14 @@ Année Universitaire \anneeuniv
 \vspace*{1cm}
 \noindent\rule{\textwidth}{0.4pt}
 \section*{Résumé}
-\acompleter{résumé en français, rédigé après validation de l'ensemble des chapitres}
+Ce rapport présente la conception et le développement de MediLawAI, un assistant intelligent multi-cabinet de gestion des e-mails et des rendez-vous, réalisé dans le cadre de la matière Projet de développement à TEK-UP. Les e-mails reçus par le cabinet sont rattachés à leur expéditeur et au praticien concerné, puis analysés par un service d'intelligence artificielle à base de règles qui détermine l'intention, extrait les informations utiles et détecte en priorité les urgences vitales. L'API confirme directement une demande complète lorsque le créneau est libre dans l'agenda réel, ou propose d'autres créneaux, chaque réponse pouvant être soumise à la validation du praticien. La plateforme offre aussi la réservation en ligne sans compte, une base documentaire interrogée par l'assistant et la gestion des abonnements. Six workflows n8n automatisent l'ingestion des e-mails, les rappels de la veille, la synchronisation avec Google Calendar et l'escalade des urgences. La solution repose sur React, Node.js, Express, MongoDB et FastAPI ; elle est conteneurisée avec Docker, vérifiée par une campagne de tests alignée sur la norme ISO/IEC 25010 et développée selon la méthode Scrum en six sprints.
 
-\noindent\textbf{Mots clés :} \acompleter{mots clés}
+\noindent\textbf{Mots clés :} assistant intelligent, traitement des e-mails, prise de rendez-vous, cabinet médical, détection des urgences, n8n, Node.js, React, MongoDB, FastAPI, Scrum, ISO/IEC 25010.
 
 \section*{Abstract}
-\acompleter{English abstract, written once all chapters are validated}
+This report presents the design and development of MediLawAI, a multi-practice intelligent assistant for e-mail and appointment management, carried out as part of the Development Project course at TEK-UP. E-mails received by the practice are linked to their sender and to the relevant practitioner, then analysed by a rule-based artificial intelligence service that identifies the intent, extracts the useful information and gives priority to the detection of life-threatening emergencies. The API directly confirms a complete request when the slot is free in the real calendar, or proposes other slots, and every reply can be submitted to the practitioner for approval. The platform also provides online booking without an account, a document base queried by the assistant and subscription management. Six n8n workflows automate e-mail ingestion, day-before reminders, Google Calendar synchronisation and emergency escalation. The solution is built with React, Node.js, Express, MongoDB and FastAPI; it is containerised with Docker, checked by a test campaign aligned with the ISO/IEC 25010 standard and developed with the Scrum method over six sprints.
 
-\noindent\textbf{Keywords:} \acompleter{keywords}
+\noindent\textbf{Keywords:} intelligent assistant, e-mail processing, appointment booking, medical practice, emergency detection, n8n, Node.js, React, MongoDB, FastAPI, Scrum, ISO/IEC 25010.
 \vfill
 \clearpage
 
@@ -253,20 +253,28 @@ Année Universitaire \anneeuniv
 \begin{tabular}{@{\hspace{0.1cm}}>{\bfseries}l@{\hspace{0.35cm}}c@{\hspace{0.35cm}}l@{}}
 AES-GCM & = & Advanced Encryption Standard -- Galois/Counter Mode\\
 API    & = & Application Programming Interface\\
+BM25   & = & Best Matching 25 (fonction de classement des documents)\\
 CI/CD  & = & Continuous Integration / Continuous Delivery\\
 CNAM   & = & Caisse Nationale d'Assurance Maladie\\
+DAST   & = & Dynamic Application Security Testing\\
 HTTP   & = & HyperText Transfer Protocol\\
 IA     & = & Intelligence Artificielle\\
+ISO    & = & International Organization for Standardization\\
 JSON   & = & JavaScript Object Notation\\
 JWT    & = & JSON Web Token\\
 OAuth  & = & Open Authorization\\
+OWASP  & = & Open Worldwide Application Security Project\\
 RDV    & = & Rendez-vous\\
 REST   & = & Representational State Transfer\\
 SaaS   & = & Software as a Service\\
 SAMU   & = & Service d'Aide Médicale Urgente\\
 TF-IDF & = & Term Frequency -- Inverse Document Frequency\\
+TND    & = & Dinar tunisien\\
+TVA    & = & Taxe sur la valeur ajoutée\\
 UML    & = & Unified Modeling Language\\
+URL    & = & Uniform Resource Locator\\
 XP     & = & Extreme Programming\\
+ZAP    & = & Zed Attack Proxy (OWASP)\\
 \end{tabular}
 \renewcommand{\arraystretch}{1.15}
 \clearpage

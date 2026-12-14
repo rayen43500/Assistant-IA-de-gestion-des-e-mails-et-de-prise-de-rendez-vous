@@ -1,0 +1,10 @@
+# Chargement automatique des tableaux de bord du dossier monitoring/grafana/dashboards
+apiVersion: 1
+providers:
+  - name: MediLawAI
+    folder: MediLawAI
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: /var/lib/grafana/dashboards

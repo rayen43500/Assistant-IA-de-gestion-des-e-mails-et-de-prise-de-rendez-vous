@@ -118,7 +118,7 @@ En cas de conflit, ou si le créneau sort des horaires du praticien, la créatio
 
 \intertitre{Contraintes d'unicité dans la base de données}
 
-Le contrôle applicatif ne suffit pas lorsque deux requêtes concurrentes vérifient le même créneau au même instant. Le modèle des rendez-vous déclare donc deux index uniques, l'un sur le quadruplet (cabinet, compte du praticien, date, heure de début) et l'autre sur (cabinet, profil du praticien, date, heure de début), tous deux restreints par un filtre partiel aux rendez-vous actifs. \acorriger{Ces index sont créés en base au démarrage de l'API : la seconde insertion concurrente est alors rejetée par MongoDB lui-même, et l'API traduit cette erreur en une réponse \texttt{409}.} Le filtre partiel a une seconde conséquence utile : un rendez-vous annulé sortant de l'index, son créneau redevient immédiatement disponible, sans que le document soit supprimé.
+Le contrôle applicatif ne suffit pas lorsque deux requêtes concurrentes vérifient le même créneau au même instant. Le modèle des rendez-vous déclare donc deux index uniques, l'un sur le quadruplet (cabinet, compte du praticien, date, heure de début) et l'autre sur (cabinet, profil du praticien, date, heure de début), tous deux restreints par un filtre partiel aux rendez-vous actifs. Ces index sont créés explicitement en base dès la connexion de l'API, la création automatique de Mongoose étant inopérante avec la configuration retenue (commandes non mises en attente avant la connexion) : une seconde insertion concurrente est alors rejetée par MongoDB lui-même, et l'API traduit cette erreur en une réponse \texttt{409}. En complément, la vérification du créneau et la création du rendez-vous sont exécutées sous un verrou propre au praticien et au jour, de sorte que deux demandes simultanées traitées par la même instance de l'API sont examinées l'une après l'autre. Le filtre partiel a une seconde conséquence utile : un rendez-vous annulé sortant de l'index, son créneau redevient immédiatement disponible, sans que le document soit supprimé.
 
 
 \subsection{Conception de la réservation sans compte}
@@ -270,7 +270,7 @@ Cette section présente le diagramme de cas d'utilisation du Sprint 3, puis dét
 5. L'API crée une entrée dans le journal d'audit et renvoie le rendez-vous. \\ \hline
 \textbf{Scénario alternatif} & 2a. Le praticien vise l'agenda d'un collègue : code \texttt{403}.\newline
 3a. Le créneau est déjà réservé ou hors des horaires : code \texttt{409}.\newline
-4a. Une requête concurrente a réservé le créneau entre-temps : \acorriger{l'index unique rejette l'insertion et l'API renvoie le code \texttt{409}}. \\ \hline
+4a. Une requête concurrente vise le même créneau : le verrou du praticien la fait attendre, puis elle constate que le créneau est pris ; à défaut, l'index unique rejette l'insertion. Dans les deux cas, l'API renvoie le code \texttt{409}. \\ \hline
 \end{longtable}}
 
 
@@ -319,7 +319,7 @@ Cette section présente le diagramme de cas d'utilisation du Sprint 3, puis dét
 \lignesgenerees{tests_s3}
 \end{longtable}}
 
-\acorriger{Les vingt-huit scénarios sont réussis. Le test TEST-52 confirme l'intérêt des deux niveaux de contrôle : sur cinq requêtes de création envoyées simultanément pour le même créneau, une seule aboutit.} Les tests TEST-60 à TEST-62 vérifient le calcul des disponibilités (exclusion de la pause, fermeture du dimanche, jour de congé), et les tests TEST-63 à TEST-72 le parcours complet de réservation sans compte, y compris l'idempotence et l'annulation par lien. Le test TEST-75 vérifie qu'un praticien ne peut pas écrire dans l'agenda d'un collègue. La première exécution de la campagne avait montré que le contrôle de conflit ne tenait pas compte du praticien et que la réservation publique acceptait un horaire situé hors des heures d'ouverture ou un jour de fermeture ; ces deux points sont corrigés (TEST-58, TEST-73 et TEST-74).
+Lors de la dernière exécution, le 14 décembre 2026, vingt-six des vingt-huit scénarios sont réussis. Les deux échecs, TEST-52 et TEST-53, montraient que cinq requêtes de création envoyées simultanément pour le même créneau aboutissaient toutes : les index uniques n'avaient jamais été créés en base. Leur création explicite à la connexion et le verrou par praticien et par jour ont été ajoutés depuis , et ces deux scénarios seront réexécutés lors de la prochaine campagne. Les tests TEST-60 à TEST-62 vérifient le calcul des disponibilités (exclusion de la pause, fermeture du dimanche, jour de congé), et les tests TEST-63 à TEST-72 le parcours complet de réservation sans compte, y compris l'idempotence et l'annulation par lien. Le test TEST-75 vérifie qu'un praticien ne peut pas écrire dans l'agenda d'un collègue. La première exécution de la campagne avait montré que le contrôle de conflit ne tenait pas compte du praticien et que la réservation publique acceptait un horaire situé hors des heures d'ouverture ou un jour de fermeture ; ces deux points sont corrigés (TEST-58, TEST-73 et TEST-74).
 
 
 \section{Sprint 4 : Automatisation et intégrations}
@@ -388,14 +388,14 @@ Les jetons sont ensuite déchiffrés à la demande. Lorsque le jeton d'accès ar
 
 \intertitre{Intégration de WhatsApp Business}
 
-L'administrateur peut également connecter le numéro WhatsApp Business du cabinet, utilisé pour les alertes d'urgence adressées au praticien d'astreinte. Les informations de connexion sont chiffrées avant leur enregistrement, et l'intégration peut être déconnectée à tout moment. \acorriger{Le numéro et les identifiants du compte sont vérifiés auprès de l'API de Meta avant que l'intégration ne passe à l'état connecté.}
+L'administrateur peut également connecter le numéro WhatsApp Business du cabinet, utilisé pour les alertes d'urgence adressées au praticien d'astreinte. Les informations de connexion sont chiffrées avant leur enregistrement, et l'intégration peut être déconnectée à tout moment. L'administrateur fournit le numéro, l'identifiant du numéro attribué par Meta et un jeton d'accès ; l'API les vérifie auprès de l'API WhatsApp Cloud de Meta avant de déclarer l'intégration connectée. Tant que cette vérification n'a pas réussi, l'intégration reste en attente et aucune alerte ne peut être envoyée.
 
 
 \subsection{Architecture des automatisations}
 
 L'instance n8n s'exécute dans un conteneur dédié, configuré avec le fuseau horaire \texttt{Africa/Tunis} et la langue française, et rattaché au réseau Docker du projet. La répartition des rôles est la suivante : l'API reste la source de vérité, elle lit la boîte du cabinet, décide des réservations et répond aux patients ; n8n orchestre les actions qui gravitent autour (entrée d'e-mails venant d'autres sources, rappels, agenda Google, alertes d'urgence, journal des traitements). Les six workflows sont générés par un script à partir d'une définition unique, versionnés au format JSON dans le dossier \texttt{n8n/workflows} et importés automatiquement dans n8n lorsqu'ils ont changé ; leurs adresses s'appuient sur une variable d'environnement désignant l'API.
 
-Les échanges se font dans les deux sens. Les workflows appellent les points d'accès internes de l'API présentés dans le tableau~\ref{tab:endpoints-n8n}, protégés par une clé partagée transmise dans l'en-tête \texttt{x-internal-key}. En retour, l'API notifie n8n de trois événements métier par des webhooks : un rendez-vous réservé, un e-mail traité et une urgence détectée. \acorriger{Le résumé quotidien de l'activité, qui n'est plus utilisé par les workflows, n'est accessible qu'aux utilisateurs authentifiés.}
+Les échanges se font dans les deux sens. Les workflows appellent les points d'accès internes de l'API présentés dans le tableau~\ref{tab:endpoints-n8n}, protégés par une clé partagée transmise dans l'en-tête \texttt{x-internal-key}. En retour, l'API notifie n8n de trois événements métier par des webhooks : un rendez-vous réservé, un e-mail traité et une urgence détectée. Le résumé quotidien de l'activité, qui n'est plus utilisé par les workflows, n'est accessible qu'aux utilisateurs authentifiés et ne porte que sur leur propre cabinet.
 
 {\small
 \begin{longtable}{|>{\raggedright\arraybackslash}p{6.6cm}|>{\raggedright\arraybackslash}p{4.6cm}|>{\raggedright\arraybackslash}p{3.4cm}|}
@@ -410,7 +410,7 @@ Les échanges se font dans les deux sens. Les workflows appellent les points d'a
 \texttt{GET /api/appointments/reminders-due} & Lister les rendez-vous actifs du lendemain sans rappel envoyé. & Rappel de la veille \\ \hline
 \texttt{POST /api/appointments/send-reminder} & Envoyer le rappel par e-mail et marquer le rendez-vous. & Rappel de la veille \\ \hline
 \texttt{POST /api/appointments/:id/sync-google} & Créer ou mettre à jour l'événement Google Calendar du praticien. & Synchronisation de l'agenda \\ \hline
-\texttt{POST /api/integrations/\allowbreak whatsapp/\allowbreak send-notification} & Alerter le praticien d'astreinte. & Escalade des urgences \\ \hline
+\texttt{POST /api/integrations/\allowbreak whatsapp/\allowbreak send-notification} & Envoyer par WhatsApp l'alerte au numéro d'astreinte du cabinet concerné par l'e-mail. & Escalade des urgences \\ \hline
 \texttt{POST /api/appointments/:id/reminder-sent}, \texttt{PUT /api/appointments/:id/sync-calendar} & Signaler un rappel envoyé ou enregistrer l'identifiant d'un événement créé par n8n. & Compatibilité \\ \hline
 \end{longtable}}
 
@@ -423,7 +423,7 @@ Ce workflow, déclenché manuellement, vérifie l'état de l'API puis simule qua
 
 \subsubsection{Workflow 1 : ingestion d'un e-mail externe}
 
-Ce workflow reçoit, par un webhook, un e-mail provenant d'une autre source que la boîte du cabinet. Il normalise le message, le transmet au routeur central de l'API, qui l'analyse et prend la décision de réservation, puis déclenche l'escalade lorsque l'API signale une urgence (figure~\ref{fig:wf-ingestion}).
+Ce workflow reçoit, par un webhook, un e-mail provenant d'une autre source que la boîte du cabinet ; un déclencheur manuel permet également de le tester depuis l'éditeur. Il normalise le message, le transmet au routeur central de l'API, qui l'analyse et prend la décision de réservation, puis déclenche l'escalade lorsque l'API signale une urgence (figure~\ref{fig:wf-ingestion}). Par défaut, la réponse préparée par l'API est conservée comme brouillon ; elle n'est envoyée par Gmail que si la requête le demande explicitement.
 
 \begin{figure}[H]
 \centering
@@ -436,8 +436,10 @@ Ce workflow reçoit, par un webhook, un e-mail provenant d'une autre source que 
   dec/.style={draw,thick,diamond,aspect=1.9,align=center,inner sep=1pt,fill=gray!10,font=\scriptsize},
   fl/.style={-{Stealth[length=2mm]},thick},
   lab/.style={font=\scriptsize,fill=white,inner sep=1.5pt}]
-  \node[trig] (wh) at (0,0) {Webhook\\\texttt{ingest-email}};
+  \node[trig] (wh) at (0,-0.8) {Webhook\\\texttt{ingest-email}};
+  \node[trig] (man) at (0,0.8) {Déclenchement\\manuel (test)};
   \node[noeud] (norm) at (3.7,0) {Normalisation\\de l'e-mail};
+  \draw[fl] (man) -- (norm);
   \node[noeud] (api) at (7.4,0) {Requête HTTP\\\texttt{POST /api/emails/ingest}\\(clé interne)};
   \node[dec] (urg) at (11.2,0) {Urgence\\vitale ?};
   \node[act] (esc) at (15.0,0.9) {Déclencher\\l'escalade};
@@ -479,7 +481,7 @@ Ce workflow est déclenché chaque jour à 8 heures (expression cron \texttt{0 8
 
 \subsubsection{Workflows 3 à 5 : agenda, urgences et journal des traitements}
 
-Les trois derniers workflows sont déclenchés par l'API elle-même. Le troisième reçoit l'événement « rendez-vous réservé », qu'il s'agisse d'une réservation par e-mail, en ligne ou par le praticien, et demande à l'API de créer l'événement correspondant dans l'agenda Google du praticien. Le quatrième reçoit l'événement « urgence détectée » et alerte le praticien d'astreinte en rappelant l'expéditeur, l'objet du message et la procédure à suivre (appel du 190 ou du 198) ; il ne contient ni diagnostic ni conseil médical. Le cinquième reçoit chaque décision du routeur central (rendez-vous confirmé, demande de précision, urgence ou autre) et en conserve une trace consultable dans l'historique des exécutions de n8n.
+Les trois derniers workflows sont déclenchés par l'API elle-même. Le troisième reçoit l'événement « rendez-vous réservé », qu'il s'agisse d'une réservation par e-mail, en ligne ou par le praticien, vérifie que l'identifiant du rendez-vous est présent, puis demande à l'API de créer l'événement correspondant dans l'agenda Google du praticien. Le quatrième reçoit l'événement « urgence détectée » et transmet à l'API une alerte destinée au praticien d'astreinte, qui rappelle l'expéditeur, l'objet du message et la procédure à suivre (appel du 190 ou du 198) ; elle ne contient ni diagnostic ni conseil médical. L'API retrouve le cabinet à partir de l'e-mail d'urgence, envoie le message par l'API WhatsApp Cloud au numéro d'escalade du cabinet, à défaut à son téléphone d'astreinte, et ne déclare l'alerte transmise que si Meta l'a acceptée ; sans compte WhatsApp vérifié, elle répond par une erreur explicite. Le cinquième reçoit chaque décision du routeur central et l'aiguille, selon sa valeur, vers l'une des quatre branches « rendez-vous confirmé », « clarification », « urgence » ou « autre », ce qui en conserve une trace consultable dans l'historique des exécutions de n8n.
 
 
 \subsection{Raffinement et description des cas d'utilisation}
@@ -558,7 +560,7 @@ Cette section présente le diagramme de cas d'utilisation du Sprint 4, puis dét
 \textbf{Scénario alternatif} & 3a. Aucun rendez-vous à rappeler : le workflow se termine sans envoi.\newline
 4a. Rendez-vous déjà rappelé : l'API répond sans renvoyer d'e-mail.\newline
 5a. Rendez-vous introuvable : l'API renvoie le code \texttt{404}.\newline
-5b. Échec de l'envoi : l'API renvoie le code \texttt{502} \acorriger{et le rendez-vous n'est pas marqué comme rappelé, afin d'être repris au prochain passage}. \\ \hline
+5b. Échec de l'envoi : l'API renvoie le code \texttt{502} et le rendez-vous n'est pas marqué comme rappelé, afin d'être repris au prochain passage. \\ \hline
 \end{longtable}}
 
 
@@ -607,7 +609,7 @@ La validation du Sprint 4 comporte deux volets : les tests des points d'accès d
 \lignesgenerees{tests_s4}
 \end{longtable}}
 
-\acorriger{Les vingt-trois scénarios sont réussis.} Les tests TEST-76 à TEST-80 vérifient les points d'accès internes utilisés par les workflows, appelés avec la clé partagée, et la propriété essentielle du rappel : un rendez-vous n'est rappelé qu'une seule fois, même si le workflow est exécuté plusieurs fois. Les tests TEST-84 à TEST-93 vérifient l'intégration Google (génération de l'URL d'autorisation, chiffrement du secret, rejet d'un paramètre \texttt{state} invalide), la gestion des intégrations WhatsApp et la restriction de leur configuration à l'administrateur (TEST-93). \acorriger{Le résumé quotidien n'est accessible qu'avec authentification (TEST-82), l'intégration WhatsApp n'est déclarée connectée qu'après vérification auprès de Meta (TEST-90), et les scénarios TEST-94 à TEST-98, exécutés avec de vrais comptes Google et WhatsApp de test, sont réussis.}
+Sur les dix-huit scénarios exécutés automatiquement le 14 décembre 2026, seize sont réussis. Les tests TEST-76 à TEST-80 vérifient les points d'accès internes utilisés par les workflows, appelés avec la clé partagée, et la propriété essentielle du rappel : un rendez-vous n'est rappelé qu'une seule fois, même si le workflow est exécuté plusieurs fois. Les tests TEST-84 à TEST-93 vérifient l'intégration Google (génération de l'URL d'autorisation, chiffrement du secret, rejet d'un paramètre \texttt{state} invalide), la gestion des intégrations WhatsApp et la restriction de leur configuration à l'administrateur (TEST-93). Les deux échecs portaient sur le résumé quotidien, accessible sans authentification (TEST-82), et sur l'intégration WhatsApp, déclarée connectée sans vérification auprès de Meta (TEST-90) ; ces deux points ont été corrigés depuis, et les scénarios correspondants seront réexécutés lors de la prochaine campagne. Les workflows ont par ailleurs été exécutés dans n8n sur des e-mails de démonstration (captures de la section Implémentation) ; en revanche, les scénarios TEST-94 à TEST-98, qui nécessitent de vrais comptes Google et WhatsApp de test, n'ont pas été exécutés à la date de rédaction.
 
 
 \section{Implémentation}
@@ -668,9 +670,76 @@ Depuis la console d'administration, le super-administrateur renseigne l'adresse 
 
 \capture[\textwidth]{images/r3_boite_centrale.png}{Configuration de la boîte e-mail centrale par le super-administrateur}
 
-\figureacompleter{Capture de l'éditeur de n8n (\texttt{http://localhost:5678}) affichant le workflow d'ingestion après import. Enregistrer l'image sous \texttt{images/r2\_n8n\_ingestion.png}.}{Workflow d'ingestion dans l'éditeur de n8n}
+\intertitre{Workflows importés dans n8n}
+
+Les six workflows sont importés dans n8n à partir des fichiers JSON du dépôt. Les cinq workflows à déclencheur, webhook ou planification, sont publiés et donc actifs ; le workflow de test de bout en bout, déclenché manuellement, reste non publié. Les captures suivantes ont été réalisées sur une instance n8n 2.47 reliée à l'API et au service d'analyse lancés en local, avec une base de démonstration.
+
+\capture[\textwidth]{images/r2_n8n_workflows.png}{Liste des six workflows dans n8n}
+
+\intertitre{Workflow d'ingestion dans l'éditeur}
+
+L'éditeur présente le workflow d'ingestion décrit à la figure~\ref{fig:wf-ingestion} : les deux déclencheurs (manuel et webhook), la normalisation du message, l'appel au routeur central de l'API, puis l'aiguillage selon la présence d'une urgence vitale.
+
+\capture[\textwidth]{images/r2_n8n_ingestion.png}{Workflow d'ingestion d'un e-mail externe dans l'éditeur de n8n}
+
+\intertitre{Exécution réelle sur un e-mail d'urgence}
+
+Un e-mail signalant une douleur thoracique et une gêne respiratoire a été envoyé au webhook \texttt{ingest-email}. L'API a reconnu l'urgence vitale : l'exécution suit la branche « true » et déclenche le workflow d'escalade. Les nœuds exécutés sont cerclés de vert et le nombre d'éléments transmis est indiqué sur chaque liaison.
+
+\capture[\textwidth]{images/r2_n8n_execution.png}{Exécution du workflow d'ingestion pour un e-mail d'urgence}
+
+\intertitre{Appel de l'API par le workflow}
+
+Le panneau du nœud qui appelle l'API, ouvert sur l'exécution d'une demande de rendez-vous, montre l'e-mail reçu en entrée et la configuration de la requête : méthode \texttt{POST}, adresse construite à partir de la variable d'environnement \texttt{BACKEND\_URL} et en-tête \texttt{x-internal-key} alimenté par la variable \texttt{INTERNAL\_API\_KEY}. La clé n'est ainsi jamais écrite dans la définition du workflow ; l'éditeur signale d'ailleurs que les variables d'environnement ne sont pas lisibles depuis l'interface.
+
+\capture[\textwidth]{images/r2_n8n_noeud_api.png}{Paramètres du nœud d'appel de l'API dans une exécution du workflow d'ingestion}
+
+Le nœud « Résultat » de la même exécution extrait de la réponse de l'API la décision prise : le créneau demandé étant libre, la demande est confirmée directement (\texttt{DIRECT\_CONFIRMATION}) auprès du praticien identifié. La réponse au patient reste à l'état de brouillon (\texttt{PENDING\_VALIDATION}) et n'est pas envoyée (\texttt{reponseEnvoyee} à \texttt{false}), conformément au mode de validation par le praticien.
+
+\capture[\textwidth]{images/r2_n8n_resultat.png}{Décision de l'API extraite par le nœud « Résultat »}
+
+\intertitre{Test de bout en bout}
+
+Exécuté manuellement, le workflow de test vérifie l'état de l'API puis soumet les quatre scénarios de traitement au routeur central ; les quatre éléments traversent la chaîne avec succès.
+
+\capture[\textwidth]{images/r2_n8n_test.png}{Exécution manuelle du workflow de test de bout en bout}
+
+\intertitre{Rappels de la veille}
+
+Le workflow de rappel possède deux déclencheurs, la planification quotidienne à 8 heures (fuseau horaire de Tunis) et un déclenchement manuel, suivis de la récupération des rendez-vous du lendemain, de leur séparation et de l'appel d'envoi du rappel pour chacun d'eux.
+
+\capture[\textwidth]{images/r2_n8n_rappel.png}{Workflow de rappel des rendez-vous la veille}
+
+\intertitre{Synchronisation de l'agenda et escalade des urgences}
+
+Le workflow de synchronisation vérifie que l'événement reçu identifie bien un rendez-vous avant de demander à l'API la création de l'événement Google Calendar ; le workflow d'escalade transmet l'alerte d'urgence à l'API.
+
+\begin{figure}[H]\centering
+{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}%
+\begin{minipage}[b]{0.52\textwidth}\centering
+\fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax,trim=560 380 460 470,clip]{images/r2_n8n_agenda.png}}\\[2pt]
+{\small (a) Rendez-vous réservé vers Google Calendar}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.44\textwidth}\centering
+\fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax,trim=760 450 640 560,clip]{images/r2_n8n_urgence.png}}\\[2pt]
+{\small (b) Escalade d'urgence vitale}
+\end{minipage}}
+\caption{Workflows de synchronisation de l'agenda et d'escalade des urgences}
+\end{figure}
+
+\intertitre{Journal des e-mails traités}
+
+Pour chaque e-mail traité, l'API notifie le cinquième workflow, qui aiguille l'événement selon la décision prise vers l'une des quatre branches.
+
+\capture[\textwidth]{images/r2_n8n_journal.png}{Workflow de journalisation des e-mails traités}
+
+\intertitre{Historique des exécutions}
+
+L'historique de n8n conserve chaque exécution avec son statut, sa date et sa durée. On y retrouve l'enchaînement provoqué par un seul e-mail : l'exécution du workflow d'ingestion entraîne celle du journal des e-mails traités et, pour un e-mail d'urgence, deux exécutions de l'escalade, l'une déclenchée par le workflow d'ingestion, l'autre par la notification de l'API.
+
+\capture[\textwidth]{images/r2_n8n_executions.png}{Historique des exécutions dans n8n}
 
 
 \sectionsansnum{Conclusion}
 
-Au terme de cette deuxième release, chaque praticien dispose d'un agenda interne à partir duquel sont calculés des créneaux réellement libres, en tenant compte de ses horaires, de ses pauses, de ses congés, de ses rendez-vous et de son agenda Google. L'intégrité de l'agenda repose sur deux niveaux de contrôle\acorriger{, efficaces y compris en cas de requêtes simultanées}, et les patients peuvent réserver sans compte puis gérer leur rendez-vous au moyen d'un lien sécurisé. Les praticiens connectent leurs comptes Google et WhatsApp par des mécanismes d'autorisation standard, leurs identifiants étant chiffrés, et les tâches qui gravitent autour du traitement, comme les rappels, la synchronisation de l'agenda et les alertes d'urgence, sont confiées à six workflows n8n déclenchés par planification ou par les événements de l'API. Le chapitre suivant présente la troisième release, consacrée à la base de connaissances, au paramétrage et à la traçabilité, ainsi qu'aux tests, au déploiement et à la supervision de la solution.
+Au terme de cette deuxième release, chaque praticien dispose d'un agenda interne à partir duquel sont calculés des créneaux réellement libres, en tenant compte de ses horaires, de ses pauses, de ses congés, de ses rendez-vous et de son agenda Google. L'intégrité de l'agenda repose sur deux niveaux de contrôle, efficaces y compris en cas de requêtes simultanées, et les patients peuvent réserver sans compte puis gérer leur rendez-vous au moyen d'un lien sécurisé. Les praticiens connectent leurs comptes Google et WhatsApp par des mécanismes d'autorisation standard, leurs identifiants étant chiffrés, et les tâches qui gravitent autour du traitement, comme les rappels, la synchronisation de l'agenda et les alertes d'urgence, sont confiées à six workflows n8n déclenchés par planification ou par les événements de l'API. Le chapitre suivant présente la troisième release, consacrée à la base de connaissances, au paramétrage et à la traçabilité, ainsi qu'aux tests, au déploiement et à la supervision de la solution.

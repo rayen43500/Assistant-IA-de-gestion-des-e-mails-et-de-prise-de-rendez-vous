@@ -11,6 +11,7 @@ import Appointment from '../models/Appointment.js';
 import { calculateDoctorAvailability, loadPractitionerDay, checkTimeInDay } from '../services/availabilityService.js';
 import { syncAppointmentToGoogle } from '../services/googleCalendarService.js';
 import { canTransition } from '../services/appointmentWorkflow.js';
+import { acquireSlotLock } from '../services/slotLock.js';
 
 const router = express.Router();
 router.param('id', validateObjectIdParam);
@@ -120,74 +121,81 @@ router.post('/bookings', async (req, res) => {
     }
 
     const duration = doctor.appointmentDuration || 30;
-    // Mêmes règles que la réservation par e-mail : horaires, pauses, congés, passé, conflits
-    const day = await loadPractitionerDay(doctor, date);
-    const slotCheck = checkTimeInDay(day, startTime, duration);
-    if (!slotCheck.free) {
-      return res.status(409).json({ conflict: true, message: `Créneau indisponible : ${slotCheck.reason}` });
-    }
     const [h, m] = startTime.split(':').map(Number);
     const endMinutes = h * 60 + m + duration;
     const endTime = `${Math.floor(endMinutes / 60).toString().padStart(2, '0')}:${(endMinutes % 60).toString().padStart(2, '0')}`;
-
-    // 3. VÉRIFICATION STRICTE DE DOUBLE RÉSERVATION (CONCURRENCY LOCK)
-    const collision = await Appointment.findOne({
-      $or: [
-        { doctorId: doctor._id, date, 'timeSlot.start': startTime, status: { $in: ['SCHEDULED', 'CONFIRMED'] } },
-        { practitionerId: doctor.userId, date, 'timeSlot.start': startTime, status: { $in: ['SCHEDULED', 'CONFIRMED'] } }
-      ]
-    });
-
-    if (collision) {
-      return res.status(409).json({
-        conflict: true,
-        message: 'Ce créneau vient tout juste d’être réservé par un autre patient. Veuillez choisir un autre horaire.',
-      });
-    }
-
-    // 4. Créer ou associer la fiche Patient
-    let patient = await Patient.findOne({ tenantId: doctor.tenantId, email: patientEmail.toLowerCase().trim() });
-    if (!patient) {
-      patient = await Patient.create({
-        tenantId: doctor.tenantId,
-        name: patientName.trim(),
-        email: patientEmail.toLowerCase().trim(),
-        phone: patientPhone.trim(),
-        contactPreferences: { email: true, sms: true, whatsapp: true },
-      });
-    }
-
-    // Lier au praticien dans DoctorPatient
-    await DoctorPatient.findOneAndUpdate(
-      { tenantId: doctor.tenantId, doctorId: doctor._id, patientId: patient._id },
-      { relationshipStatus: 'ACTIVE', lastConsultationDate: new Date() },
-      { upsert: true }
-    );
-
-    // 5. Générer un jeton sécurisé révocable pour la gestion du RDV sans compte
     const guestManagementToken = crypto.randomBytes(32).toString('hex');
 
-    // 6. Créer le rendez-vous atomiquement
-    const newAppointment = await Appointment.create({
-      clinicId: doctor.tenantId,
-      tenantId: doctor.tenantId,
-      practitionerId: doctor.userId,
-      doctorId: doctor._id,
-      patientId: patient._id,
-      patient: {
-        name: patientName.trim(),
-        email: patientEmail.toLowerCase().trim(),
-        phone: patientPhone.trim(),
-      },
-      reason: reason || 'Consultation générale',
-      date,
-      timeSlot: { start: startTime, end: endTime },
-      status: 'CONFIRMED',
-      source: 'PUBLIC_GUEST',
-      synchronizationStatus: 'PENDING',
-      idempotencyKey: idempotencyKey || `guest_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-      guestManagementToken,
-    });
+    // Vérifications et création enchaînées sous verrou (praticien + jour) : deux patients ne peuvent
+    // pas obtenir le même créneau en réservant au même instant
+    const releaseSlot = await acquireSlotLock(doctor._id, date);
+    let newAppointment;
+    try {
+      // Mêmes règles que la réservation par e-mail : horaires, pauses, congés, passé, conflits
+      const day = await loadPractitionerDay(doctor, date);
+      const slotCheck = checkTimeInDay(day, startTime, duration);
+      if (!slotCheck.free) {
+        return res.status(409).json({ conflict: true, message: `Créneau indisponible : ${slotCheck.reason}` });
+      }
+
+      // 3. VÉRIFICATION STRICTE DE DOUBLE RÉSERVATION (CONCURRENCY LOCK)
+      const collision = await Appointment.findOne({
+        $or: [
+          { doctorId: doctor._id, date, 'timeSlot.start': startTime, status: { $in: ['SCHEDULED', 'CONFIRMED'] } },
+          { practitionerId: doctor.userId, date, 'timeSlot.start': startTime, status: { $in: ['SCHEDULED', 'CONFIRMED'] } }
+        ]
+      });
+
+      if (collision) {
+        return res.status(409).json({
+          conflict: true,
+          message: 'Ce créneau vient tout juste d’être réservé par un autre patient. Veuillez choisir un autre horaire.',
+        });
+      }
+
+      // 4. Créer ou associer la fiche Patient
+      let patient = await Patient.findOne({ tenantId: doctor.tenantId, email: patientEmail.toLowerCase().trim() });
+      if (!patient) {
+        patient = await Patient.create({
+          tenantId: doctor.tenantId,
+          name: patientName.trim(),
+          email: patientEmail.toLowerCase().trim(),
+          phone: patientPhone.trim(),
+          contactPreferences: { email: true, sms: true, whatsapp: true },
+        });
+      }
+
+      // Lier au praticien dans DoctorPatient
+      await DoctorPatient.findOneAndUpdate(
+        { tenantId: doctor.tenantId, doctorId: doctor._id, patientId: patient._id },
+        { relationshipStatus: 'ACTIVE', lastConsultationDate: new Date() },
+        { upsert: true }
+      );
+
+      // 5-6. Créer le rendez-vous (jeton de gestion révocable généré plus haut)
+      newAppointment = await Appointment.create({
+        clinicId: doctor.tenantId,
+        tenantId: doctor.tenantId,
+        practitionerId: doctor.userId,
+        doctorId: doctor._id,
+        patientId: patient._id,
+        patient: {
+          name: patientName.trim(),
+          email: patientEmail.toLowerCase().trim(),
+          phone: patientPhone.trim(),
+        },
+        reason: reason || 'Consultation générale',
+        date,
+        timeSlot: { start: startTime, end: endTime },
+        status: 'CONFIRMED',
+        source: 'PUBLIC_GUEST',
+        synchronizationStatus: 'PENDING',
+        idempotencyKey: idempotencyKey || `guest_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+        guestManagementToken,
+      });
+    } finally {
+      releaseSlot();
+    }
 
     // 7. Déclencher la synchronisation Google Calendar en arrière-plan
     syncAppointmentToGoogle(newAppointment._id).catch(err => {

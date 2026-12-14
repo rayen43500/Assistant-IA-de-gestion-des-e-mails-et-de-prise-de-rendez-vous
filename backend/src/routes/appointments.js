@@ -12,6 +12,7 @@ import { calculateDoctorAvailability, loadPractitionerDay, checkTimeInDay, timeT
 import { notifyN8n, N8N_EVENTS } from '../services/n8nNotifier.js';
 import { syncAppointmentToGoogle } from '../services/googleCalendarService.js';
 import { applyTransition, isPastAppointment } from '../services/appointmentWorkflow.js';
+import { withSlotLock } from '../services/slotLock.js';
 
 const router = express.Router();
 router.param('id', validateObjectIdParam);
@@ -115,29 +116,33 @@ router.post('/', protect, authorize('PRATICIEN', 'ADMIN', 'SUPER_ADMIN'), async 
 
     const duration = doctor.appointmentDuration || 30;
     const end = timeSlot.end || minutesToTime(timeToMinutes(timeSlot.start) + duration);
-    const day = await loadPractitionerDay(doctor, date);
-    const check = checkTimeInDay(day, timeSlot.start, timeToMinutes(end) - timeToMinutes(timeSlot.start));
-    if (!check.free) {
-      return res.status(409).json({ message: `Créneau indisponible : ${check.reason}` });
-    }
-
-    const newAppointment = await Appointment.create({
-      clinicId: doctor.tenantId,
-      tenantId: doctor.tenantId,
-      doctorId: doctor._id,
-      practitionerId: doctor.userId,
-      patient: {
-        name: patient.name,
-        email: patient.email || 'non-renseigne@medilawai.com',
-        phone: patient.phone || 'Non renseigné',
-      },
-      reason: reason || 'Consultation',
-      date,
-      timeSlot: { start: timeSlot.start, end },
-      source: ['MANUAL_SECRETARY', 'MANUAL_CABINET', 'PATIENT_PORTAL'].includes(source) ? source : 'MANUAL_SECRETARY',
-      emailReference,
-      status: 'CONFIRMED',
+    // Vérification et création enchaînées sous verrou (pas de double réservation simultanée)
+    const outcome = await withSlotLock(doctor._id, date, async () => {
+      const day = await loadPractitionerDay(doctor, date);
+      const check = checkTimeInDay(day, timeSlot.start, timeToMinutes(end) - timeToMinutes(timeSlot.start));
+      if (!check.free) return { conflict: check.reason };
+      return { appointment: await Appointment.create({
+        clinicId: doctor.tenantId,
+        tenantId: doctor.tenantId,
+        doctorId: doctor._id,
+        practitionerId: doctor.userId,
+        patient: {
+          name: patient.name,
+          email: patient.email || 'non-renseigne@medilawai.com',
+          phone: patient.phone || 'Non renseigné',
+        },
+        reason: reason || 'Consultation',
+        date,
+        timeSlot: { start: timeSlot.start, end },
+        source: ['MANUAL_SECRETARY', 'MANUAL_CABINET', 'PATIENT_PORTAL'].includes(source) ? source : 'MANUAL_SECRETARY',
+        emailReference,
+        status: 'CONFIRMED',
+      }) };
     });
+    if (outcome.conflict) {
+      return res.status(409).json({ message: `Créneau indisponible : ${outcome.conflict}` });
+    }
+    const newAppointment = outcome.appointment;
 
     await AuditLog.create({
       clinicId: doctor.tenantId,
