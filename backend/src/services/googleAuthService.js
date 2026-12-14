@@ -31,7 +31,9 @@ export const GOOGLE_SCOPES = [
 export function readIntegrationsConfig() {
   try {
     if (fs.existsSync(CONFIG_FILE_PATH)) {
-      return JSON.parse(fs.readFileSync(CONFIG_FILE_PATH, 'utf8'));
+      const raw = fs.readFileSync(CONFIG_FILE_PATH, 'utf8');
+      // Fichier vide (créé mais jamais rempli) : équivalent à « pas de configuration »
+      return raw.trim() ? JSON.parse(raw) : {};
     }
   } catch (e) {
     console.warn('[GoogleAuth] Lecture config impossible:', e.message);
@@ -51,7 +53,11 @@ export function writeIntegrationsConfig(partial = {}) {
   };
   const dir = path.dirname(CONFIG_FILE_PATH);
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(CONFIG_FILE_PATH, JSON.stringify(updated, null, 2), 'utf8');
+  // Écriture atomique : fichier temporaire puis renommage. Un lecteur concurrent
+  // (polling Gmail toutes les 30 s) ou un arrêt brutal ne voit jamais un fichier vide.
+  const tmpPath = `${CONFIG_FILE_PATH}.${process.pid}.tmp`;
+  fs.writeFileSync(tmpPath, JSON.stringify(updated, null, 2), 'utf8');
+  fs.renameSync(tmpPath, CONFIG_FILE_PATH);
   return updated;
 }
 /* eslint-enable security/detect-non-literal-fs-filename */

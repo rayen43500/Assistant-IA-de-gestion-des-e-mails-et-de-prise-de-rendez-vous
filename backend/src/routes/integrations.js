@@ -2,8 +2,6 @@ import express from 'express';
 import { internalOnly } from '../middleware/internalOnly.js';
 import crypto from 'crypto';
 import mongoose from 'mongoose';
-import fs from 'fs';
-import path from 'path';
 import Integration from '../models/Integration.js';
 import Doctor from '../models/Doctor.js';
 import Clinic from '../models/Clinic.js';
@@ -16,38 +14,22 @@ import {
   clearGmailTokens,
   hasStoredGmailTokens,
   getCentralMailboxEmail,
+  readIntegrationsConfig,
+  writeIntegrationsConfig,
 } from '../services/googleAuthService.js';
 import { getPollingStatus, pollGmailOnce } from '../services/gmailPollingService.js';
-import { dataFile } from '../config/paths.js';
 
 const router = express.Router();
 
-// Chemin vers la persistance fichier garantie
-const CONFIG_FILE_PATH = process.env.INTEGRATIONS_CONFIG_PATH ? path.resolve(process.env.INTEGRATIONS_CONFIG_PATH) : dataFile('integrations_config.json');
-
+// Persistance fichier : mêmes fonctions que le service (écriture atomique)
 const readLocalIntegrationsConfig = () => {
-  try {
-    if (fs.existsSync(CONFIG_FILE_PATH)) {
-      return JSON.parse(fs.readFileSync(CONFIG_FILE_PATH, 'utf8'));
-    }
-  } catch {}
-  return { googleWorkspace: {} };
+  const cfg = readIntegrationsConfig();
+  return { ...cfg, googleWorkspace: cfg.googleWorkspace || {} };
 };
 
 const writeLocalIntegrationsConfig = (partial) => {
   try {
-    const current = readLocalIntegrationsConfig();
-    const updated = {
-      ...current,
-      ...partial,
-      googleWorkspace: {
-        ...(current.googleWorkspace || {}),
-        ...(partial.googleWorkspace || {})
-      }
-    };
-    const dir = path.dirname(CONFIG_FILE_PATH);
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(CONFIG_FILE_PATH, JSON.stringify(updated, null, 2), 'utf8');
+    writeIntegrationsConfig(partial);
   } catch (e) {
     console.warn('Erreur écriture config fichier:', e.message);
   }
