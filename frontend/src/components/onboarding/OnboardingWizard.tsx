@@ -98,7 +98,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onComplete, 
         <div className="p-6 border-b border-[#E8EDF4] bg-[#F7F9FC]">
           <div className="flex items-center justify-between">
             <div>
-              <span className="text-[11px] font-bold text-[#2563EB] uppercase tracking-wider">
+              <span className="text-[11px] font-bold text-[#1F8073] uppercase tracking-wider">
                 Créer mon cabinet • Étape {step} / 5
               </span>
               <h2 className="text-base font-bold text-[#14213D] mt-0.5">
@@ -119,7 +119,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onComplete, 
               <div 
                 key={i} 
                 className={`h-1.5 flex-1 rounded-full transition-all ${
-                  i <= step ? 'bg-[#2563EB]' : 'bg-slate-200'
+                  i <= step ? 'bg-[#1F8073]' : 'bg-slate-200'
                 }`}
               />
             ))}
@@ -146,7 +146,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onComplete, 
                   }}
                   className={`p-5 rounded-2xl border text-left flex flex-col justify-between gap-3 transition-all relative ${
                     selectedSector === 'MEDICAL' 
-                      ? 'border-[#2563EB] bg-blue-50/50 shadow-xs ring-2 ring-[#2563EB]/20' 
+                      ? 'border-[#1F8073] bg-blue-50/50 shadow-xs ring-2 ring-[#1F8073]/20' 
                       : 'border-[#E8EDF4] hover:bg-slate-50'
                   }`}
                 >
@@ -156,7 +156,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onComplete, 
                     </span>
                   </div>
 
-                  <div className="w-10 h-10 rounded-xl bg-blue-100 text-[#2563EB] flex items-center justify-center font-bold">
+                  <div className="w-10 h-10 rounded-xl bg-blue-100 text-[#1F8073] flex items-center justify-center font-bold">
                     <Stethoscope className="w-5 h-5" />
                   </div>
 
@@ -176,7 +176,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onComplete, 
                   }}
                   className={`p-5 rounded-2xl border text-left flex flex-col justify-between gap-3 transition-all ${
                     selectedSector === 'LEGAL' 
-                      ? 'border-[#2563EB] bg-blue-50/50 shadow-xs ring-2 ring-[#2563EB]/20' 
+                      ? 'border-[#1F8073] bg-blue-50/50 shadow-xs ring-2 ring-[#1F8073]/20' 
                       : 'border-[#E8EDF4] hover:bg-slate-50'
                   }`}
                 >
@@ -356,7 +356,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onComplete, 
                       onClick={() => setDuration(dur)}
                       className={`py-2 rounded-xl text-xs font-bold transition-all ${
                         duration === dur
-                          ? 'bg-[#2563EB] text-white shadow-2xs'
+                          ? 'bg-[#1F8073] text-white shadow-2xs'
                           : 'bg-[#F7F9FC] text-slate-700 border border-[#E8EDF4] hover:bg-slate-100'
                       }`}
                     >
@@ -390,7 +390,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onComplete, 
                     type="checkbox"
                     checked={connectGmail}
                     onChange={e => setConnectGmail(e.target.checked)}
-                    className="rounded text-[#2563EB] focus:ring-[#2563EB]"
+                    className="rounded text-[#1F8073] focus:ring-[#1F8073]"
                   />
                 </div>
 
@@ -408,7 +408,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onComplete, 
                     type="checkbox"
                     checked={connectCalendar}
                     onChange={e => setConnectCalendar(e.target.checked)}
-                    className="rounded text-[#2563EB] focus:ring-[#2563EB]"
+                    className="rounded text-[#1F8073] focus:ring-[#1F8073]"
                   />
                 </div>
 
@@ -426,7 +426,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onComplete, 
                     type="checkbox"
                     checked={connectWhatsApp}
                     onChange={e => setConnectWhatsApp(e.target.checked)}
-                    className="rounded text-[#2563EB] focus:ring-[#2563EB]"
+                    className="rounded text-[#1F8073] focus:ring-[#1F8073]"
                   />
                 </div>
               </div>
@@ -456,7 +456,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onComplete, 
           {step < 5 ? (
             <button
               onClick={() => setStep((step + 1) as any)}
-              className="px-5 py-2 bg-[#2563EB] hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors"
+              className="px-5 py-2 bg-[#1F8073] hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors"
             >
               <span>Continuer</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -471,7 +471,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onComplete, 
               </button>
               <button
                 onClick={handleFinish}
-                className="px-5 py-2 bg-[#2563EB] hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-md shadow-blue-600/20 transition-all"
+                className="px-5 py-2 bg-[#1F8073] hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-md shadow-blue-600/20 transition-all"
               >
                 <span>Finaliser et Ouvrir mon Cabinet</span>
                 <CheckCircle className="w-4 h-4" />

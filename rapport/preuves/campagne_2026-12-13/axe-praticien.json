@@ -1,0 +1,19 @@
+[
+  {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 10,
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "targets": [
+      ".font-medium.text-slate-400.text-\\[10px\\]",
+      ".pb-2",
+      ".mt-0\\.5.gap-1.text-slate-400 > .truncate",
+      ".text-emerald-600.font-mono.font-bold",
+      ".hover\\:shadow-md.p-5.rounded-2xl:nth-child(1) > .text-emerald-600.mt-2.text-\\[11px\\] > span"
+    ],
+    "html": [
+      "<span class=\"text-[10px] text-slate-400 font-medium\">Cabinet Workspace</span>",
+      "<div class=\"px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400\">Navigation Praticien</div>"
+    ]
+  }
+]

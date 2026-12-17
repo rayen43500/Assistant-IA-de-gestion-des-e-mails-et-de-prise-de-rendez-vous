@@ -108,7 +108,7 @@ export const RealAdminOverview: React.FC<{ onNavigateToTab?: (tab: any) => void 
                       <span className="text-[10px] font-mono text-slate-500">{d.emails + d.appointments || ''}</span>
                       <div className="w-full flex flex-col justify-end rounded-t-md overflow-hidden" style={{ height: `${Math.max(3, ((d.emails + d.appointments) / max) * 100)}%` }}>
                         <div className="bg-blue-500" style={{ flex: d.emails || 0.0001 }} />
-                        <div className="bg-emerald-500" style={{ flex: d.appointments || 0.0001 }} />
+                        <div className="bg-gold-400" style={{ flex: d.appointments || 0.0001 }} />
                       </div>
                       <span className="text-[10px] text-slate-500 capitalize">{new Date(`${d.date}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'short' })}</span>
                     </div>
@@ -116,7 +116,7 @@ export const RealAdminOverview: React.FC<{ onNavigateToTab?: (tab: any) => void 
                 </div>
                 <div className="flex gap-4 text-[11px] text-slate-500 mt-3">
                   <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-blue-500" /> E-mails reçus</span>
-                  <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-emerald-500" /> RDV créés</span>
+                  <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-gold-400" /> RDV créés</span>
                 </div>
               </Card>
               <ServicesCard services={data.services} onOpen={() => onNavigateToTab?.('monitoring')} />
@@ -561,14 +561,14 @@ const CentralMailboxCard: React.FC<{ onChanged: () => void }> = ({ onChanged }) 
   const connected = Boolean(status.data?.connected);
   const configured = Boolean(cfg.data?.isConfigured);
   const redirectUri = cfg.data?.redirectUri || '';
-  const input = 'w-full px-3 py-2 bg-[#F7F9FC] border border-[#E5EAF2] rounded-xl text-xs font-mono text-[#14213D] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB]';
+  const input = 'w-full px-3 py-2 bg-[#F7F9FC] border border-[#E5EAF2] rounded-xl text-xs font-mono text-[#14213D] focus:outline-none focus:ring-2 focus:ring-[#1F8073]/20 focus:border-[#1F8073]';
   const btn = 'px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed';
 
   return (
     <Card className="p-5 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center shrink-0"><Mail className="w-5 h-5" /></div>
+          <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#1F8073] flex items-center justify-center shrink-0"><Mail className="w-5 h-5" /></div>
           <div>
             <h2 className="text-sm font-black text-[#14213D]">Boîte e-mail centrale du cabinet</h2>
             <p className="text-[11px] text-slate-500 mt-0.5 max-w-xl">
@@ -629,7 +629,7 @@ const CentralMailboxCard: React.FC<{ onChanged: () => void }> = ({ onChanged }) 
         <button onClick={save} disabled={!!busy} className={`${btn} bg-white border border-[#E5EAF2] text-slate-700 hover:bg-slate-50`}>
           {busy === 'save' ? 'Enregistrement…' : '1. Enregistrer la configuration'}
         </button>
-        <button onClick={connect} disabled={!!busy || !configured} title={configured ? '' : 'Enregistrez d’abord le Client ID et le Client Secret'} className={`${btn} bg-[#2563EB] text-white hover:bg-blue-700`}>
+        <button onClick={connect} disabled={!!busy || !configured} title={configured ? '' : 'Enregistrez d’abord le Client ID et le Client Secret'} className={`${btn} bg-[#1F8073] text-white hover:bg-blue-700`}>
           <ExternalLink className="w-3.5 h-3.5" /> {busy === 'connect' ? 'Redirection…' : connected ? '2. Reconnecter avec Google' : '2. Connecter avec Google'}
         </button>
         {connected && (

@@ -1,0 +1,57 @@
+@startuml
+hide circle
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor white
+  HeaderBackgroundColor #DCE7F7
+  BorderColor #3A6EA5
+}
+class Praticien {
+  - profession : String
+  - specialite : String
+  - dureeConsultation : int
+  - tempsBattement : int
+  - horaires : String
+  + definirHoraires() : void
+  + validerReponse() : void
+}
+class RendezVous {
+  - id : int
+  - date : Date
+  - debut : Time
+  - fin : Time
+  - motif : String
+  - statut : String
+  - source : String
+  + confirmer() : void
+  + annuler() : void
+}
+class Patient {
+  - telephone : String
+  - dateNaissance : Date
+  + reserver() : void
+}
+class Email {
+  - id : int
+  - expediteur : String
+  - objet : String
+  - contenu : String
+  - intention : String
+  - scoreConfiance : float
+  - brouillon : String
+  - statutValidation : String
+  + analyser() : void
+  + envoyerReponse() : void
+}
+class Visiteur {
+  - id : int
+  - nom : String
+  - email : String
+  - telephone : String
+  + reserver() : void
+}
+Praticien "1" -- "0..*" RendezVous : assure
+Email "0..1" -- "0..1" RendezVous : génère
+Patient "0..1" -- "0..*" RendezVous : réserve
+Visiteur "0..1" -- "0..*" RendezVous : réserve
+@enduml

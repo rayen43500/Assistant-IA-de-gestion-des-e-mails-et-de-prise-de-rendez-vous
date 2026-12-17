@@ -1,0 +1,60 @@
+@startuml
+left to right direction
+skinparam usecase {
+  BackgroundColor #E6F1EE
+  BorderColor #2F7D6B
+}
+actor "Super-admin" as S
+actor "Praticien" as P
+actor "Visiteur" as V
+actor "Patient" as C
+rectangle "n8n" <<system>> as N
+rectangle "Système SecrétaireDalenda" {
+  usecase "Gérer les cabinets\net praticiens" as s1
+  usecase "Gérer les utilisateurs" as s2
+  usecase "Gestion financière" as s3
+  usecase "Superviser la plateforme" as s4
+  usecase "Configurer les\nintégrations" as s5
+  usecase "Gérer les disponibilités" as p1
+  usecase "Gérer les contacts" as p2
+  usecase "Gérer la base\nde connaissances" as p3
+  usecase "Gérer les paramètres" as p4
+  usecase "Gérer l'abonnement" as p5
+  usecase "Gérer les rendez-vous" as p6
+  usecase "Gérer les e-mails" as p7
+  usecase "S'inscrire" as v1
+  usecase "Écrire au cabinet" as v2
+  usecase "Consulter les praticiens" as v3
+  usecase "Réserver un rendez-vous" as v4
+  usecase "Consulter / annuler\nson rendez-vous" as v5
+  usecase "Gérer son profil" as c1
+  usecase "Suivre ses notifications" as c2
+  usecase "Analyser le\nmessage (IA)" as ia
+}
+C --|> V
+S -- s1
+S -- s2
+S -- s3
+S -- s4
+S -- s5
+P -- p1
+P -- p2
+P -- p3
+P -- p4
+P -- p5
+P -- p6
+P -- p7
+V -- v1
+V -- v2
+V -- v3
+V -- v4
+V -- v5
+C -- c1
+C -- c2
+P -- v1
+p6 -- N
+ia -- N
+p7 ..> ia : <<include>>
+v2 ..> ia : <<include>>
+note "Toutes les actions exigent une\nauthentification, sauf l'inscription\net l'espace visiteur." as Note
+@enduml

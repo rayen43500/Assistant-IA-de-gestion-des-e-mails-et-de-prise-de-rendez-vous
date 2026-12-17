@@ -1,0 +1,27 @@
+\begin{tikzpicture}[font=\footnotesize]
+  \draw[thick] (3,0.9) rectangle (17.2,-8.5);
+  \node[anchor=north,font=\small\bfseries] at (10.10,0.78) {Sprint 2 - Traitement des e-mails};
+  \pic at (1,-4.0) {acteur}; \node[below] at (1,-4.55) {Praticien};
+  \node[dsys] (Gmail) at (19.6,-2.3) {«système»\\\textbf{Google Gmail}};
+  \node[dsys] (N8N) at (19.6,-5.9) {«système»\\\textbf{n8n}};
+  \node[duc] (U1) at (6.2,-1.2) {Rechercher et filtrer\\les e-mails};
+  \node[duc] (U2) at (6.2,-3.2) {Consulter les statistiques};
+  \node[duc] (U3) at (6.2,-5.6) {Consulter les e-mails analysés};
+  \node[duc] (U4) at (6.2,-7.7) {Approuver ou modifier\\un brouillon};
+  \node[duc] (R1) at (13.8,-0.5) {Proposer des créneaux libres};
+  \node[duc] (R2) at (13.8,-2.3) {Router un e-mail reçu\\vers son praticien};
+  \node[duc] (R3) at (13.8,-4.1) {Analyser et classer l'e-mail};
+  \node[duc] (R4) at (13.8,-5.9) {Transmettre un e-mail reçu};
+  \node[duc] (R5) at (13.8,-7.7) {S'authentifier};
+  \draw (1.35,-4.0) -- (U1.west);
+  \draw (1.35,-4.0) -- (U2.west);
+  \draw (1.35,-4.0) -- (U3.west);
+  \draw (1.35,-4.0) -- (U4.west);
+  \draw (N8N.west) -- (R4.east);
+  \draw (Gmail.west) -- (R2.east);
+  \draw[dinc] (R2) -- node[dlab]{«include»} (R3);
+  \draw[dinc] (R2) -- node[dlab]{«include»} (R1);
+  \draw[dinc] (R4) -- node[dlab]{«include»} (R3);
+  \draw[dinc] (U3.south east) -- node[dlab]{«include»} (R5.170);
+  \draw[dinc] (U4.east) -- node[dlab]{«include»} (R5.west);
+\end{tikzpicture}%

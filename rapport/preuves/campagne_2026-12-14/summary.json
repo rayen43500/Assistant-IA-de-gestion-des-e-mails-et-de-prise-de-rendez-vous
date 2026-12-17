@@ -1,0 +1,199 @@
+{
+  "date": "2026-12-14T19:47:32.803Z",
+  "env": "Node v24.14.1 · win32 x64",
+  "results": [
+    {
+      "iso": "6.1 Aptitude fonctionnelle · 6.5 Fiabilité · 6.7 Maintenabilité",
+      "tool": "node:test (unitaires + intégration MongoDB + fiabilité) + couverture native",
+      "ok": true,
+      "result": "128/128 tests réussis, 0 échec(s) — couverture lignes 72.77 %, branches 67.92 %, fonctions 69.80 % (seuils 70/60/60)",
+      "report": "reports/unit.log, reports/backend-lcov.info",
+      "layer": "unit",
+      "seconds": 21
+    },
+    {
+      "iso": "6.1 Aptitude fonctionnelle · 6.7 Maintenabilité",
+      "tool": "pytest + pytest-cov + FastAPI TestClient (service IA)",
+      "ok": true,
+      "result": "20 réussis, 0 échec(s) — couverture 81 %",
+      "report": "reports/python.log, reports/pytest-junit.xml",
+      "layer": "python",
+      "seconds": 6
+    },
+    {
+      "iso": "6.6 Sécurité (SAST) · 6.7 Maintenabilité",
+      "tool": "ESLint 9 + eslint-plugin-security + règles de complexité",
+      "ok": true,
+      "result": "98 fichiers analysés — 0 erreur(s), 41 avertissement(s) dont 34 fonction(s) de complexité > 20",
+      "report": "reports/eslint.json",
+      "layer": "lint",
+      "seconds": 8
+    },
+    {
+      "iso": "6.7 Maintenabilité",
+      "tool": "jscpd (duplication de code)",
+      "ok": true,
+      "result": "0.63 % de lignes dupliquées (seuil 10 %), 11 clone(s)",
+      "report": "reports/jscpd/",
+      "layer": "dup",
+      "seconds": 8
+    },
+    {
+      "iso": "6.6 Sécurité (SCA)",
+      "tool": "npm audit + pip-audit",
+      "ok": true,
+      "result": "backend : 0 critique, 0 haute, 0 modérée · frontend : 0 critique, 0 haute, 0 modérée · ai-service : 0 vulnérabilité(s)",
+      "report": "reports/npm-audit-*.json, reports/pip-audit.json",
+      "layer": "sca",
+      "seconds": 100
+    },
+    {
+      "iso": "6.6 Sécurité (SAST)",
+      "tool": "Bandit (service IA Python)",
+      "ok": true,
+      "result": "0 problème(s) de sévérité moyenne ou haute",
+      "report": "reports/bandit.json",
+      "layer": "sast",
+      "seconds": 2
+    },
+    {
+      "iso": "6.1 Aptitude fonctionnelle · 6.3 Compatibilité (contrat) · 6.6 Sécurité",
+      "tool": "Postman / Newman",
+      "ok": true,
+      "result": "46 requêtes, 101/101 assertions réussies",
+      "report": "reports/newman.html, reports/newman-junit.xml",
+      "layer": "api",
+      "seconds": 11
+    },
+    {
+      "iso": "6.1 Aptitude fonctionnelle · 6.3 Compatibilité (Chromium, Firefox, mobile) · 6.4 Facilité d’utilisation",
+      "tool": "Playwright + axe-core",
+      "ok": true,
+      "result": "27 réussis, 0 échec(s), 0 instable(s), 2 ignoré(s) — accessibilité : 0 critique exigé, 2 règle(s) « serious » à corriger",
+      "report": "reports/e2e-html/index.html, reports/e2e-junit.xml, reports/axe-*.json",
+      "layer": "e2e",
+      "seconds": 88
+    },
+    {
+      "iso": "6.2 Efficacité de performance",
+      "tool": "autocannon (charge HTTP, 20 connexions simultanées)",
+      "ok": true,
+      "result": "6 parcours de lecture : pire p97,5 = 142 ms (seuil 500 ms) · connexion bcrypt : p97,5 = 561 ms (seuil 2000 ms), 0 erreur(s)",
+      "report": "reports/perf-results.json",
+      "layer": "perf",
+      "seconds": 107
+    },
+    {
+      "iso": "6.6 Sécurité (DAST)",
+      "tool": "Sondes OWASP Top 10 sur l’application en marche",
+      "ok": true,
+      "result": "17/17 contrôles conformes",
+      "report": "reports/dast-probe.json",
+      "layer": "dast",
+      "seconds": 1
+    },
+    {
+      "iso": "6.6 Sécurité (DAST)",
+      "tool": "OWASP ZAP baseline (Docker)",
+      "ok": true,
+      "result": "1 alerte(s), dont 0 de risque élevé",
+      "report": "reports/zap-report.html",
+      "layer": "zap",
+      "seconds": 31
+    },
+    {
+      "iso": "6.8 Portabilité",
+      "tool": "Docker Compose",
+      "ok": true,
+      "result": "configuration valide, build des images réussi",
+      "report": "reports/portability.log",
+      "layer": "portability",
+      "seconds": 91
+    }
+  ],
+  "conformity": [
+    {
+      "characteristic": "6.1 Aptitude fonctionnelle",
+      "requirement": "Règles métier, API et parcours utilisateurs : 100 % des tests réussis",
+      "layers": [
+        "unit",
+        "python",
+        "api",
+        "e2e"
+      ],
+      "missing": [],
+      "verdict": "CONFORM"
+    },
+    {
+      "characteristic": "6.2 Efficacité de performance",
+      "requirement": "Lectures : p97,5 < 500 ms sous 20 utilisateurs simultanés, 0 erreur",
+      "layers": [
+        "perf"
+      ],
+      "missing": [],
+      "verdict": "CONFORM"
+    },
+    {
+      "characteristic": "6.3 Compatibilité",
+      "requirement": "≥ 2 navigateurs (Chromium, Firefox) + mobile ; contrat d’API respecté",
+      "layers": [
+        "e2e",
+        "api"
+      ],
+      "missing": [],
+      "verdict": "CONFORM"
+    },
+    {
+      "characteristic": "6.4 Facilité d’utilisation",
+      "requirement": "Parcours réussis, 0 violation d’accessibilité critique (axe-core, WCAG)",
+      "layers": [
+        "e2e"
+      ],
+      "missing": [],
+      "verdict": "CONFORM"
+    },
+    {
+      "characteristic": "6.5 Fiabilité",
+      "requirement": "Panne de la base, accès concurrents, requêtes rejouées : aucune perte ni doublon",
+      "layers": [
+        "unit"
+      ],
+      "missing": [],
+      "verdict": "CONFORM"
+    },
+    {
+      "characteristic": "6.6 Sécurité",
+      "requirement": "0 vulnérabilité critique/haute (SCA), 0 problème moyen/haut (SAST), contrôles OWASP conformes, 0 alerte ZAP élevée",
+      "layers": [
+        "lint",
+        "sca",
+        "sast",
+        "dast",
+        "zap"
+      ],
+      "missing": [],
+      "verdict": "CONFORM"
+    },
+    {
+      "characteristic": "6.7 Maintenabilité",
+      "requirement": "Couverture ≥ 70 % des lignes, duplication < 10 %, 0 erreur d’analyse statique",
+      "layers": [
+        "unit",
+        "python",
+        "lint",
+        "dup"
+      ],
+      "missing": [],
+      "verdict": "CONFORM"
+    },
+    {
+      "characteristic": "6.8 Portabilité",
+      "requirement": "Configuration Docker Compose valide, build des images reproductible",
+      "layers": [
+        "portability"
+      ],
+      "missing": [],
+      "verdict": "CONFORM"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor black
+skinparam ArrowColor black
+skinparam sequenceMessageAlign center
+hide footbox
+
+actor "Praticien" as P0
+participant "Interface" as P1
+participant "API (auth)" as P2
+participant "MongoDB" as P3
+
+P0 -> P1 : saisit ses informations
+activate P1
+P1 -> P2 : POST /api/auth/register
+activate P2
+P2 -> P3 : User.findOne(email)
+activate P3
+P3 --> P2 : résultat
+deactivate P3
+alt adresse déjà utilisée
+P2 --> P1 : 400 e-mail déjà utilisé
+else adresse libre
+P2 -> P3 : Clinic.create(nom, type)
+activate P3
+P3 --> P2 : cabinet
+deactivate P3
+P2 -> P2 : hachage du mot de passe (bcrypt)
+P2 -> P3 : User.create(..., clinicId)
+activate P3
+P3 --> P2 : utilisateur
+deactivate P3
+P2 -> P2 : signer le jeton (7 jours)
+P2 --> P1 : 201 utilisateur + jeton
+deactivate P2
+P1 --> P0 : espace professionnel
+deactivate P1
+end
+@enduml

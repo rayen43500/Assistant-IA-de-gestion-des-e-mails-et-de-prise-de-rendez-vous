@@ -1,0 +1,39 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor black
+skinparam ArrowColor black
+skinparam sequenceMessageAlign center
+hide footbox
+
+participant "Workflow n8n" as P0
+participant "API (rendez-vous)" as P1
+participant "MongoDB" as P2
+participant "API Gmail" as P3
+
+activate P0
+P0 -> P0 : déclenchement à 8 h
+P0 -> P1 : GET /reminders-due
+activate P1
+P1 -> P2 : find(date = demain, actif, non rappelé)
+activate P2
+P2 --> P1 : liste
+deactivate P2
+P1 --> P0 : rendez-vous du lendemain
+deactivate P1
+loop pour chaque rendez-vous
+P0 -> P1 : POST /send-reminder
+activate P1
+P1 -> P3 : envoyer l'e-mail de rappel
+activate P3
+P3 --> P1 : message envoyé
+deactivate P3
+P1 -> P2 : save(reminderSent24h)
+activate P2
+deactivate P2
+P1 --> P0 : 200
+deactivate P0
+deactivate P1
+end
+@enduml

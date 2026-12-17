@@ -92,13 +92,11 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
           {/* App Logo & Organization selector */}
           <div className="h-18 px-5 border-b border-[#E8EDF4] flex items-center justify-between shrink-0">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#2563EB] flex items-center justify-center text-white shadow-xs font-black">
-                M
-              </div>
+              <img src="/logo-icon.png" alt="SecrétaireDalenda" className="w-9 h-9 object-contain shrink-0" />
               <div>
                 <div className="text-sm font-black text-[#14213D] tracking-tight flex items-center gap-1.5">
-                  <span>MediLaw<span className="text-[#2563EB]">AI</span></span>
-                  <span className="text-[9px] font-black uppercase tracking-wider bg-blue-50 text-[#2563EB] border border-blue-200/60 px-1.5 py-0.2 rounded-md">
+                  <span>Secrétaire<span className="text-[#2A9D8F]">Dalenda</span></span>
+                  <span className="text-[9px] font-black uppercase tracking-wider bg-blue-50 text-[#1F8073] border border-blue-200/60 px-1.5 py-0.2 rounded-md">
                     Pro
                   </span>
                 </div>
@@ -129,7 +127,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
           <div className="p-3 border-b border-[#E8EDF4] shrink-0">
             <div className="p-2.5 bg-[#F7F9FC] rounded-xl border border-[#E8EDF4] flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-blue-100 text-[#2563EB] flex items-center justify-center">
+                <div className="w-7 h-7 rounded-lg bg-blue-100 text-[#1F8073] flex items-center justify-center">
                   <Stethoscope className="w-4 h-4" />
                 </div>
                 <div>
@@ -141,7 +139,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                   </div>
                 </div>
               </div>
-              <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-50 text-[#2563EB] border border-blue-200">
+              <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-50 text-[#1F8073] border border-blue-200">
                 Praticien
               </span>
             </div>
@@ -161,12 +159,12 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                   key={item.id}
                   onClick={() => handleItemClick(item.id)}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all group ${isActive
-                      ? 'bg-[#2563EB] text-white shadow-xs'
+                      ? 'bg-[#1F8073] text-white shadow-xs'
                       : 'text-slate-600 hover:bg-[#F7F9FC] hover:text-[#14213D]'
                     }`}
                 >
                   <div className="flex items-center gap-3 truncate">
-                    <Icon className={`w-4 h-4 shrink-0 transition-colors ${isActive ? 'text-white' : item.isAi ? 'text-purple-600' : 'text-slate-400 group-hover:text-[#2563EB]'
+                    <Icon className={`w-4 h-4 shrink-0 transition-colors ${isActive ? 'text-white' : item.isAi ? 'text-purple-600' : 'text-slate-400 group-hover:text-[#1F8073]'
                       }`} />
                     <span className="truncate">{item.label}</span>
                   </div>
@@ -178,7 +176,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                       </span>
                     )}
                     {item.badge && !item.urgentBadge && (
-                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${isActive ? 'bg-white/20 text-white' : 'bg-blue-50 text-[#2563EB] border border-blue-200/60'
+                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${isActive ? 'bg-white/20 text-white' : 'bg-blue-50 text-[#1F8073] border border-blue-200/60'
                         }`}>
                         {item.badge}
                       </span>
@@ -194,10 +192,10 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             <div className="px-3 py-2 border-t border-[#E8EDF4]">
               <button
                 onClick={onReturnToSuperAdmin}
-                className="w-full flex items-center justify-between p-2.5 rounded-xl bg-blue-50/70 border border-blue-200/60 hover:bg-blue-100/60 text-xs font-bold text-[#2563EB] transition-colors"
+                className="w-full flex items-center justify-between p-2.5 rounded-xl bg-blue-50/70 border border-blue-200/60 hover:bg-blue-100/60 text-xs font-bold text-[#1F8073] transition-colors"
               >
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#2563EB]" />
+                  <ShieldCheck className="w-4 h-4 text-[#1F8073]" />
                   <span>Console Super Admin</span>
                 </div>
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -215,7 +213,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                 <div className="overflow-hidden">
                   <div className="text-xs font-bold text-[#14213D] truncate">{currentUser.name}</div>
                   <div className="text-[10px] text-slate-400 truncate flex items-center gap-1 mt-0.5">
-                    <span className="text-[#2563EB] font-bold">
+                    <span className="text-[#1F8073] font-bold">
                       {sector === 'MEDICAL' ? 'Médecin' : 'Avocat'}
                     </span>
                     <span>•</span>

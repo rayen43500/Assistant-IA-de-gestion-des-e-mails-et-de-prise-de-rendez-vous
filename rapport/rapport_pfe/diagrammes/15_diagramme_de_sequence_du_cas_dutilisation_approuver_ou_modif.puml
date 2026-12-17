@@ -1,0 +1,42 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor black
+skinparam ArrowColor black
+skinparam sequenceMessageAlign center
+hide footbox
+
+actor "Praticien" as P0
+participant "Interface" as P1
+participant "API (e-mails)" as P2
+participant "API Gmail" as P3
+participant "MongoDB" as P4
+
+P0 -> P1 : modifie et approuve le brouillon
+activate P1
+P1 -> P2 : POST /api/emails/:id/approve
+activate P2
+P2 -> P4 : Email.findOne(id, clinicId)
+activate P4
+P4 --> P2 : e-mail
+deactivate P4
+alt e-mail introuvable dans le cabinet
+P2 --> P1 : 404
+else e-mail trouvé
+P2 -> P4 : enregistrer (VALIDATED_AND_SENT)
+activate P4
+deactivate P4
+P2 -> P3 : envoyer la réponse
+activate P3
+P3 --> P2 : message envoyé
+deactivate P3
+P2 -> P4 : EmailDraft (APPROVED), AuditLog
+activate P4
+deactivate P4
+P2 --> P1 : 200 réponse approuvée
+deactivate P2
+P1 --> P0 : confirmation
+deactivate P1
+end
+@enduml

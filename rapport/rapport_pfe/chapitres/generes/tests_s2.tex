@@ -13,7 +13,7 @@ TEST-28 & Demande complète, praticien nommé, créneau libre. & Confirmation di
 TEST-29 & Même créneau demandé par un autre patient. & Proposition d'autres créneaux libres. & PROPOSE\_\allowbreak{}ALTERNATIVES. & Réussi \\ \hline
 TEST-30 & Urgence « inconscient ». & ESCALATED\_\allowbreak{}EMERGENCY, consigne SAMU. & EMERGENCY, ESCALATED\_\allowbreak{}EMERGENCY. & Réussi \\ \hline
 TEST-31 & Filtrage par intention. & Uniquement des urgences. & 1 résultats. & Réussi \\ \hline
-TEST-32 & Recherche par mot-clé. & $\geq$ 1 résultat. & 5. & Réussi \\ \hline
+TEST-32 & Recherche par mot-clé. & $\geq$ 1 résultat, tous contenant le mot. & 1 résultat(s). & Réussi \\ \hline
 TEST-33 & Validation et envoi sans boîte Gmail connectée. & Réponse enregistrée, envoi refusé (502), pas de faux « envoyé ». & 502, MANUAL\_\allowbreak{}OVERRIDE. & Réussi \\ \hline
 TEST-34 & Correction de l'intention sans envoi. & MANUAL\_\allowbreak{}OVERRIDE. & 200, MANUAL\_\allowbreak{}OVERRIDE, ADMINISTRATIVE. & Réussi \\ \hline
 TEST-35 & Validation d'un e-mail d'un autre cabinet. & 404. & 404. & Réussi \\ \hline
@@ -21,11 +21,11 @@ TEST-36 & Statistiques. & Compteurs. & total 6, attente 3, urgences 1. & Réussi
 TEST-37 & Ingestion avec le service d'IA arrêté. & 201, analyse locale de secours. & 201, APPOINTMENT. & Réussi \\ \hline
 TEST-38 & Ingestion sans authentification. & Point d'accès protégé. & 401. & Réussi \\ \hline
 TEST-39 & E-mail reçu sur une boîte non reliée à un praticien. & 202, file non résolue. & 202, UNRESOLVED\_\allowbreak{}MAILBOX. & Réussi \\ \hline
-TEST-40 & E-mail reçu sur la boîte d'un praticien. & 201, routé vers ce praticien. & 500 : date demandée transmise sans conversion (corrigé depuis). & Échec \\ \hline
-TEST-41 & Création du brouillon et de la conversation. & Brouillon PENDING, conversation SLOT\_\allowbreak{}PROPOSED. & Aucun brouillon créé (conséquence de TEST-40). & Échec \\ \hline
-TEST-42 & Créneaux proposés dans le brouillon. & Créneaux réellement libres. & Aucun créneau proposé (conséquence de TEST-40). & Échec \\ \hline
-TEST-43 & Réception en double du même message. & Doublon détecté, pas de nouvel e-mail. & 500 (même cause que TEST-40). & Échec \\ \hline
+TEST-40 & E-mail reçu sur la boîte d'un praticien. & 201, routé vers ce praticien. & 201, praticien correct, 3 créneaux proposés. & Réussi \\ \hline
+TEST-41 & Création du brouillon et de la conversation. & Brouillon PENDING, conversation SLOT\_\allowbreak{}PROPOSED. & brouillon PENDING, conversation SLOT\_\allowbreak{}PROPOSED. & Réussi \\ \hline
+TEST-42 & Créneaux proposés dans le brouillon. & Créneaux réellement libres. & 3 créneau(x). & Réussi \\ \hline
+TEST-43 & Réception en double du même message. & Doublon détecté, pas de nouvel e-mail. & 200, doublon : true. & Réussi \\ \hline
 TEST-44 & Message émis par le praticien lui-même. & Ignoré. & 200, SELF\_\allowbreak{}GENERATED\_\allowbreak{}EMAIL. & Réussi \\ \hline
-TEST-45 & Approbation d'un brouillon par le praticien. & E-mail validé, brouillon APPROVED. & 404 : e-mail non créé (conséquence de TEST-40). & Échec \\ \hline
-TEST-46 & Approbation par un patient. & 403. & 404 : e-mail non créé (conséquence de TEST-40). & Échec \\ \hline
+TEST-45 & Approbation d'un brouillon par le praticien. & E-mail validé, brouillon APPROVED. & 502 : envoi refusé sans boîte Gmail connectée ; brouillon conservé, e-mail non marqué comme envoyé. & Échec \\ \hline
+TEST-46 & Approbation par un patient. & 403. & 403. & Réussi \\ \hline
 TEST-47 & Webhook Gmail sans vérification de l'émetteur. & Requête non authentifiée refusée. & 401. & Réussi \\ \hline

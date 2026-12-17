@@ -134,7 +134,7 @@ export const MedicalAvailabilityView: React.FC = () => {
         <button
           onClick={handleSave}
           disabled={saving}
-          className="px-4 py-2.5 bg-[#2563EB] hover:bg-blue-700 disabled:opacity-60 active:scale-[0.98] text-white rounded-xl text-xs font-bold shadow-xs flex items-center gap-2 transition-all w-fit"
+          className="px-4 py-2.5 bg-[#1F8073] hover:bg-blue-700 disabled:opacity-60 active:scale-[0.98] text-white rounded-xl text-xs font-bold shadow-xs flex items-center gap-2 transition-all w-fit"
         >
           <Save className="w-4 h-4" />
           <span>{saving ? 'Enregistrement…' : 'Enregistrer les disponibilités'}</span>
@@ -174,7 +174,7 @@ export const MedicalAvailabilityView: React.FC = () => {
         <div className="p-5 bg-white rounded-2xl border border-[#E8EDF4] shadow-xs flex items-center justify-between">
           <div className="space-y-1">
             <div className="text-xs font-bold text-[#14213D] flex items-center gap-2">
-              <Globe className="w-4 h-4 text-[#2563EB]" />
+              <Globe className="w-4 h-4 text-[#1F8073]" />
               <span>Prise de RDV en Ligne</span>
             </div>
             <p className="text-[11px] text-slate-500">
@@ -184,7 +184,7 @@ export const MedicalAvailabilityView: React.FC = () => {
 
           <button
             onClick={() => setOnlineBookingEnabled(!onlineBookingEnabled)}
-            className={`p-1.5 rounded-xl transition-colors ${onlineBookingEnabled ? 'text-[#2563EB]' : 'text-slate-400'}`}
+            className={`p-1.5 rounded-xl transition-colors ${onlineBookingEnabled ? 'text-[#1F8073]' : 'text-slate-400'}`}
           >
             {onlineBookingEnabled ? <ToggleRight className="w-8 h-8" /> : <ToggleLeft className="w-8 h-8" />}
           </button>
@@ -193,7 +193,7 @@ export const MedicalAvailabilityView: React.FC = () => {
         {/* Consultation Duration */}
         <div className="p-5 bg-white rounded-2xl border border-[#E8EDF4] shadow-xs space-y-2">
           <div className="text-xs font-bold text-[#14213D] flex items-center gap-2">
-            <Clock className="w-4 h-4 text-[#2563EB]" />
+            <Clock className="w-4 h-4 text-[#1F8073]" />
             <span>Durée Moyenne de Consultation</span>
           </div>
           <p className="text-[11px] text-slate-500">Créneau standard affecté dans l’agenda</p>
@@ -205,7 +205,7 @@ export const MedicalAvailabilityView: React.FC = () => {
                 onClick={() => setConsultationDuration(duration)}
                 className={`py-1.5 rounded-xl text-xs font-bold transition-all ${
                   consultationDuration === duration
-                    ? 'bg-[#2563EB] text-white shadow-2xs'
+                    ? 'bg-[#1F8073] text-white shadow-2xs'
                     : 'bg-[#F7F9FC] text-slate-600 hover:bg-slate-100 border border-[#E8EDF4]'
                 }`}
               >
@@ -218,7 +218,7 @@ export const MedicalAvailabilityView: React.FC = () => {
         {/* Buffer Time */}
         <div className="p-5 bg-white rounded-2xl border border-[#E8EDF4] shadow-xs space-y-2">
           <div className="text-xs font-bold text-[#14213D] flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#2563EB]" />
+            <ShieldCheck className="w-4 h-4 text-[#1F8073]" />
             <span>Temps de Désinfection / Battement</span>
           </div>
           <p className="text-[11px] text-slate-500">Intervalle de respiration entre deux consultations</p>
@@ -230,7 +230,7 @@ export const MedicalAvailabilityView: React.FC = () => {
                 onClick={() => setBufferTime(buffer)}
                 className={`py-1.5 rounded-xl text-xs font-bold transition-all ${
                   bufferTime === buffer
-                    ? 'bg-[#2563EB] text-white shadow-2xs'
+                    ? 'bg-[#1F8073] text-white shadow-2xs'
                     : 'bg-[#F7F9FC] text-slate-600 hover:bg-slate-100 border border-[#E8EDF4]'
                 }`}
               >
@@ -267,7 +267,7 @@ export const MedicalAvailabilityView: React.FC = () => {
                 <button
                   onClick={() => handleToggleDay(idx)}
                   className={`w-6 h-6 rounded-lg flex items-center justify-center font-bold text-xs transition-colors ${
-                    d.active ? 'bg-[#2563EB] text-white' : 'bg-slate-200 text-slate-400'
+                    d.active ? 'bg-[#1F8073] text-white' : 'bg-slate-200 text-slate-400'
                   }`}
                 >
                   {d.active ? '✓' : '✕'}

@@ -1,0 +1,102 @@
+<testsuites id="" name="" tests="29" failures="0" skipped="2" errors="0" time="86.553656">
+<testsuite name="accessibility.spec.js" timestamp="2026-12-14T19:50:26.934Z" hostname="chromium" tests="3" failures="0" skipped="0" time="12.7" errors="0">
+<testcase name="accueil public : aucune violation WCAG critique" classname="accessibility.spec.js" time="7.598">
+</testcase>
+<testcase name="espace praticien : aucune violation WCAG critique" classname="accessibility.spec.js" time="3.879">
+</testcase>
+<testcase name="navigation au clavier : le bouton de connexion est atteignable avec Tab" classname="accessibility.spec.js" time="1.223">
+</testcase>
+</testsuite>
+<testsuite name="admin.spec.js" timestamp="2026-12-14T19:50:26.934Z" hostname="chromium" tests="2" failures="0" skipped="0" time="3.795" errors="0">
+<testcase name="le super-admin accède à la console d’administration" classname="admin.spec.js" time="2.219">
+</testcase>
+<testcase name="un praticien ne voit pas l’entrée Super Admin" classname="admin.spec.js" time="1.576">
+</testcase>
+</testsuite>
+<testsuite name="auth.spec.js" timestamp="2026-12-14T19:50:26.934Z" hostname="chromium" tests="3" failures="0" skipped="0" time="4.325" errors="0">
+<testcase name="page d’accueil publique : titre, appels à l’action, aucune erreur" classname="auth.spec.js" time="1.081">
+</testcase>
+<testcase name="mauvais mot de passe : message d’erreur, aucune session ouverte" classname="auth.spec.js" time="1.452">
+</testcase>
+<testcase name="connexion praticien, puis session invalide refermée proprement" classname="auth.spec.js" time="1.792">
+</testcase>
+</testsuite>
+<testsuite name="guest-link.spec.js" timestamp="2026-12-14T19:50:26.934Z" hostname="chromium" tests="1" failures="0" skipped="0" time="1.417" errors="0">
+<testcase name="le lien de gestion ouvre le rendez-vous et permet de l’annuler" classname="guest-link.spec.js" time="1.417">
+</testcase>
+</testsuite>
+<testsuite name="patient-booking.spec.js" timestamp="2026-12-14T19:50:26.934Z" hostname="chromium" tests="1" failures="0" skipped="0" time="6.279" errors="0">
+<testcase name="un patient réserve, retrouve puis annule son rendez-vous" classname="patient-booking.spec.js" time="6.279">
+</testcase>
+</testsuite>
+<testsuite name="praticien.spec.js" timestamp="2026-12-14T19:50:26.934Z" hostname="chromium" tests="3" failures="0" skipped="0" time="7.407" errors="0">
+<testcase name="navigation complète dans l’espace praticien" classname="praticien.spec.js" time="3.507">
+</testcase>
+<testcase name="le tableau de bord affiche les indicateurs du jour" classname="praticien.spec.js" time="2.111">
+</testcase>
+<testcase name="recherche dans la liste des patients (filtrage)" classname="praticien.spec.js" time="1.789">
+</testcase>
+</testsuite>
+<testsuite name="responsive.spec.js" timestamp="2026-12-14T19:50:26.934Z" hostname="chromium" tests="1" failures="0" skipped="0" time="1.069" errors="0">
+<testcase name="accueil sur mobile : pas de défilement horizontal, actions visibles" classname="responsive.spec.js" time="1.069">
+</testcase>
+</testsuite>
+<testsuite name="accessibility.spec.js" timestamp="2026-12-14T19:50:26.934Z" hostname="firefox" tests="3" failures="0" skipped="2" time="6.047" errors="0">
+<testcase name="accueil public : aucune violation WCAG critique" classname="accessibility.spec.js">
+<properties>
+<property name="skip" value="audit réalisé une seule fois (Chromium)">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="espace praticien : aucune violation WCAG critique" classname="accessibility.spec.js">
+<properties>
+<property name="skip" value="audit réalisé une seule fois (Chromium)">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+<testcase name="navigation au clavier : le bouton de connexion est atteignable avec Tab" classname="accessibility.spec.js" time="2.766">
+</testcase>
+</testsuite>
+<testsuite name="admin.spec.js" timestamp="2026-12-14T19:50:26.934Z" hostname="firefox" tests="2" failures="0" skipped="0" time="4.427" errors="0">
+<testcase name="le super-admin accède à la console d’administration" classname="admin.spec.js" time="2.2">
+</testcase>
+<testcase name="un praticien ne voit pas l’entrée Super Admin" classname="admin.spec.js" time="2.227">
+</testcase>
+</testsuite>
+<testsuite name="auth.spec.js" timestamp="2026-12-14T19:50:26.934Z" hostname="firefox" tests="3" failures="0" skipped="0" time="6.367" errors="0">
+<testcase name="page d’accueil publique : titre, appels à l’action, aucune erreur" classname="auth.spec.js" time="1.554">
+</testcase>
+<testcase name="mauvais mot de passe : message d’erreur, aucune session ouverte" classname="auth.spec.js" time="2.194">
+</testcase>
+<testcase name="connexion praticien, puis session invalide refermée proprement" classname="auth.spec.js" time="2.619">
+</testcase>
+</testsuite>
+<testsuite name="guest-link.spec.js" timestamp="2026-12-14T19:50:26.934Z" hostname="firefox" tests="1" failures="0" skipped="0" time="1.674" errors="0">
+<testcase name="le lien de gestion ouvre le rendez-vous et permet de l’annuler" classname="guest-link.spec.js" time="1.674">
+</testcase>
+</testsuite>
+<testsuite name="patient-booking.spec.js" timestamp="2026-12-14T19:50:26.934Z" hostname="firefox" tests="1" failures="0" skipped="0" time="8.045" errors="0">
+<testcase name="un patient réserve, retrouve puis annule son rendez-vous" classname="patient-booking.spec.js" time="8.045">
+</testcase>
+</testsuite>
+<testsuite name="praticien.spec.js" timestamp="2026-12-14T19:50:26.934Z" hostname="firefox" tests="3" failures="0" skipped="0" time="9.596" errors="0">
+<testcase name="navigation complète dans l’espace praticien" classname="praticien.spec.js" time="4.727">
+</testcase>
+<testcase name="le tableau de bord affiche les indicateurs du jour" classname="praticien.spec.js" time="2.385">
+</testcase>
+<testcase name="recherche dans la liste des patients (filtrage)" classname="praticien.spec.js" time="2.484">
+</testcase>
+</testsuite>
+<testsuite name="responsive.spec.js" timestamp="2026-12-14T19:50:26.934Z" hostname="firefox" tests="1" failures="0" skipped="0" time="1.446" errors="0">
+<testcase name="accueil sur mobile : pas de défilement horizontal, actions visibles" classname="responsive.spec.js" time="1.446">
+</testcase>
+</testsuite>
+<testsuite name="responsive.spec.js" timestamp="2026-12-14T19:50:26.934Z" hostname="mobile-chromium" tests="1" failures="0" skipped="0" time="1.466" errors="0">
+<testcase name="accueil sur mobile : pas de défilement horizontal, actions visibles" classname="responsive.spec.js" time="1.466">
+</testcase>
+</testsuite>
+</testsuites>

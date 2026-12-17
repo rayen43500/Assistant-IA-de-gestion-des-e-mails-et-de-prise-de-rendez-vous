@@ -1,0 +1,45 @@
+@startuml
+left to right direction
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor black
+skinparam ArrowColor black
+skinparam usecase {
+  BackgroundColor #F5F5F5
+  BorderColor black
+}
+skinparam rectangle {
+  BackgroundColor white
+  BorderColor black
+}
+
+actor "Praticien" as Praticien
+
+rectangle "Sprint 5 - Connaissances, paramétrage et facturation" {
+  usecase "Souscrire et payer\nun abonnement" as U1
+  usecase "Ajouter un document" as U2
+  usecase "Interroger l'assistant" as U3
+  usecase "Modifier et supprimer\nles documents" as U4
+  usecase "Paramétrer l'assistant" as U5
+  usecase "Suivre les abonnements,\nrembourser un paiement" as R1
+  usecase "Consulter le journal d'audit" as R2
+  usecase "Rechercher les passages\npertinents" as R3
+  usecase "Journaliser l'action" as R4
+}
+
+actor "Super-admin" as SuperAdmin
+
+Praticien -- U1
+Praticien -- U2
+Praticien -- U3
+Praticien -- U4
+Praticien -- U5
+Praticien -- R2
+R2 -- SuperAdmin
+R1 -- SuperAdmin
+
+U3 ..> R3 : <<include>>
+U5 ..> R4 : <<include>>
+U4 ..> R4 : <<include>>
+@enduml

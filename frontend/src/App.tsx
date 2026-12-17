@@ -117,7 +117,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#F7F9FC] text-[#172033] flex flex-col font-sans selection:bg-blue-100 selection:text-blue-900">
+    <div className="min-h-screen app-backdrop text-[#172033] flex flex-col font-sans selection:bg-blue-100 selection:text-blue-900">
       {/* Toast Notification Container */}
       <ToastNotification />
 
@@ -231,7 +231,7 @@ export default function App() {
               </div>
               <button
                 onClick={() => setCabinetPreviewMode(false)}
-                className="bg-[#2563EB] hover:bg-blue-600 text-white font-bold px-3 py-1 rounded-lg text-xs transition-colors flex items-center gap-1.5 shadow-xs"
+                className="bg-[#1F8073] hover:bg-blue-600 text-white font-bold px-3 py-1 rounded-lg text-xs transition-colors flex items-center gap-1.5 shadow-xs"
               >
                 <span>Retour Console Super Admin</span>
                 <span>↗</span>

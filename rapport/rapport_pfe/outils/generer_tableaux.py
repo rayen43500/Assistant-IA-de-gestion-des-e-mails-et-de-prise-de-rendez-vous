@@ -2,13 +2,13 @@
 
 Sources :
   - la liste des user stories ci-dessous (source unique du backlog) ;
-  - tests_fonctionnels/results_v5_14-12-2026.json (résultats réels des scénarios, campagne v5 du 14/12/2026).
+  - tests_fonctionnels/results_v5_fusion_14-12-2026.json (résultats réels des scénarios, version finale, run_v5.mjs).
 
 Sortie : rapport_pfe/chapitres/generes/*.tex
 Usage  : python outils/generer_tableaux.py   (depuis le dossier rapport_pfe)
 
-Statuts des user stories : T = Terminée, C = Terminée mais à rendre vraie
-(marquée d'un astérisque : dépend d'un service externe), N = Non réalisée.
+Statuts des user stories : T = Terminée, C = Configurée (configuration versionnée,
+pas encore exécutée sur le service externe), N = Non réalisée.
 Un scénario en échec est affiché comme attendu, en orange : il doit être
 corrigé dans le code puis réexécuté (voir A_CORRIGER.md).
 """
@@ -17,7 +17,7 @@ import io, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, 'chapitres', 'generes')
-RESULTS = os.path.join(os.path.dirname(ROOT), 'tests_fonctionnels', 'results_v5_14-12-2026.json')
+RESULTS = os.path.join(os.path.dirname(ROOT), 'tests_fonctionnels', 'results_v5_fusion_14-12-2026.json')
 os.makedirs(OUT, exist_ok=True)
 
 THEMES = {
@@ -84,22 +84,11 @@ US = [
     ('US6.4', "En tant que \\textbf{membre de l'équipe}, je veux déployer l'application en ligne afin de la rendre accessible.", M, 'C'),
     ('US6.5', "En tant que \\textbf{membre de l'équipe}, je veux superviser les services à l'aide de métriques afin de détecter les anomalies.", F, 'T'),
 ]
-STAT = {'T': 'Terminée', 'C': 'Terminée\\textsuperscript{*}', 'N': 'Non réalisée'}
+STAT = {'T': 'Terminée', 'C': 'Configurée', 'N': 'Non réalisée'}
 
-# Résultat observé lisible des scénarios en échec lors de la campagne du 14/12/2026 (corrigés depuis dans le code)
+# Résultat observé lisible des scénarios en échec
 FAILED_OBS = {
-    'S2-24': "500 : date demandée transmise sans conversion (corrigé depuis)",
-    'S2-25': "Aucun brouillon créé (conséquence de TEST-40)",
-    'S2-26': "Aucun créneau proposé (conséquence de TEST-40)",
-    'S2-27': "500 (même cause que TEST-40)",
-    'S2-29': "404 : e-mail non créé (conséquence de TEST-40)",
-    'S2-30': "404 : e-mail non créé (conséquence de TEST-40)",
-    'S3-05': "5 créés : index uniques absents en base (corrigé depuis)",
-    'S3-06': "6 rendez-vous, dont les doublons de TEST-52",
-    'S4-07': "200 : accès sans authentification (corrigé depuis)",
-    'S4-15': "État connecté avec un jeton fictif (corrigé depuis)",
-    'S5-04b': "Grille tarifaire renvoyée comme source (corrigé depuis)",
-    'S6-04': "404 : point d'accès absent (ajouté depuis)",
+    'S2-29': "502 : envoi refusé sans boîte Gmail connectée ; brouillon conservé, e-mail non marqué comme envoyé",
 }
 
 
@@ -127,13 +116,8 @@ if n_n:
           % (NOMBRES.get(n_tot, n_tot), NOMBRES.get(n_tot - n_n, n_tot - n_n), NOMBRES.get(n_n, n_n)))
 else:
     write('backlog_bilan.tex',
-          "Les %s user stories identifiées sont toutes implémentées. Les %s user stories marquées d'un astérisque sont réalisées dans le dépôt mais ne sont pas encore effectives en ligne : le pipeline d'intégration continue attend la régularisation du compte GitHub, et le déploiement complet attend un redéploiement sur Render.\n"
-          % (NOMBRES.get(n_tot, n_tot), NOMBRES.get(n_c, n_c)))
-
-# ---------- backlogs de sprint ----------
-for t in THEMES:
-    items = [u for u in US if u[0].startswith('US%d.' % t)]
-    write('backlog_s%d.tex' % t, '\n'.join('%s & %s & %s & %s \\\\ \\hline' % (u, s, p, STAT[st]) for u, s, p, st in items) + '\n')
+          "Sur les %s user stories identifiées, %s sont terminées et %s sont configurées : le pipeline d'intégration continue GitHub Actions et le déploiement de l'API sur Render sont décrits par des fichiers versionnés dans le dépôt, mais n'ont pas encore été exécutés avec succès sur ces services.\n"
+          % (NOMBRES.get(n_tot, n_tot), NOMBRES.get(n_tot - n_c, n_tot - n_c), NOMBRES.get(n_c, n_c)))
 
 # ---------- tableaux de tests ----------
 HEURE = re.compile(r'\b(\d{1,2}):(\d{2})\b')

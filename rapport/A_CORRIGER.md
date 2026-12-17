@@ -1,29 +1,34 @@
 # Corrections : état au 14/12/2026
 
-Chaque affirmation du rapport (`rapport_pfe/`) pas encore vérifiée est encadrée par `\acorriger{...}` et s'affiche **en orange** dans le PDF. Passer `\versionfinaletrue` dans `main.tex` uniquement quand plus rien n'est orange.
+Le rapport (`rapport_pfe/`) décrit la version fusionnée du dépôt, mesurée le **14/12/2026**. Plus aucun passage n'est en orange (`\versionfinaletrue` dans `main.tex`). Si une affirmation n'est plus vraie, l'encadrer par `\acorriger{...}` et repasser à `\versionfinalefalse`.
 
-Dernières mesures réelles : scénarios fonctionnels **109 / 121** (campagne v5 du 14/12/2026, `tests_fonctionnels/results_v5_14-12-2026.json`, + 5 scénarios avec comptes réels non exécutés). Campagne qualité du 13/12 : backend 79 / 79 (couverture lignes 69,74 %), pytest 17 / 17, Newman 101 / 101, Playwright 25 réussis, DAST 17 / 17, npm audit : 2 alertes critiques (mongoose).
+## Dernières mesures réelles (14/12/2026, code fusionné)
 
-## Corrigé dans le code le 14/12/2026 (après la campagne v5, à confirmer par réexécution)
+- Scénarios fonctionnels : **120 / 121** (`tests_fonctionnels/results_v5_fusion_14-12-2026.json`) ; seul TEST-45 échoue (aucune boîte Gmail connectée). TEST-94 à 98 non exécutés (comptes réels requis), total 126.
+- Campagne qualité (`node quality/run-all.js`) : 12 couches réussies sur 12. Backend **128 / 128** (couverture lignes 72,77 %), pytest **20 / 20** (81 %), ESLint 0 erreur (98 fichiers), jscpd 0,63 %, npm audit / pip-audit 0 vulnérabilité, Bandit 0 problème, Newman 101 / 101, Playwright 27 réussis et 2 ignorés, performance p97,5 142 ms (connexion 561 ms), sondes OWASP 17 / 17, ZAP 1 alerte et 0 de risque élevé, build Docker réussi.
+- Preuves : `preuves/campagne_2026-12-14/` (copie de `quality/reports/`, régénéré à chaque campagne) et `preuves/campagne_2026-12-13/`.
+
+**Après toute modification du code :** relancer `node quality/run-all.js` et `tests_fonctionnels/run_v5.mjs` (variables `SCEN_MONGO_URI` pour une base dédiée et `SCEN_AI_URL` pour le service d'analyse, port 8000 par défaut), copier `results5.json` en `tests_fonctionnels/results_v5_<date>.json`, mettre à jour `RESULTS` dans `rapport_pfe/outils/generer_tableaux.py`, lancer ce script depuis `rapport_pfe/`, puis reporter les chiffres dans le chapitre 6 et la conclusion.
+
+## Corrigé dans le code (13 et 14/12/2026)
 
 | Point | Correction | Scénarios |
 |---|---|---|
-| Doubles réservations | Index créés explicitement à la connexion (`ensureIndexes`, `config/db.js`) + verrou par praticien et par jour (`services/slotLock.js`) dans la création praticien, la réservation publique et la confirmation par e-mail | TEST-52, 53 |
-| Webhook Gmail en erreur 500 | Date convertie (`parseDateFromText`) et contrôlée (`computeDaySlots`), 400 si notification mal formée, plus de rattachement au « premier cabinet » | TEST-40 à 46 |
-| Webhook Gmail non authentifié | `gmailWebhookAuth` : clé interne ou `?token=GMAIL_WEBHOOK_TOKEN` (abonnement Pub/Sub) | TEST-47 (réussi le 14/12) |
-| Urgence « inconscient » | Ajout à `VITAL_EMERGENCY_RE`, `VITAL_AI_KEYWORDS`, service Python et réplique JS | TEST-30 (réussi le 14/12) |
-| Résumé quotidien public | `GET /api/ai/daily-summary` protégé, limité au cabinet du jeton | TEST-82 |
-| WhatsApp non vérifié | Vérification auprès de l'API WhatsApp Cloud de Meta avant `CONNECTED` (`services/whatsappService.js`) | TEST-90 |
-| Alerte WhatsApp simulée | Envoi réel par l'API WhatsApp Cloud au numéro d'escalade du cabinet (ou téléphone d'astreinte) ; workflow 4 transmet `emailId` | TEST-94 (compte réel) |
-| Assistant documentaire | Un passage retenu par le seul synonyme d'un mot interrogatif (prix -> tarif) est écarté | TEST-121 |
-| `/metrics` du service IA | Ajouté (FastAPI et réplique JS) | TEST-125 |
-| Métriques d'évaluation fictives | `/api/ai/evaluate-metrics` mesure le moteur à règles sur les 47 messages (`ai-service/dataset.py`) : exactitude 0,787, F1 macro 0,828 | — |
-| Autonomie et seuil ignorés | Appliqués par le routeur (`applyAutonomyPolicy`) ; mode et seuil **par cabinet** (`/api/integrations/ai-settings`, curseur de seuil dans Paramètres) | — |
-| Secrets Docker | Plus de mot de passe en clair ; `ENCRYPTION_MASTER_KEY`, `N8N_ENCRYPTION_KEY`, `GRAFANA_ADMIN_PASSWORD` obligatoires (`.env.example`) ; API refusée en production sans clé de chiffrement | — |
+| Doubles réservations | Index créés à la connexion (`config/db.js`) et verrou par praticien et par jour (`services/slotLock.js`) | TEST-52, 53 |
+| Webhook Gmail en erreur 500 | Date convertie et contrôlée, 400 si la notification est mal formée, plus de rattachement au « premier cabinet » | TEST-40 à 46 |
+| Webhook Gmail non authentifié | `gmailWebhookAuth` : clé interne ou `?token=GMAIL_WEBHOOK_TOKEN` (abonnement Pub/Sub) | TEST-47 |
+| Urgence « inconscient », « perdu connaissance », « ne réagit plus » | Ajout aux signes vitaux de l'API et du service Python | TEST-30 |
+| Résumé quotidien public | `GET /api/ai/daily-summary` : jeton, ou clé interne avec l'identifiant du cabinet | TEST-82 |
+| WhatsApp non vérifié | Vérification auprès de Meta avant `CONNECTED`, motif du refus enregistré (`services/whatsappService.js`) | TEST-90 |
+| Alerte WhatsApp simulée | Envoi réel au numéro d'escalade du cabinet | TEST-94 (compte réel) |
+| Assistant documentaire | Question hors documents signalée comme telle | TEST-121 |
+| `/metrics` du service IA | Ajouté | TEST-125 |
+| Métriques d'évaluation fictives | `/api/ai/evaluate-metrics` mesure le moteur à règles sur 47 messages : exactitude 0,787, F1 macro 0,828 | — |
+| Autonomie et seuil ignorés | Appliqués par le routeur, réglés par cabinet | — |
+| Fils de conversation et recherche d'e-mails | Fil lisible sans connexion fermé ; texte cherché littéralement | TEST-32 |
+| Vulnérabilités du pilote MongoDB | Passage à Mongoose 9 | — |
+| Secrets Docker | Clés et mot de passe Grafana obligatoires (`.env.example`) | — |
 | Grafana | Source de données et tableau de bord fournis (`monitoring/grafana/`) | — |
-| Divers | Inscription d'un cabinet juridique (`JURIDIQUE`), libellés du service IA alignés sur le moteur à règles, SAMU 190 / Protection civile 198 (et non « 15 »), `queryKnowledgeRAG` supprimé | — |
-
-Déjà vrai dans le code (orange retiré) : rappel non marqué si l'envoi échoue, agenda modifiable depuis l'interface, espace patient relié à l'API, gestion des comptes par l'administrateur du cabinet.
 
 ## Changement de comportement à connaître
 
@@ -31,23 +36,20 @@ Le mode de réponse est désormais **propre à chaque cabinet** et vaut **valida
 
 ## Reste à faire
 
-| Point | Action | Orange dans le rapport |
+| Point | Action | Passage du rapport |
 |---|---|---|
-| Espace disque | Le disque C: n'a plus qu'environ 100 Mo libres : MongoDB refuse alors de créer les index (minimum 500 Mo). Libérer de l'espace, sinon la protection par index ne s'applique pas localement | — |
-| Réexécution | `node rapport/tests_fonctionnels/run_v5.mjs` (service IA Python sur le port 8000 ; base MongoDB dédiée, aucun accès à la vraie boîte Gmail), copier `results5.json` en `results_v5_<date>.json`, mettre à jour `RESULTS` dans `outils/generer_tableaux.py`, lancer `ai-service/.venv/Scripts/python.exe -I outils/generer_tableaux.py`, puis retirer les orange « à réexécuter » | chap. 4, 5, 6, conclusion |
-| Comptes réels | Exécuter TEST-94 à 98 avec de vrais comptes Google et WhatsApp de test | chap. 5, tableau S4 |
-| Couverture | Repasser au-dessus de 70 % des lignes (69,74 % le 13/12) | chap. 6 |
+| Comptes réels | Connecter une boîte Gmail et un compte WhatsApp de test, puis exécuter TEST-45 et TEST-94 à 98 | chap. 4, 5, conclusion |
 | Pipeline | Régulariser le compte GitHub (facturation) | chap. 6, US6.3 |
 | Déploiement | Redéployer sur Render (secrets déclarés dans `render.yaml`) | chap. 6, US6.4 |
-| Docker | Vérifier `docker compose up` avec un `.env` rempli | chap. 6 |
-| npm audit | Passer à Mongoose 9 (version majeure) | — (décrit au chap. 6) |
+| Docker | Vérifier `docker compose up` avec un `.env` rempli (seul le build est vérifié) | chap. 6 |
+| Captures | Refaire `r3_parametres.png` (curseur de seuil absent) ; ajouter une capture de Grafana | chap. 6 |
 
 ## Incident du 14/12/2026
 
-La première exécution du script de scénarios v5 a lancé le backend sur le dossier `backend/data` réel. La lecture de la boîte Gmail centrale a traité 2 e-mails réels de rayen.3sig@gmail.com (« rendez vous », 08:50 et 08:55 UTC) et leur a répondu (demande de précision) ; S2-17 a pu envoyer une réponse à lina@x.tn. Le script utilise désormais un dossier de données temporaire, `GMAIL_POLLING_DISABLED` et `EMAIL_SENDING_DISABLED`.
+La première exécution du script de scénarios v5 a lancé le backend sur le dossier `backend/data` réel. La lecture de la boîte Gmail centrale a traité 2 e-mails réels (08:50 et 08:55 UTC) et leur a répondu (demande de précision) ; S2-17 a pu envoyer une réponse à une adresse de test. Le script utilise désormais un dossier de données temporaire, `GMAIL_POLLING_DISABLED` et `EMAIL_SENDING_DISABLED`.
 
 ## Captures
 
 - n8n : `N8N_URL=... N8N_EMAIL=... N8N_PASSWORD=... node rapport/rapport_pfe/outils/captures_n8n.mjs --scenarios` (base de démonstration ; le script crée des rendez-vous).
 - Supervision : `node rapport/rapport_pfe/outils/captures_qualite.mjs`.
-- Interface : `node rapport/rapport_pfe/outils/captures.mjs`. La capture des Paramètres (`r3_parametres.png`) ne montre pas encore le curseur de seuil ajouté le 14/12 : la refaire.
+- Interface : `node rapport/rapport_pfe/outils/captures.mjs`.

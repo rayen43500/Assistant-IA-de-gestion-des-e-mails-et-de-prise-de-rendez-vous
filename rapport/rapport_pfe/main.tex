@@ -30,6 +30,9 @@
 \usepackage{longtable}
 \usepackage[table]{xcolor}
 \usepackage{graphicx}
+\usepackage[export]{adjustbox}
+%% Diagramme de conception (images/conception), réduit au besoin à la page
+\newcommand{\diagramme}[1]{\includegraphics[max width=\textwidth,max totalheight=0.8\textheight]{images/conception/#1.pdf}}
 \usepackage{float}
 \usepackage{caption}
 \usepackage{titlesec}
@@ -46,6 +49,8 @@
   \draw[thick] (-0.3,0.18) -- (0.3,0.18);
   \draw[thick] (0,-0.12) -- (-0.22,-0.5);
   \draw[thick] (0,-0.12) -- (0.22,-0.5);}}
+%% Acteur système (système externe) : rectangle stéréotypé
+\tikzset{acteursys/.style={draw,rectangle,thick,align=center,minimum width=2.6cm,minimum height=1.4cm,inner sep=3pt,fill=white}}
 \usepackage[hidelinks]{hyperref}
 
 %% ---------------------------------------------------------------------
@@ -73,7 +78,7 @@
 \titleformat{\chapter}[display]
   {\normalfont\centering}
   {\noindent\rule[0.5ex]{0.4\textwidth}{5pt}\hfill
-   {\normalsize\bfseries\itshape\scshape Chapitre \thechapter}\hfill
+   {\normalsize\bfseries\itshape\scshape \chaptertitlename\ \thechapter}\hfill
    \rule[0.5ex]{0.4\textwidth}{5pt}}
   {4pt}
   {\titlerule\vspace{0.4cm}\LARGE\scshape}
@@ -99,7 +104,7 @@
 %% En-têtes et pieds de page
 \pagestyle{fancy}
 \fancyhf{}
-\renewcommand{\chaptermark}[1]{\markboth{\chaptername~\thechapter.~ #1}{}}
+\renewcommand{\chaptermark}[1]{\markboth{\chaptertitlename~\thechapter.~ #1}{}}
 \fancyhead[L]{\nouppercase{\leftmark}}
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -110,6 +115,9 @@
 \newcommand{\sectionsansnum}[1]{\section*{#1}\addcontentsline{toc}{section}{#1}}
 \newcommand{\chapitresansnum}[1]{\chapter*{#1}\addcontentsline{toc}{chapter}{#1}\markboth{#1}{#1}}
 \newcommand{\intertitre}[1]{\par\Needspace{8\baselineskip}\medskip\noindent\textbf{#1}\par\nopagebreak\smallskip}
+
+%% Intertitre suivi d'un court texte et d'une capture : l'ensemble reste sur la même page
+\newcommand{\intertitrecapture}[1]{\Needspace{0.45\textheight}\intertitre{#1}}
 
 %% Plan affiché sur la page d'ouverture de chaque chapitre
 \newcommand{\planchapitre}{%
@@ -158,11 +166,11 @@
 \newcommand{\lignesgenerees}[1]{\@@input chapitres/generes/#1.tex }
 \makeatother
 
-%% Capture d'écran de l'interface, encadrée d'un filet fin
+%% Capture d'écran de l'interface, encadrée d'un filet fin (deux captures par page)
 \newcommand{\capture}[3][\textwidth]{%
   \begin{figure}[H]\centering
   {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}%
-   \fbox{\includegraphics[width=\dimexpr#1-0.8pt\relax,height=0.42\textheight,keepaspectratio]{#2}}}
+   \fbox{\includegraphics[width=\dimexpr#1-0.8pt\relax,height=0.3\textheight,keepaspectratio]{#2}}}
   \caption{#3}
   \end{figure}}
 
@@ -219,24 +227,6 @@ Année Universitaire \anneeuniv
 \setcounter{page}{2}
 
 %% =====================================================================
-%%  RÉSUMÉ / ABSTRACT  (rédigés à la fin, après validation de tous les chapitres)
-%% =====================================================================
-\thispagestyle{plain}
-\vspace*{1cm}
-\noindent\rule{\textwidth}{0.4pt}
-\section*{Résumé}
-Ce rapport présente la conception et le développement de MediLawAI, un assistant intelligent multi-cabinet de gestion des e-mails et des rendez-vous, réalisé dans le cadre de la matière Projet de développement à TEK-UP. Les e-mails reçus par le cabinet sont rattachés à leur expéditeur et au praticien concerné, puis analysés par un service d'intelligence artificielle à base de règles qui détermine l'intention, extrait les informations utiles et détecte en priorité les urgences vitales. L'API confirme directement une demande complète lorsque le créneau est libre dans l'agenda réel, ou propose d'autres créneaux, chaque réponse pouvant être soumise à la validation du praticien. La plateforme offre aussi la réservation en ligne sans compte, une base documentaire interrogée par l'assistant et la gestion des abonnements. Six workflows n8n automatisent l'ingestion des e-mails, les rappels de la veille, la synchronisation avec Google Calendar et l'escalade des urgences. La solution repose sur React, Node.js, Express, MongoDB et FastAPI ; elle est conteneurisée avec Docker, vérifiée par une campagne de tests alignée sur la norme ISO/IEC 25010 et développée selon la méthode Scrum en six sprints.
-
-\noindent\textbf{Mots clés :} assistant intelligent, traitement des e-mails, prise de rendez-vous, cabinet médical, détection des urgences, n8n, Node.js, React, MongoDB, FastAPI, Scrum, ISO/IEC 25010.
-
-\section*{Abstract}
-This report presents the design and development of MediLawAI, a multi-practice intelligent assistant for e-mail and appointment management, carried out as part of the Development Project course at TEK-UP. E-mails received by the practice are linked to their sender and to the relevant practitioner, then analysed by a rule-based artificial intelligence service that identifies the intent, extracts the useful information and gives priority to the detection of life-threatening emergencies. The API directly confirms a complete request when the slot is free in the real calendar, or proposes other slots, and every reply can be submitted to the practitioner for approval. The platform also provides online booking without an account, a document base queried by the assistant and subscription management. Six n8n workflows automate e-mail ingestion, day-before reminders, Google Calendar synchronisation and emergency escalation. The solution is built with React, Node.js, Express, MongoDB and FastAPI; it is containerised with Docker, checked by a test campaign aligned with the ISO/IEC 25010 standard and developed with the Scrum method over six sprints.
-
-\noindent\textbf{Keywords:} intelligent assistant, e-mail processing, appointment booking, medical practice, emergency detection, n8n, Node.js, React, MongoDB, FastAPI, Scrum, ISO/IEC 25010.
-\vfill
-\clearpage
-
-%% =====================================================================
 %%  TABLES ET LISTES
 %% =====================================================================
 \tableofcontents
@@ -256,6 +246,7 @@ API    & = & Application Programming Interface\\
 BM25   & = & Best Matching 25 (fonction de classement des documents)\\
 CI/CD  & = & Continuous Integration / Continuous Delivery\\
 CNAM   & = & Caisse Nationale d'Assurance Maladie\\
+CSP    & = & Content Security Policy\\
 DAST   & = & Dynamic Application Security Testing\\
 HTTP   & = & HyperText Transfer Protocol\\
 IA     & = & Intelligence Artificielle\\
@@ -268,11 +259,13 @@ RDV    & = & Rendez-vous\\
 REST   & = & Representational State Transfer\\
 SaaS   & = & Software as a Service\\
 SAMU   & = & Service d'Aide Médicale Urgente\\
+SAST   & = & Static Application Security Testing\\
 TF-IDF & = & Term Frequency -- Inverse Document Frequency\\
 TND    & = & Dinar tunisien\\
 TVA    & = & Taxe sur la valeur ajoutée\\
 UML    & = & Unified Modeling Language\\
 URL    & = & Uniform Resource Locator\\
+WCAG   & = & Web Content Accessibility Guidelines\\
 XP     & = & Extreme Programming\\
 ZAP    & = & Zed Attack Proxy (OWASP)\\
 \end{tabular}
@@ -303,5 +296,10 @@ ZAP    & = & Zed Attack Proxy (OWASP)\\
 \addcontentsline{toc}{chapter}{Webographie}
 \markboth{Webographie}{Webographie}
 \input{webographie}
+
+%% =====================================================================
+%%  ANNEXES
+%% =====================================================================
+\input{chapitres/annexes}
 
 \end{document}

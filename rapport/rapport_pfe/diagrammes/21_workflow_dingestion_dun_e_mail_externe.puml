@@ -1,0 +1,32 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor black
+skinparam ArrowColor black
+skinparam activity {
+  BackgroundColor #F5F5F5
+  BorderColor black
+  DiamondBackgroundColor white
+  DiamondBorderColor black
+}
+
+split
+  -[hidden]->
+  :Webhook ingest-email;
+split again
+  -[hidden]->
+  :Déclenchement manuel (test);
+end split
+:Normalisation de l'e-mail;
+:Requête HTTP
+POST /api/emails/ingest
+(clé interne);
+if (Urgence vitale ?) then ([oui])
+  :Déclencher l'escalade;
+else ([non])
+endif
+:Résultat
+(décision, réponse);
+stop
+@enduml

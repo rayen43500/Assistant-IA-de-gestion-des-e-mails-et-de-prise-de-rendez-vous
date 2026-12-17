@@ -1,0 +1,55 @@
+@startuml
+hide circle
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor white
+  HeaderBackgroundColor #DCE7F7
+  BorderColor #3A6EA5
+}
+class Document {
+  - id : int
+  - titre : String
+  - categorie : String
+  - contenu : String
+  + indexer() : void
+}
+class Cabinet {
+  - id : int
+  - nom : String
+  - type : String
+  - adresse : String
+  - telephone : String
+  - email : String
+  - modeReponse : String
+  - seuilConfiance : float
+  - integrations : String
+  + configurer() : void
+}
+class Abonnement {
+  - id : int
+  - formule : String
+  - periodicite : String
+  - prix : float
+  - statut : String
+  + souscrire() : void
+  + changerFormule() : void
+}
+class Paiement {
+  - id : int
+  - montant : float
+  - moyen : String
+  - statut : String
+  - numeroFacture : String
+  - date : Date
+  + rembourser() : void
+  + telechargerFacture() : void
+}
+class SuperAdmin {
+  + gererCabinets() : void
+  + suivrePaiements() : void
+}
+Document "0..*" -- "1" Cabinet : possède
+Cabinet "1" -- "0..*" Abonnement : souscrit
+Abonnement "1" -- "0..*" Paiement : contient
+SuperAdmin "1" -- "0..*" Cabinet : administre
+@enduml

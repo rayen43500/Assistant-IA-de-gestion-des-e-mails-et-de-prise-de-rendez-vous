@@ -35,7 +35,7 @@ export const PatientHomeTab: React.FC<PatientHomeTabProps> = ({
       {/* Personalized Welcome Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-xs font-bold text-[#2563EB] uppercase tracking-wider">Espace Santé Patient</span>
+          <span className="text-xs font-bold text-[#1F8073] uppercase tracking-wider">Espace Santé Patient</span>
           <h1 className="text-2xl font-black text-[#14213D] tracking-tight mt-0.5">
             Bonjour{firstName ? ` ${firstName}` : ''} 👋
           </h1>
@@ -47,7 +47,7 @@ export const PatientHomeTab: React.FC<PatientHomeTabProps> = ({
         {/* Big Prominent Book Appointment CTA */}
         <button
           onClick={onOpenBooking}
-          className="px-5 py-3.5 bg-[#2563EB] hover:bg-blue-700 active:scale-[0.98] text-white rounded-2xl text-xs font-bold shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 transition-all w-full sm:w-auto"
+          className="px-5 py-3.5 bg-[#1F8073] hover:bg-blue-700 active:scale-[0.98] text-white rounded-2xl text-xs font-bold shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 transition-all w-full sm:w-auto"
         >
           <Plus className="w-4 h-4" />
           <span>Prendre un Rendez-vous</span>
@@ -104,7 +104,7 @@ export const PatientHomeTab: React.FC<PatientHomeTabProps> = ({
       ) : (
         <div className="p-6 bg-white rounded-3xl border border-[#E8EDF4] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <span className="text-[10px] font-bold text-[#2563EB] uppercase tracking-wider">Planning personnel</span>
+            <span className="text-[10px] font-bold text-[#1F8073] uppercase tracking-wider">Planning personnel</span>
             <h3 className="font-bold text-sm text-[#14213D]">Aucune consultation à venir</h3>
             <p className="text-xs text-slate-500">
               Prenez rendez-vous en quelques clics, sans créer de compte.
@@ -112,7 +112,7 @@ export const PatientHomeTab: React.FC<PatientHomeTabProps> = ({
           </div>
           <button
             onClick={onOpenBooking}
-            className="px-4 py-2.5 bg-[#2563EB] hover:bg-blue-700 text-white rounded-xl text-xs font-bold shrink-0 flex items-center gap-1.5 transition-colors"
+            className="px-4 py-2.5 bg-[#1F8073] hover:bg-blue-700 text-white rounded-xl text-xs font-bold shrink-0 flex items-center gap-1.5 transition-colors"
           >
             <Plus className="w-3.5 h-3.5" />
             Réserver maintenant
@@ -124,12 +124,12 @@ export const PatientHomeTab: React.FC<PatientHomeTabProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <button
           onClick={() => onNavigateToTab('find-doctor')}
-          className="p-5 bg-white rounded-2xl border border-[#E8EDF4] shadow-xs hover:border-[#2563EB] text-left transition-all group"
+          className="p-5 bg-white rounded-2xl border border-[#E8EDF4] shadow-xs hover:border-[#1F8073] text-left transition-all group"
         >
-          <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+          <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#1F8073] flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
             <Search className="w-5 h-5" />
           </div>
-          <div className="font-bold text-xs text-[#14213D] group-hover:text-[#2563EB]">Trouver un Médecin</div>
+          <div className="font-bold text-xs text-[#14213D] group-hover:text-[#1F8073]">Trouver un Médecin</div>
           <p className="text-[11px] text-slate-500 mt-1">Recherchez par spécialité ou cabinet</p>
         </button>
 

@@ -1,0 +1,34 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor black
+skinparam ArrowColor black
+skinparam sequenceMessageAlign center
+hide footbox
+
+actor "Praticien" as P0
+participant "Interface" as P1
+participant "API (auth)" as P2
+participant "MongoDB" as P3
+
+P0 -> P1 : saisit ses identifiants
+activate P1
+P1 -> P2 : POST /api/auth/login
+activate P2
+P2 -> P3 : User.findOne(email).populate(clinic)
+activate P3
+P3 --> P2 : utilisateur
+deactivate P3
+P2 -> P2 : matchPassword() (bcrypt)
+alt utilisateur inconnu ou mot de passe erroné
+P2 --> P1 : 401 identifiants invalides
+else identifiants corrects
+P2 -> P2 : signer le jeton (7 jours)
+P2 --> P1 : 200 profil + jeton
+deactivate P2
+P1 -> P1 : conserver le jeton, orienter selon le rôle
+P1 --> P0 : espace selon le rôle
+deactivate P1
+end
+@enduml

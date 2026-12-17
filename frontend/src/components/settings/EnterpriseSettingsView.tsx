@@ -454,7 +454,7 @@ export const EnterpriseSettingsView: React.FC = () => {
           <button
             onClick={() => setActiveSection('all')}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-              activeSection === 'all' ? 'bg-[#2563EB] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+              activeSection === 'all' ? 'bg-[#1F8073] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Vue d'ensemble
@@ -462,7 +462,7 @@ export const EnterpriseSettingsView: React.FC = () => {
           <button
             onClick={() => setActiveSection('google')}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-              activeSection === 'google' ? 'bg-[#2563EB] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+              activeSection === 'google' ? 'bg-[#1F8073] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Intégrations & APIs
@@ -470,7 +470,7 @@ export const EnterpriseSettingsView: React.FC = () => {
           <button
             onClick={() => setActiveSection('ai')}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-              activeSection === 'ai' ? 'bg-[#2563EB] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+              activeSection === 'ai' ? 'bg-[#1F8073] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Moteur IA
@@ -478,7 +478,7 @@ export const EnterpriseSettingsView: React.FC = () => {
           <button
             onClick={() => setActiveSection('cabinet')}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-              activeSection === 'cabinet' ? 'bg-[#2563EB] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+              activeSection === 'cabinet' ? 'bg-[#1F8073] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Cabinet
@@ -486,7 +486,7 @@ export const EnterpriseSettingsView: React.FC = () => {
           <button
             onClick={() => setActiveSection('billing')}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-              activeSection === 'billing' ? 'bg-[#2563EB] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+              activeSection === 'billing' ? 'bg-[#1F8073] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Abonnement
@@ -499,7 +499,7 @@ export const EnterpriseSettingsView: React.FC = () => {
         <div className="bg-white rounded-2xl border border-[#E5EAF2] shadow-xs p-6 space-y-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#2563EB]">
+              <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#1F8073]">
                 <Sliders className="w-5 h-5" />
               </div>
               <div>
@@ -507,7 +507,7 @@ export const EnterpriseSettingsView: React.FC = () => {
                 <p className="text-xs text-slate-500">Contrôle de validation humaine des e-mails entrants</p>
               </div>
             </div>
-            <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-[#2563EB] border border-blue-200">
+            <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-[#1F8073] border border-blue-200">
               {replyMode === 'hitl' ? 'Mode supervisé' : 'Mode automatique'}
             </span>
           </div>
@@ -517,13 +517,13 @@ export const EnterpriseSettingsView: React.FC = () => {
               onClick={() => saveReplyMode('hitl')}
               className={`p-4 rounded-xl border cursor-pointer transition-all ${
                 replyMode === 'hitl'
-                  ? 'border-[#2563EB] bg-blue-50/50 shadow-xs'
+                  ? 'border-[#1F8073] bg-blue-50/50 shadow-xs'
                   : 'border-[#E5EAF2] hover:border-slate-300'
               }`}
             >
               <div className="flex items-center justify-between mb-1.5">
                 <span className="font-bold text-xs text-[#14213D]">Supervision du secrétariat</span>
-                {replyMode === 'hitl' && <CheckCircle2 className="w-4 h-4 text-[#2563EB]" />}
+                {replyMode === 'hitl' && <CheckCircle2 className="w-4 h-4 text-[#1F8073]" />}
               </div>
               <p className="text-[11px] text-slate-500 leading-relaxed">
                 L’IA prépare chaque réponse (confirmation, créneaux, demande de précision) et réserve les créneaux, mais rien n’est envoyé au patient sans votre validation, sauf la consigne d’urgence vitale (appel du 190 / 198).
@@ -534,13 +534,13 @@ export const EnterpriseSettingsView: React.FC = () => {
               onClick={() => saveReplyMode('auto')}
               className={`p-4 rounded-xl border cursor-pointer transition-all ${
                 replyMode === 'auto'
-                  ? 'border-[#2563EB] bg-blue-50/50 shadow-xs'
+                  ? 'border-[#1F8073] bg-blue-50/50 shadow-xs'
                   : 'border-[#E5EAF2] hover:border-slate-300'
               }`}
             >
               <div className="flex items-center justify-between mb-1.5">
                 <span className="font-bold text-xs text-[#14213D]">Réponses automatiques 24h/24 (recommandé)</span>
-                {replyMode === 'auto' && <CheckCircle2 className="w-4 h-4 text-[#2563EB]" />}
+                {replyMode === 'auto' && <CheckCircle2 className="w-4 h-4 text-[#1F8073]" />}
               </div>
               <p className="text-[11px] text-slate-500 leading-relaxed">
                 E-mail clair (praticien, date, heure) et créneau libre : RDV réservé et confirmé immédiatement. Sinon, l’IA demande la précision manquante. Une réponse n’est envoyée seule que si la confiance de l’analyse atteint le seuil ci-dessous.
@@ -564,9 +564,9 @@ export const EnterpriseSettingsView: React.FC = () => {
               onMouseUp={() => saveThreshold(threshold)}
               onKeyUp={() => saveThreshold(threshold)}
               onTouchEnd={() => saveThreshold(threshold)}
-              className="flex-1 min-w-[160px] accent-[#2563EB]"
+              className="flex-1 min-w-[160px] accent-[#1F8073]"
             />
-            <span className="text-xs font-bold text-[#2563EB] w-12 text-right">{Math.round(threshold * 100)} %</span>
+            <span className="text-xs font-bold text-[#1F8073] w-12 text-right">{Math.round(threshold * 100)} %</span>
           </div>
 
           {replyModeLocked && (
@@ -583,7 +583,7 @@ export const EnterpriseSettingsView: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-2">
-                <Globe className="w-4 h-4 text-[#2563EB]" />
+                <Globe className="w-4 h-4 text-[#1F8073]" />
                 <h2 className="text-sm font-bold text-[#14213D] uppercase tracking-wider">
                   Intégrations Externes & APIs Officielles
                 </h2>
@@ -599,7 +599,7 @@ export const EnterpriseSettingsView: React.FC = () => {
                 onClick={openGoogleConfig}
                 className="px-3.5 py-2 bg-white hover:bg-slate-50 border border-[#E5EAF2] text-[#14213D] rounded-xl text-xs font-bold shadow-2xs flex items-center gap-1.5 transition-all"
               >
-                <Settings2 className="w-3.5 h-3.5 text-[#2563EB]" />
+                <Settings2 className="w-3.5 h-3.5 text-[#1F8073]" />
                 <span>Config Google Workspace</span>
               </button>
               <button
@@ -657,7 +657,7 @@ export const EnterpriseSettingsView: React.FC = () => {
                       onClick={openGoogleConfig}
                       className="flex-1 py-2 bg-[#F7F9FC] hover:bg-slate-100 border border-[#E5EAF2] text-slate-700 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
                     >
-                      <Settings2 className="w-3.5 h-3.5 text-[#2563EB]" />
+                      <Settings2 className="w-3.5 h-3.5 text-[#1F8073]" />
                       <span>Configurer</span>
                     </button>
                     <button
@@ -671,7 +671,7 @@ export const EnterpriseSettingsView: React.FC = () => {
                 ) : (
                   <button
                     onClick={openGoogleConfig}
-                    className="w-full py-2 bg-[#2563EB] hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors"
+                    className="w-full py-2 bg-[#1F8073] hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors"
                   >
                     <Settings2 className="w-3.5 h-3.5" />
                     <span>Connecter Gmail</span>
@@ -684,7 +684,7 @@ export const EnterpriseSettingsView: React.FC = () => {
             <div className="bg-white rounded-2xl border border-[#E5EAF2] shadow-xs p-5 flex flex-col justify-between space-y-4 hover:border-slate-300 transition-all">
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#2563EB]">
+                  <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#1F8073]">
                     <Calendar className="w-5 h-5" />
                   </div>
                   <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
@@ -726,7 +726,7 @@ export const EnterpriseSettingsView: React.FC = () => {
                       disabled={isSyncing}
                       className="flex-1 py-2 bg-[#F7F9FC] hover:bg-slate-100 border border-[#E5EAF2] text-slate-700 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors shadow-2xs"
                     >
-                      <RefreshCw className={`w-3.5 h-3.5 text-[#2563EB] ${isSyncing ? 'animate-spin' : ''}`} />
+                      <RefreshCw className={`w-3.5 h-3.5 text-[#1F8073] ${isSyncing ? 'animate-spin' : ''}`} />
                       <span>{isSyncing ? 'Lecture…' : 'Lire la boîte maintenant'}</span>
                     </button>
                     {canManageMailbox && <button
@@ -740,7 +740,7 @@ export const EnterpriseSettingsView: React.FC = () => {
                 ) : !canManageMailbox ? adminOnlyNote : (
                   <button
                     onClick={openGoogleConfig}
-                    className="w-full py-2 bg-[#2563EB] hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors"
+                    className="w-full py-2 bg-[#1F8073] hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors"
                   >
                     <Settings2 className="w-3.5 h-3.5" />
                     <span>Connecter Calendar</span>
@@ -835,7 +835,7 @@ export const EnterpriseSettingsView: React.FC = () => {
                 type="text"
                 value={organizationName}
                 onChange={e => setOrganizationName(e.target.value)}
-                className="w-full p-2.5 bg-[#F7F9FC] border border-[#E5EAF2] rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB]"
+                className="w-full p-2.5 bg-[#F7F9FC] border border-[#E5EAF2] rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#1F8073]"
               />
             </div>
             <div>
@@ -844,7 +844,7 @@ export const EnterpriseSettingsView: React.FC = () => {
                 type="text"
                 value={emergencyPhone}
                 onChange={e => setEmergencyPhone(e.target.value)}
-                className="w-full p-2.5 bg-[#F7F9FC] border border-[#E5EAF2] rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB]"
+                className="w-full p-2.5 bg-[#F7F9FC] border border-[#E5EAF2] rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#1F8073]"
               />
             </div>
           </div>
@@ -852,7 +852,7 @@ export const EnterpriseSettingsView: React.FC = () => {
           <div className="pt-2 flex justify-end">
             <button
               onClick={handleSaveGeneral}
-              className="px-5 py-2.5 bg-[#2563EB] hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-xs flex items-center gap-1.5 transition-all"
+              className="px-5 py-2.5 bg-[#1F8073] hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-xs flex items-center gap-1.5 transition-all"
             >
               <Save className="w-4 h-4" />
               <span>Enregistrer les Modifications</span>
@@ -870,7 +870,7 @@ export const EnterpriseSettingsView: React.FC = () => {
             {/* Header */}
             <div className="flex items-center justify-between pb-3 border-b border-[#E8EDF4]">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 text-[#2563EB] flex items-center justify-center">
+                <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 text-[#1F8073] flex items-center justify-center">
                   <Mail className="w-5 h-5 text-red-600" />
                 </div>
                 <div>
@@ -891,7 +891,7 @@ export const EnterpriseSettingsView: React.FC = () => {
               <div className="p-3.5 bg-blue-50/60 rounded-2xl border border-blue-100 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-[#14213D] flex items-center gap-1.5">
-                    <UserCheck className="w-4 h-4 text-[#2563EB]" />
+                    <UserCheck className="w-4 h-4 text-[#1F8073]" />
                     Boîte de réception des patients
                   </span>
                   <span className="text-[10px] text-blue-700 font-bold bg-blue-100 px-2.5 py-0.5 rounded-full">
@@ -1033,7 +1033,7 @@ export const EnterpriseSettingsView: React.FC = () => {
                       onChange={e => setGmailEnabled(e.target.checked)}
                       className="sr-only"
                     />
-                    <div className={`w-9 h-5 rounded-full transition-colors relative ${gmailEnabled ? 'bg-[#2563EB]' : 'bg-slate-300'}`}>
+                    <div className={`w-9 h-5 rounded-full transition-colors relative ${gmailEnabled ? 'bg-[#1F8073]' : 'bg-slate-300'}`}>
                       <div className={`w-4 h-4 bg-white rounded-full absolute top-0.5 transition-transform ${gmailEnabled ? 'left-4.5' : 'left-0.5'}`} />
                     </div>
                   </label>
@@ -1041,7 +1041,7 @@ export const EnterpriseSettingsView: React.FC = () => {
 
                 <div className="flex items-center justify-between p-3 rounded-xl bg-[#F7F9FC] border border-[#E8EDF4]">
                   <div className="flex items-center gap-2.5">
-                    <Calendar className="w-4 h-4 text-[#2563EB]" />
+                    <Calendar className="w-4 h-4 text-[#1F8073]" />
                     <div>
                       <div className="font-bold text-slate-800">Google Calendar API</div>
                       <div className="text-[10px] text-slate-500">FreeBusy et synchronisation bidirectionnelle</div>
@@ -1057,7 +1057,7 @@ export const EnterpriseSettingsView: React.FC = () => {
                       onChange={e => setCalendarEnabled(e.target.checked)}
                       className="sr-only"
                     />
-                    <div className={`w-9 h-5 rounded-full transition-colors relative ${calendarEnabled ? 'bg-[#2563EB]' : 'bg-slate-300'}`}>
+                    <div className={`w-9 h-5 rounded-full transition-colors relative ${calendarEnabled ? 'bg-[#1F8073]' : 'bg-slate-300'}`}>
                       <div className={`w-4 h-4 bg-white rounded-full absolute top-0.5 transition-transform ${calendarEnabled ? 'left-4.5' : 'left-0.5'}`} />
                     </div>
                   </label>
@@ -1070,9 +1070,9 @@ export const EnterpriseSettingsView: React.FC = () => {
                   type="button"
                   onClick={handleConnectGoogleOAuth}
                   disabled={loadingGoogle}
-                  className="px-4 py-2.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#2563EB] font-bold rounded-xl text-xs flex items-center gap-1.5 transition-all shadow-2xs active:scale-[0.98]"
+                  className="px-4 py-2.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#1F8073] font-bold rounded-xl text-xs flex items-center gap-1.5 transition-all shadow-2xs active:scale-[0.98]"
                 >
-                  <ExternalLink className="w-3.5 h-3.5 text-[#2563EB]" />
+                  <ExternalLink className="w-3.5 h-3.5 text-[#1F8073]" />
                   <span>{loadingGoogle ? 'Connexion en cours...' : 'Autoriser avec Google OAuth'}</span>
                 </button>
 
@@ -1087,7 +1087,7 @@ export const EnterpriseSettingsView: React.FC = () => {
                   <button
                     type="submit"
                     disabled={savingGoogle}
-                    className="px-5 py-2.5 bg-[#2563EB] hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5"
+                    className="px-5 py-2.5 bg-[#1F8073] hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5"
                   >
                     <Save className="w-3.5 h-3.5" />
                     <span>{savingGoogle ? 'Enregistrement...' : 'Enregistrer la configuration'}</span>
@@ -1291,14 +1291,14 @@ export const EnterpriseSettingsView: React.FC = () => {
 
             <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-200/80 space-y-3 text-xs">
               <span className="font-bold text-[#14213D] flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-[#2563EB]" /> Tester le moteur IA
+                <Sparkles className="w-4 h-4 text-[#1F8073]" /> Tester le moteur IA
               </span>
               <p className="text-[11px] text-slate-600">Analyse un e-mail de test « RDV demain à 10h » (aucun e-mail n’est envoyé).</p>
               <button
                 type="button"
                 onClick={handleTestIncomingEmail}
                 disabled={testingIncomingEmail}
-                className="w-full py-2.5 bg-[#2563EB] hover:bg-blue-700 disabled:opacity-60 text-white rounded-xl text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-1.5"
+                className="w-full py-2.5 bg-[#1F8073] hover:bg-blue-700 disabled:opacity-60 text-white rounded-xl text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-1.5"
               >
                 <Mail className="w-3.5 h-3.5" />
                 <span>{testingIncomingEmail ? 'Analyse en cours…' : 'Lancer le test'}</span>

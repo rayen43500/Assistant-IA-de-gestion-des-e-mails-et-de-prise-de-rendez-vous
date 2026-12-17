@@ -38,12 +38,12 @@ export const PatientMyAppointmentsTab: React.FC = () => {
     return (
       <div className="p-4 bg-white rounded-2xl border border-[#E8EDF4] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-start gap-3">
-          <div className="w-11 h-11 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-blue-50 text-[#1F8073] flex items-center justify-center shrink-0">
             <Stethoscope className="w-5 h-5" />
           </div>
           <div className="text-xs space-y-0.5">
             <div className="font-bold text-[#14213D] text-sm">{b.doctorName || 'Praticien'}</div>
-            {b.specialty && <div className="text-[#2563EB] font-semibold">{b.specialty}</div>}
+            {b.specialty && <div className="text-[#1F8073] font-semibold">{b.specialty}</div>}
             <div className="flex items-center gap-1.5 text-slate-600 capitalize"><Calendar className="w-3.5 h-3.5" />{formatLongDate(b.date)}</div>
             <div className="flex items-center gap-1.5 text-slate-600"><Clock className="w-3.5 h-3.5" />{b.start}{b.end ? ` - ${b.end}` : ''} • {b.reason}</div>
             {b.clinicName && <div className="text-slate-400">{b.clinicName}</div>}

@@ -105,7 +105,7 @@ export const GuestAppointmentManagementModal: React.FC<GuestAppointmentManagemen
         {/* Header */}
         <div className="p-5 border-b border-[#E8EDF4] bg-[#F7F9FC] flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#2563EB]">
+            <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#1F8073]">
               <Calendar className="w-5 h-5" />
             </div>
             <div>
@@ -135,12 +135,12 @@ export const GuestAppointmentManagementModal: React.FC<GuestAppointmentManagemen
                     value={tokenInput}
                     onChange={(e) => setTokenInput(e.target.value)}
                     placeholder="Collez votre jeton ou lien..."
-                    className="flex-1 px-3.5 py-2.5 bg-[#F7F9FC] border border-[#E8EDF4] rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB]"
+                    className="flex-1 px-3.5 py-2.5 bg-[#F7F9FC] border border-[#E8EDF4] rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#1F8073]/20 focus:border-[#1F8073]"
                   />
                   <button
                     onClick={() => fetchBookingDetails(tokenInput)}
                     disabled={loading || !tokenInput.trim()}
-                    className="px-4 py-2.5 bg-[#2563EB] hover:bg-blue-700 text-white rounded-xl text-xs font-bold disabled:opacity-50 transition-colors"
+                    className="px-4 py-2.5 bg-[#1F8073] hover:bg-blue-700 text-white rounded-xl text-xs font-bold disabled:opacity-50 transition-colors"
                   >
                     {loading ? 'Vérification...' : 'Consulter'}
                   </button>
@@ -177,7 +177,7 @@ export const GuestAppointmentManagementModal: React.FC<GuestAppointmentManagemen
               {/* Doctor and Status Badge */}
               <div className="flex items-start justify-between p-4 bg-[#F7F9FC] rounded-2xl border border-[#E8EDF4]">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-blue-100 text-[#2563EB] flex items-center justify-center font-bold">
+                  <div className="w-10 h-10 rounded-xl bg-blue-100 text-[#1F8073] flex items-center justify-center font-bold">
                     <Stethoscope className="w-5 h-5" />
                   </div>
                   <div>
@@ -200,24 +200,24 @@ export const GuestAppointmentManagementModal: React.FC<GuestAppointmentManagemen
               {/* Slot and Location Details */}
               <div className="p-4 bg-white rounded-2xl border border-[#E8EDF4] space-y-3 text-xs">
                 <div className="flex items-center gap-3 text-slate-700">
-                  <Calendar className="w-4 h-4 text-[#2563EB] shrink-0" />
+                  <Calendar className="w-4 h-4 text-[#1F8073] shrink-0" />
                   <span className="font-semibold">Date :</span>
                   <span className="font-bold text-[#14213D]">{appointment.date}</span>
                 </div>
                 <div className="flex items-center gap-3 text-slate-700">
-                  <Clock className="w-4 h-4 text-[#2563EB] shrink-0" />
+                  <Clock className="w-4 h-4 text-[#1F8073] shrink-0" />
                   <span className="font-semibold">Horaire :</span>
                   <span className="font-bold text-blue-600">
                     {appointment.timeSlot?.start || appointment.timeStart} - {appointment.timeSlot?.end || appointment.timeEnd}
                   </span>
                 </div>
                 <div className="flex items-center gap-3 text-slate-700">
-                  <MapPin className="w-4 h-4 text-[#2563EB] shrink-0" />
+                  <MapPin className="w-4 h-4 text-[#1F8073] shrink-0" />
                   <span className="font-semibold">Adresse :</span>
-                  <span>{appointment.clinic?.name || appointment.doctor?.clinic || 'Cabinet Médical MediLawAI, Tunis'}</span>
+                  <span>{appointment.clinic?.name || appointment.doctor?.clinic || 'Cabinet Médical SecrétaireDalenda, Tunis'}</span>
                 </div>
                 <div className="flex items-center gap-3 text-slate-700">
-                  <User className="w-4 h-4 text-[#2563EB] shrink-0" />
+                  <User className="w-4 h-4 text-[#1F8073] shrink-0" />
                   <span className="font-semibold">Patient :</span>
                   <span className="font-medium text-[#14213D]">{appointment.patient?.name || appointment.patientName}</span>
                 </div>
@@ -226,12 +226,12 @@ export const GuestAppointmentManagementModal: React.FC<GuestAppointmentManagemen
               {/* Google Sync and Security Info */}
               <div className="p-3 bg-blue-50/60 rounded-xl border border-blue-200 text-[11px] text-blue-800 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#2563EB]" />
+                  <ShieldCheck className="w-4 h-4 text-[#1F8073]" />
                   <span>Synchronisé Google Calendar avec protection anti-conflit</span>
                 </div>
                 <button
                   onClick={copyManagementLink}
-                  className="font-bold text-[#2563EB] hover:underline flex items-center gap-1"
+                  className="font-bold text-[#1F8073] hover:underline flex items-center gap-1"
                 >
                   <Copy className="w-3.5 h-3.5" />
                   <span>Copier lien</span>

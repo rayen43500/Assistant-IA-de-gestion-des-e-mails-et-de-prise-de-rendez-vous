@@ -2,11 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Charte SecrétaireDalenda (voir tailwind.config.js) */
 :root {
-  --primary: #2563EB;
-  --primary-dark: #1D4ED8;
+  --primary: #1F8073;
+  --primary-dark: #1A6B61;
+  --brand: #2A9D8F;
+  --brand-soft: #EFF8F6;
+  --gold: #E9B949;
   --navy: #14213D;
-  --bg-app: #F7F9FC;
+  --bg-app: #F6F9F9;
   --surface: #FFFFFF;
   --border: #E5EAF2;
   --text-primary: #172033;
@@ -14,17 +18,38 @@
   --success: #16A34A;
   --warning: #F59E0B;
   --danger: #DC2626;
-  --ai-accent: #7C3AED;
-  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --ai-accent: #384B6F;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   color: var(--text-primary);
   background-color: var(--bg-app);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
   margin: 0;
   padding: 0;
-  background-color: #F7F9FC;
-  color: #172033;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+}
+
+::selection {
+  background: #D7EFEA;
+  color: #144842;
+}
+
+/* Focus clavier visible et cohérent avec la charte */
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* Fond clair de l'application : léger dégradé vert d'eau, très discret */
+.app-backdrop {
+  background:
+    radial-gradient(1200px 500px at 100% -10%, rgba(42, 157, 143, 0.07), transparent 60%),
+    radial-gradient(900px 400px at -10% 110%, rgba(233, 185, 73, 0.06), transparent 60%),
+    var(--bg-app);
 }
 
 /* Custom SaaS utility classes */
@@ -32,12 +57,13 @@ body {
   background: #FFFFFF;
   border: 1px solid #E5EAF2;
   border-radius: 1rem;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.02);
-  transition: all 0.2s ease;
+  box-shadow: 0 1px 2px 0 rgba(20, 33, 61, 0.04), 0 1px 3px 0 rgba(20, 33, 61, 0.03);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .saas-card:hover {
-  box-shadow: 0 4px 12px 0 rgba(20, 33, 61, 0.06);
+  border-color: #D7EFEA;
+  box-shadow: 0 6px 18px -6px rgba(20, 33, 61, 0.10);
 }
 
 /* RTL Support */
@@ -51,12 +77,19 @@ body {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #F1F5F9;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
+  background: #C5D0E0;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
+  background: #80C8BC;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

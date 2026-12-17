@@ -1,0 +1,82 @@
+%% Diagramme de cas d'utilisation global (Super-admin, Praticien, Visiteur, Patient)
+%% Utilise le pic « acteur » de main.tex.
+\definecolor{gVert}{HTML}{2F7D6B}\definecolor{gFond}{HTML}{E6F1EE}%
+\begin{tikzpicture}[
+  font=\footnotesize,
+  uc/.style={align=center,inner sep=0pt,font=\footnotesize\linespread{0.85}\selectfont},
+  as/.style={draw=black!55,line width=0.5pt},
+  nomact/.style={anchor=east,inner sep=2pt},
+  inc/.style={-{Straight Barb[length=1.6mm,width=1.8mm]},dashed,draw=black!65,line width=0.6pt},
+  inclbl/.style={font=\scriptsize,inner sep=1pt}]
+  \draw[thick,draw=gVert] (4.28,-0.37) rectangle (12.77,-18.99);
+  \node[text=gVert,font=\normalsize] at (8.52,-0.82) {Système SecrétaireDalenda};
+  \node[draw=gVert,fill=gFond,thick,ellipse,minimum width=4.5cm,minimum height=0.82cm,inner sep=0pt] (s1) at (6.73,-1.68) {};
+  \node[uc] at (s1) {Gérer les cabinets\\et praticiens};
+  \node[draw=gVert,fill=gFond,thick,ellipse,minimum width=4.5cm,minimum height=0.82cm,inner sep=0pt] (s2) at (6.73,-2.58) {};
+  \node[uc] at (s2) {Gérer les utilisateurs};
+  \node[draw=gVert,fill=gFond,thick,ellipse,minimum width=4.5cm,minimum height=0.82cm,inner sep=0pt] (s3) at (6.73,-3.45) {};
+  \node[uc] at (s3) {Gestion financière};
+  \node[draw=gVert,fill=gFond,thick,ellipse,minimum width=4.5cm,minimum height=0.82cm,inner sep=0pt] (s4) at (6.73,-4.31) {};
+  \node[uc] at (s4) {Superviser la plateforme};
+  \node[draw=gVert,fill=gFond,thick,ellipse,minimum width=4.5cm,minimum height=0.82cm,inner sep=0pt] (s5) at (6.73,-5.21) {};
+  \node[uc] at (s5) {Configurer les\\intégrations};
+  \node[draw=gVert,fill=gFond,thick,ellipse,minimum width=4.5cm,minimum height=0.82cm,inner sep=0pt] (p1) at (6.73,-6.39) {};
+  \node[uc] at (p1) {Gérer les disponibilités};
+  \node[draw=gVert,fill=gFond,thick,ellipse,minimum width=4.5cm,minimum height=0.82cm,inner sep=0pt] (p2) at (6.73,-7.29) {};
+  \node[uc] at (p2) {Gérer les contacts};
+  \node[draw=gVert,fill=gFond,thick,ellipse,minimum width=4.5cm,minimum height=0.82cm,inner sep=0pt] (p3) at (6.73,-8.15) {};
+  \node[uc] at (p3) {Gérer la base\\de connaissances};
+  \node[draw=gVert,fill=gFond,thick,ellipse,minimum width=4.5cm,minimum height=0.82cm,inner sep=0pt] (p4) at (6.73,-9.02) {};
+  \node[uc] at (p4) {Gérer les paramètres};
+  \node[draw=gVert,fill=gFond,thick,ellipse,minimum width=4.5cm,minimum height=0.82cm,inner sep=0pt] (p5) at (6.73,-9.92) {};
+  \node[uc] at (p5) {Gérer l'abonnement};
+  \node[draw=gVert,fill=gFond,thick,ellipse,minimum width=4.5cm,minimum height=0.82cm,inner sep=0pt] (p6) at (6.73,-10.78) {};
+  \node[uc] at (p6) {Gérer les rendez-vous};
+  \node[draw=gVert,fill=gFond,thick,ellipse,minimum width=4.5cm,minimum height=0.82cm,inner sep=0pt] (p7) at (6.73,-11.65) {};
+  \node[uc] at (p7) {Gérer les e-mails};
+  \node[draw=gVert,fill=gFond,thick,ellipse,minimum width=4.5cm,minimum height=0.82cm,inner sep=0pt] (v1) at (6.73,-12.76) {};
+  \node[uc] at (v1) {S'inscrire};
+  \node[draw=gVert,fill=gFond,thick,ellipse,minimum width=4.5cm,minimum height=0.82cm,inner sep=0pt] (v2) at (6.73,-13.62) {};
+  \node[uc] at (v2) {Écrire au cabinet};
+  \node[draw=gVert,fill=gFond,thick,ellipse,minimum width=4.5cm,minimum height=0.82cm,inner sep=0pt] (v3) at (6.73,-14.49) {};
+  \node[uc] at (v3) {Consulter les praticiens};
+  \node[draw=gVert,fill=gFond,thick,ellipse,minimum width=4.5cm,minimum height=0.82cm,inner sep=0pt] (v4) at (6.73,-15.39) {};
+  \node[uc] at (v4) {Réserver un rendez-vous};
+  \node[draw=gVert,fill=gFond,thick,ellipse,minimum width=4.5cm,minimum height=0.82cm,inner sep=0pt] (v5) at (6.73,-16.25) {};
+  \node[uc] at (v5) {Consulter / annuler\\son rendez-vous};
+  \node[draw=gVert,fill=gFond,thick,ellipse,minimum width=4.5cm,minimum height=0.82cm,inner sep=0pt] (c1) at (6.73,-17.46) {};
+  \node[uc] at (c1) {Gérer son profil};
+  \node[draw=gVert,fill=gFond,thick,ellipse,minimum width=4.5cm,minimum height=0.82cm,inner sep=0pt] (c2) at (6.73,-18.33) {};
+  \node[uc] at (c2) {Suivre ses notifications};
+  \node[draw=gVert,fill=gFond,thick,ellipse,minimum width=3.2cm,minimum height=1.05cm,inner sep=0pt] (ia) at (10.80,-12.65) {}; \node[uc] at (ia) {Analyser le\\message (IA)};
+  \draw[as] (3.45,-3.42) -- (s1.west);
+  \draw[as] (3.45,-3.42) -- (s2.west);
+  \draw[as] (3.45,-3.42) -- (s3.west);
+  \draw[as] (3.45,-3.42) -- (s4.west);
+  \draw[as] (3.45,-3.42) -- (s5.west);
+  \draw[as] (3.45,-9.02) -- (p1.west);
+  \draw[as] (3.45,-9.02) -- (p2.west);
+  \draw[as] (3.45,-9.02) -- (p3.west);
+  \draw[as] (3.45,-9.02) -- (p4.west);
+  \draw[as] (3.45,-9.02) -- (p5.west);
+  \draw[as] (3.45,-9.02) -- (p6.west);
+  \draw[as] (3.45,-9.02) -- (p7.west);
+  \draw[as] (3.45,-14.49) -- (v1.west);
+  \draw[as] (3.45,-14.49) -- (v2.west);
+  \draw[as] (3.45,-14.49) -- (v3.west);
+  \draw[as] (3.45,-14.49) -- (v4.west);
+  \draw[as] (3.45,-14.49) -- (v5.west);
+  \draw[as] (3.45,-17.88) -- (c1.west);
+  \draw[as] (3.45,-17.88) -- (c2.west);
+  \draw[as] (3.45,-9.02) -- (v1.west);
+  \pic at (3.14,-3.42) {acteur}; \node[nomact] at (2.76,-3.42) {Super-admin};
+  \pic at (3.14,-9.02) {acteur}; \node[nomact] at (2.76,-9.02) {Praticien};
+  \pic at (3.14,-14.49) {acteur}; \node[nomact] at (2.76,-14.49) {Visiteur};
+  \pic at (3.14,-17.88) {acteur}; \node[nomact] at (2.76,-17.88) {Patient};
+  \draw[-{Triangle[open,length=3mm,width=3mm]},thick] (3.14,-17.17) -- (3.14,-15.10);
+  \node[draw=gVert,fill=gFond,thick,align=center,minimum width=2.4cm,minimum height=0.98cm] (n8n) at (15.08,-12.70) {«system»\\n8n};
+  \draw[as] (p6.east) -- (n8n.150) ; \draw[as] (ia.east) -- (n8n.west);
+  \draw[inc] (p7.east) -- (ia.155); \draw[inc] (v2.east) -- (ia.205);
+  \node[inclbl] at (10.17,-11.76) {«include»}; \node[inclbl] at (10.17,-13.49) {«include»};
+  \node[draw=gVert,fill=gFond,thick,align=center,minimum width=3.0cm,minimum height=2.0cm,inner sep=3pt] at (10.80,-7.31) {Toutes les actions\\exigent une\\authentification,\\sauf l'inscription et\\l'espace visiteur.};
+\end{tikzpicture}%

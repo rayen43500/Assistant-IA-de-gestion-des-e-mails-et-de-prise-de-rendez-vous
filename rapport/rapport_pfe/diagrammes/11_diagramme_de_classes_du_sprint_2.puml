@@ -1,0 +1,45 @@
+@startuml
+hide circle
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor white
+  HeaderBackgroundColor #DCE7F7
+  BorderColor #3A6EA5
+}
+class Cabinet {
+  - id : int
+  - nom : String
+  - type : String
+  - adresse : String
+  - telephone : String
+  - email : String
+  - modeReponse : String
+  - seuilConfiance : float
+  - integrations : String
+  + configurer() : void
+}
+class Email {
+  - id : int
+  - expediteur : String
+  - objet : String
+  - contenu : String
+  - intention : String
+  - scoreConfiance : float
+  - brouillon : String
+  - statutValidation : String
+  + analyser() : void
+  + envoyerReponse() : void
+}
+class Praticien {
+  - profession : String
+  - specialite : String
+  - dureeConsultation : int
+  - tempsBattement : int
+  - horaires : String
+  + definirHoraires() : void
+  + validerReponse() : void
+}
+Cabinet "1" -- "0..*" Email : reçoit
+Praticien "0..1" -- "0..*" Email : traite
+Cabinet "1" -- "1..*" Praticien : emploie
+@enduml

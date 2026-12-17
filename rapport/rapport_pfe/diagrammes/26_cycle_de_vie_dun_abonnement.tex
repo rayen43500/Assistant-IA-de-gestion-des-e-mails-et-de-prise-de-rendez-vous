@@ -1,0 +1,16 @@
+\begin{tikzpicture}[font=\footnotesize,
+  etat/.style={draw,thick,rounded corners=7pt,minimum width=3cm,minimum height=1.1cm,align=center,fill=black!4}]
+  \node[dini] (i) at (-4.4,0) {};
+  \node[etat] (tri) at (0,0) {\textbf{TRIALING}\\(essai)};
+  \node[etat] (act) at (6.6,0) {\textbf{ACTIVE}\\(actif)};
+  \node[etat] (due) at (6.6,-4) {\textbf{PAST\_DUE}\\(impayé)};
+  \node[etat] (can) at (13.2,-2) {\textbf{CANCELED}\\(résilié)};
+  \draw[dfl] (i) -- node[dlab,above,yshift=1pt]{souscription} (tri);
+  \draw[dfl] (tri) -- node[dlab,above,yshift=1pt]{paiement réussi} (act);
+  \draw[dfl] (tri) |- node[dlab,pos=0.75,above,yshift=1pt]{fin de l'essai} (due);
+  \draw[dfl] ([xshift=-11mm]act.south) -- node[dlab]{fin de période\\sans paiement} ([xshift=-11mm]due.north);
+  \draw[dfl] ([xshift=11mm]due.north) -- node[dlab]{paiement\\réussi} ([xshift=11mm]act.south);
+  \draw[dfl] (act.east) -| node[dlab,pos=0.25,above,yshift=1pt]{résiliation} (can.north);
+  \draw[dfl] (due.east) -- node[dlab]{résiliation} (can.south west);
+  \draw[dfl] (can.south) |- node[dlab,pos=0.75,below]{réactivation} ([yshift=-3mm]due.east);
+\end{tikzpicture}%

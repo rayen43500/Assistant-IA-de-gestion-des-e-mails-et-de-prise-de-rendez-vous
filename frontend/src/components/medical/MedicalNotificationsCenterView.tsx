@@ -102,7 +102,7 @@ export const MedicalNotificationsCenterView: React.FC<MedicalNotificationsCenter
           onClick={handleMarkAllRead}
           className="px-3.5 py-2 bg-white border border-[#E8EDF4] hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-bold shadow-2xs flex items-center gap-1.5 transition-colors w-fit"
         >
-          <CheckCheck className="w-4 h-4 text-[#2563EB]" />
+          <CheckCheck className="w-4 h-4 text-[#1F8073]" />
           <span>Tout marquer comme lu</span>
         </button>
       </div>
@@ -121,7 +121,7 @@ export const MedicalNotificationsCenterView: React.FC<MedicalNotificationsCenter
             onClick={() => setFilterType(tab.id as any)}
             className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
               filterType === tab.id
-                ? 'bg-[#2563EB] text-white shadow-2xs'
+                ? 'bg-[#1F8073] text-white shadow-2xs'
                 : 'bg-white border border-[#E8EDF4] text-slate-700 hover:bg-slate-50'
             }`}
           >
@@ -167,7 +167,7 @@ export const MedicalNotificationsCenterView: React.FC<MedicalNotificationsCenter
                 <div className="flex items-center gap-2">
                   <h3 className="font-bold text-xs text-[#14213D]">{notif.title}</h3>
                   {notif.unread && (
-                    <span className="w-2 h-2 rounded-full bg-[#2563EB]"></span>
+                    <span className="w-2 h-2 rounded-full bg-[#1F8073]"></span>
                   )}
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed max-w-2xl">
@@ -185,7 +185,7 @@ export const MedicalNotificationsCenterView: React.FC<MedicalNotificationsCenter
                   if (notif.actionType === 'EMAIL' && onNavigateToEmails) onNavigateToEmails();
                   if (notif.actionType === 'CALENDAR' && onNavigateToCalendar) onNavigateToCalendar();
                 }}
-                className="px-3 py-1.5 bg-[#F7F9FC] hover:bg-blue-50 border border-[#E8EDF4] hover:border-blue-200 text-[#14213D] hover:text-[#2563EB] rounded-xl text-xs font-bold transition-all flex items-center gap-1.5"
+                className="px-3 py-1.5 bg-[#F7F9FC] hover:bg-blue-50 border border-[#E8EDF4] hover:border-blue-200 text-[#14213D] hover:text-[#1F8073] rounded-xl text-xs font-bold transition-all flex items-center gap-1.5"
               >
                 <span>{notif.actionLabel}</span>
                 <ArrowRight className="w-3.5 h-3.5" />

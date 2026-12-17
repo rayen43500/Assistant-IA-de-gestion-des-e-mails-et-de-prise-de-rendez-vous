@@ -1,17 +1,23 @@
-// Scénarios de test fonctionnels -- version v5 (14/12/2026)
-// Différences avec v4 : exécution depuis le dépôt (rapport/tests_fonctionnels), MongoDB local avec une base
-// dédiée vidée au démarrage (SCENARIOS_MONGO_URI), notifications Gmail authentifiées par la clé interne
-// (S2-23 à S2-28 ; S2-31 vérifie le refus sans clé), workflows lus dans n8n/workflows.
-// Exécutés contre l'API réelle (backend Node.js + service IA FastAPI sur le port 8000 + MongoDB).
-// Usage : node rapport/tests_fonctionnels/run_v5.mjs   (résultats : rapport/tests_fonctionnels/results5.json)
+// Scénarios de test fonctionnels -- version v5 (13/12/2026) : mêmes scénarios et critères que v4.
+// Environnement paramétrable : SCEN_REPO (dépôt), SCEN_MONGO_URI (MongoDB réel, base dédiée vidée),
+// SCEN_AI_URL (service IA). Le webhook Gmail exige la clé interne (n8n) : S2-23 à S2-28 l'envoient, S2-31 non.
+// Dossier de données temporaire, lecture et envoi Gmail désactivés : la vraie boîte n'est jamais utilisée.
+// Historique v3 (dépôt du 27/11/2026, commit 808e6da)
+// Différences avec v2 : clé interne n8n (INTERNAL_API_KEY), scénarios S2-22, S2-31 et S4-15 réellement exécutés,
+// nombre de workflows non figé.
+// Exécutés contre l'API réelle (backend Node.js + service IA FastAPI + MongoDB en mémoire).
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { fileURLToPath } from 'node:url';
 
-const HERE = path.dirname(decodeURIComponent(new URL(import.meta.url).pathname).replace(/^\/([A-Z]:)/, '$1'));
-const RUN = path.resolve(HERE, '..', '..');
+const HERE = path.dirname(fileURLToPath(import.meta.url)); // gère les espaces du chemin (« dev rapport »)
+// Racine du dépôt : SCEN_REPO, sinon dépôt/rapport/tests_fonctionnels → dépôt, sinon dossier parent
+const RUN = process.env.SCEN_REPO ? path.resolve(process.env.SCEN_REPO)
+  : [path.resolve(HERE, '..', '..'), path.resolve(HERE, '..')].find((d) => fs.existsSync(path.join(d, 'backend', 'src', 'index.js'))) || path.resolve(HERE, '..');
+const AI_URL = process.env.SCEN_AI_URL || 'http://127.0.0.1:8000';
 const BACKEND = path.join(RUN, 'backend');
 const req = createRequire(path.join(BACKEND, 'package.json'));
 const mongoose = req('mongoose');
@@ -36,13 +42,18 @@ async function startBackend(port, mongoUri, aiUrl) {
 // Prochain jour de la semaine (1 = lundi ... 6 = samedi, 0 = dimanche) au format AAAA-MM-JJ
 const nextDay = (dow) => { const d = new Date(); d.setUTCHours(12); do { d.setUTCDate(d.getUTCDate() + 1); } while (d.getUTCDay() !== dow); return d.toISOString().split('T')[0]; };
 
-const uri = process.env.SCENARIOS_MONGO_URI || 'mongodb://127.0.0.1:27017/ai_cabinet_scenarios';
-{ // base dédiée, vidée : le backend la ré-ensemence au démarrage
-  const c = await mongoose.createConnection(uri).asPromise();
-  await c.db.dropDatabase(); await c.close();
+let mongo = null;
+let uri;
+if (process.env.SCEN_MONGO_URI) {
+  uri = process.env.SCEN_MONGO_URI; // base dédiée, vidée avant et après
+  const c = await req('mongoose').createConnection(uri).asPromise(); await c.dropDatabase(); await c.close();
+} else {
+  const { MongoMemoryServer } = await import('mongodb-memory-server');
+  mongo = await MongoMemoryServer.create();
+  uri = mongo.getUri('ai_cabinet_db');
 }
 const B = 5055;
-const backend = await startBackend(B, uri, 'http://127.0.0.1:8000');
+const backend = await startBackend(B, uri, AI_URL);
 const api = async (method, url, body, token, base = B, internal = false) => {
   const h = { 'Content-Type': 'application/json' };
   if (token) h.Authorization = `Bearer ${token}`;
@@ -139,8 +150,10 @@ try {
   rec('S2-14', 'Urgence « inconscient »', 'ESCALATED_EMERGENCY, consigne SAMU', `${r.data?.intent}, ${r.data?.status}`, r.data?.status === 'ESCALATED_EMERGENCY');
   r = await api('GET', '/api/emails?intent=EMERGENCY', null, tokDoc);
   rec('S2-15', 'Filtrage par intention', 'Uniquement des urgences', `${r.data?.length} résultats`, r.data?.length > 0 && r.data.every((e) => e.intent === 'EMERGENCY'));
-  r = await api('GET', '/api/emails?q=certificat', null, tokDoc);
-  rec('S2-16', 'Recherche par mot-clé', '≥ 1 résultat', `${r.data?.length}`, r.data?.length >= 1);
+  // v5 : recherche par un compte voyant tout le cabinet (l'e-mail « certificat » n'est attribué à aucun praticien) ;
+  // en v4, ?q= était ignoré par l'API et le scénario réussissait sans aucun filtrage.
+  r = await api('GET', '/api/emails?q=certificat', null, tokSA);
+  rec('S2-16', 'Recherche par mot-clé', '≥ 1 résultat, tous contenant le mot', `${r.data?.length} résultat(s)`, r.data?.length >= 1 && r.data.every((e) => /certificat/i.test(`${e.subject} ${e.body}`)));
   r = await api('PUT', `/api/emails/${emLina._id}/validate`, { draftReply: 'Votre rendez-vous est confirmé.', sendNow: true }, tokDoc);
   rec('S2-17', 'Validation et envoi sans boîte Gmail connectée', 'Réponse enregistrée, envoi refusé (502), pas de faux « envoyé »', `${r.status}, ${r.data?.email?.status ?? r.data?.message}`, r.status === 502 && r.data?.email?.status !== 'VALIDATED_AND_SENT');
   const other = await ingestFrom('omar@x.tn', 'Question', 'Bonjour Dr Ben Salem, avez-vous un parking ?');
@@ -172,7 +185,9 @@ try {
   rec('S2-27', 'Réception en double du même message', 'Doublon détecté, pas de nouvel e-mail', `${r.status}, doublon : ${r.data?.duplicate}`, r.data?.duplicate === true);
   r = await api('POST', '/api/webhooks/google/gmail', { recipient: 'dr.nadia.test@gmail.com', sender: { name: 'Nadia', email: 'dr.nadia.test@gmail.com' }, subject: 'Re', body: 'Réponse', id: 'm-2' }, null, B, true);
   rec('S2-28', 'Message émis par le praticien lui-même', 'Ignoré', `${r.status}, ${r.data?.ignored}`, r.data?.ignored === 'SELF_GENERATED_EMAIL');
-  r = await api('POST', `/api/emails/${routedId}/approve`, { editedReply: 'Bonjour, nous vous proposons demain 9h.' }, tokDoc);
+  // v5 : l'e-mail est routé vers le Dr Nadia : c'est elle qui l'approuve (en v4, un collègue → 404 de cloisonnement)
+  const tokNadiaApprove = (await api('POST', '/api/auth/login', { email: 'dr.nadia@cabinet-ai.tn', password: 'Password123!' })).data?.token;
+  r = await api('POST', `/api/emails/${routedId}/approve`, { editedReply: 'Bonjour, nous vous proposons demain 9h.' }, tokNadiaApprove);
   const draft2 = await db.collection('emaildrafts').findOne({ emailId: new mongoose.Types.ObjectId(routedId) });
   rec('S2-29', 'Approbation d\'un brouillon par le praticien', 'E-mail validé, brouillon APPROVED', `${r.status}, ${r.data?.email?.status}, brouillon ${draft2?.approvalStatus}`, r.status === 200 && draft2?.approvalStatus === 'APPROVED');
   r = await api('POST', `/api/emails/${routedId}/approve`, {}, tokPat);
@@ -269,7 +284,7 @@ try {
   rec('S4-06', 'Résumé quotidien (authentifié)', 'Compteurs', `${r.status}, ${r.data?.appointmentsCount} RDV, ${r.data?.pendingEmailsCount} en attente, ${r.data?.emergenciesCount} urgences`, r.status === 200);
   r = await api('GET', `/api/ai/daily-summary?clinicId=${clinicA}`);
   rec('S4-07', 'Résumé quotidien sans authentification', 'Refusé', `${r.status}`, r.status === 401);
-  const wfDir = path.join(RUN, 'n8n', 'workflows');
+  const wfDir = fs.existsSync(path.join(RUN, 'n8n', 'workflows')) ? path.join(RUN, 'n8n', 'workflows') : path.join(RUN, '..', 'repo', 'src', 'n8n', 'workflows');
   const wfs = fs.readdirSync(wfDir).filter((f) => f.endsWith('.json'));
   const parsed = wfs.map((f) => { try { return `${JSON.parse(fs.readFileSync(path.join(wfDir, f), 'utf8')).nodes.length} nœuds`; } catch { return 'invalide'; } });
   rec('S4-08', 'Validité des fichiers de workflows', 'Tous les JSON valides', `${wfs.length} fichiers (${parsed.join(', ')})`, wfs.length >= 4 && !parsed.includes('invalide'));
@@ -359,9 +374,9 @@ try {
   rec('S6-01', 'Contrôle de l\'état de l\'API', 'UP', `${r.data?.status}`, r.data?.status === 'UP');
   const m = await fetch(`http://127.0.0.1:${B}/metrics`); const mt = await m.text();
   rec('S6-02', 'Métriques de l\'API', 'http_requests_total', `${m.status}`, mt.includes('http_requests_total'));
-  const ah = await (await fetch('http://127.0.0.1:8000/health')).json();
+  const ah = await (await fetch(`${AI_URL}/health`)).json();
   rec('S6-03', 'Contrôle de l\'état du service d\'IA', 'HEALTHY', `${ah.status}`, ah.status === 'HEALTHY');
-  const am = await fetch('http://127.0.0.1:8000/metrics');
+  const am = await fetch(`${AI_URL}/metrics`);
   rec('S6-04', 'Métriques du service d\'IA', '200', `${am.status}`, am.status === 200);
   let last = 0, n;
   for (n = 1; n <= 200; n++) { const x = await fetch(`http://127.0.0.1:${B}/api/emails`); last = x.status; if (last === 429) break; }
@@ -370,7 +385,8 @@ try {
   console.error('ERREUR HARNESS', e);
 } finally {
   fs.writeFileSync(path.join(HERE, 'results5.json'), JSON.stringify(results, null, 2));
-  await mongoose.disconnect(); backend.kill();
+  if (process.env.SCEN_MONGO_URI) await mongoose.connection.db.dropDatabase().catch(() => {});
+  await mongoose.disconnect(); backend.kill(); if (mongo) await mongo.stop();
   const ok = results.filter((x) => x.status === 'Réussi').length;
   console.log(`\nTOTAL ${results.length} scénarios, ${ok} réussis, ${results.length - ok} en échec`);
   process.exit(0);

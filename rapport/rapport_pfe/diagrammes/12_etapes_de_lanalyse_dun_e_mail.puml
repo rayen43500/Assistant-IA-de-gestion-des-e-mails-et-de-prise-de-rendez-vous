@@ -1,0 +1,33 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor black
+skinparam ArrowColor black
+skinparam activity {
+  BackgroundColor #F5F5F5
+  BorderColor black
+  DiamondBackgroundColor white
+  DiamondBorderColor black
+}
+
+start
+:E-mail reçu
+(objet + corps);
+:Normalisation
+(concaténation, minuscules);
+if (Motif d'injection ?) then ([oui])
+  :Neutralisé,
+  confiance 0,99;
+  stop
+else ([non])
+  :Recherche des mots-clés
+  par ordre de priorité;
+  :Extraction des entités
+  (date, heure, téléphone);
+  :Réponse : intention, confiance,
+  entités, urgence;
+  :API : décision et statut;
+  stop
+endif
+@enduml

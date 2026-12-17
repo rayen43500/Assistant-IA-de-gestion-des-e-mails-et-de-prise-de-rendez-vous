@@ -46,7 +46,7 @@ const sizeLabel = (text: string) => {
   return bytes < 1024 ? `${bytes} o` : `${(bytes / 1024).toFixed(1)} Ko`;
 };
 const dayLabel = (v: string) => new Date(v).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
-const fieldCls = 'w-full px-3.5 py-2 bg-[#F7F9FC] border border-[#E8EDF4] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB]';
+const fieldCls = 'w-full px-3.5 py-2 bg-[#F7F9FC] border border-[#E8EDF4] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1F8073]/20 focus:border-[#1F8073]';
 
 export const MedicalDocumentsView: React.FC = () => {
   const { showToast } = useAppStore();
@@ -143,7 +143,7 @@ export const MedicalDocumentsView: React.FC = () => {
           </button>
           <button
             onClick={() => setEditor({ title: '', category: 'TARIFS_CNAM', content: '' })}
-            className="px-4 py-2.5 bg-[#2563EB] hover:bg-blue-700 active:scale-[0.98] text-white rounded-xl text-xs font-bold shadow-xs flex items-center gap-2 transition-all w-fit"
+            className="px-4 py-2.5 bg-[#1F8073] hover:bg-blue-700 active:scale-[0.98] text-white rounded-xl text-xs font-bold shadow-xs flex items-center gap-2 transition-all w-fit"
           >
             <UploadCloud className="w-4 h-4" />
             <span>Ajouter un Document</span>
@@ -161,7 +161,7 @@ export const MedicalDocumentsView: React.FC = () => {
             placeholder="Rechercher document, tarif, protocole..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 bg-[#F7F9FC] border border-[#E8EDF4] rounded-xl text-xs text-[#14213D] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB]"
+            className="w-full pl-9 pr-4 py-2 bg-[#F7F9FC] border border-[#E8EDF4] rounded-xl text-xs text-[#14213D] focus:outline-none focus:ring-2 focus:ring-[#1F8073]/20 focus:border-[#1F8073]"
           />
         </div>
 
@@ -172,7 +172,7 @@ export const MedicalDocumentsView: React.FC = () => {
               onClick={() => setCategoryFilter(cat.id)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                 categoryFilter === cat.id
-                  ? 'bg-[#2563EB] text-white shadow-2xs'
+                  ? 'bg-[#1F8073] text-white shadow-2xs'
                   : 'bg-[#F7F9FC] border border-[#E8EDF4] text-slate-600 hover:bg-slate-100'
               }`}
             >
@@ -200,7 +200,7 @@ export const MedicalDocumentsView: React.FC = () => {
             >
               <div>
                 <div className="flex items-start justify-between gap-2 mb-3">
-                  <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#1F8073] flex items-center justify-center shrink-0">
                     <FileText className="w-5 h-5" />
                   </div>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1" title={`${doc.chunksCount} passage(s) indexé(s)`}>
@@ -208,7 +208,7 @@ export const MedicalDocumentsView: React.FC = () => {
                   </span>
                 </div>
 
-                <h3 className="font-bold text-xs text-[#14213D] leading-snug group-hover:text-[#2563EB] transition-colors">
+                <h3 className="font-bold text-xs text-[#14213D] leading-snug group-hover:text-[#1F8073] transition-colors">
                   {doc.title}
                 </h3>
                 <span className="inline-block mt-1 text-[10px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md">
@@ -226,7 +226,7 @@ export const MedicalDocumentsView: React.FC = () => {
                 </span>
 
                 <div className="flex items-center gap-0.5">
-                  <button onClick={() => setPreviewDoc(doc)} className="p-1.5 rounded-lg text-slate-500 hover:text-[#2563EB] hover:bg-blue-50 transition-colors" title="Prévisualiser" aria-label={`Prévisualiser ${doc.title}`}>
+                  <button onClick={() => setPreviewDoc(doc)} className="p-1.5 rounded-lg text-slate-500 hover:text-[#1F8073] hover:bg-blue-50 transition-colors" title="Prévisualiser" aria-label={`Prévisualiser ${doc.title}`}>
                     <Eye className="w-4 h-4" />
                   </button>
                   <button onClick={() => setEditor({ id: doc._id, title: doc.title, category: doc.category, content: doc.content })} className="p-1.5 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50 transition-colors" title="Modifier" aria-label={`Modifier ${doc.title}`}>
@@ -251,7 +251,7 @@ export const MedicalDocumentsView: React.FC = () => {
           <div className="bg-white rounded-3xl shadow-2xl border border-[#E8EDF4] max-w-xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[#E8EDF4] pb-3">
               <div className="flex items-center gap-2">
-                <FileCheck className="w-5 h-5 text-[#2563EB]" />
+                <FileCheck className="w-5 h-5 text-[#1F8073]" />
                 <h3 className="font-black text-sm text-[#14213D]">{previewDoc.title}</h3>
               </div>
               <button onClick={() => setPreviewDoc(null)} aria-label="Fermer" className="text-slate-400 hover:text-slate-600">
@@ -285,7 +285,7 @@ export const MedicalDocumentsView: React.FC = () => {
           <div className="bg-white rounded-3xl shadow-2xl border border-[#E8EDF4] max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[#E8EDF4] pb-3">
               <h3 className="font-black text-sm text-[#14213D] flex items-center gap-2">
-                <UploadCloud className="w-4 h-4 text-[#2563EB]" />
+                <UploadCloud className="w-4 h-4 text-[#1F8073]" />
                 <span>{editor.id ? 'Modifier le document' : 'Indexer un nouveau document'}</span>
               </h3>
               <button onClick={() => setEditor(null)} aria-label="Fermer" className="text-slate-400 hover:text-slate-600">
@@ -315,7 +315,7 @@ export const MedicalDocumentsView: React.FC = () => {
                 <button type="button" onClick={() => setEditor(null)} className="px-4 py-2 border border-[#E8EDF4] rounded-xl text-slate-600 font-bold">
                   Annuler
                 </button>
-                <button type="submit" disabled={saving} className="px-4 py-2 bg-[#2563EB] text-white rounded-xl font-bold shadow-xs hover:bg-blue-700 disabled:opacity-50">
+                <button type="submit" disabled={saving} className="px-4 py-2 bg-[#1F8073] text-white rounded-xl font-bold shadow-xs hover:bg-blue-700 disabled:opacity-50">
                   {saving ? 'Indexation…' : editor.id ? 'Enregistrer' : 'Certifier & indexer'}
                 </button>
               </div>

@@ -1,0 +1,17 @@
+\begin{tikzpicture}[font=\footnotesize,x=1.13cm]
+
+  \node[dini] (i) at (-2.3,0) {};
+  \node[dboite] (a) at (0,0) {E-mail reçu\\(objet + corps)};
+  \node[dboite] (b) at (4,0) {Normalisation\\(concaténation,\\minuscules)};
+  \node[ddec] (d) at (8,0) {Motif\\d'injection ?};
+  \node[dboite] (c) at (12.2,0) {Recherche des mots-clés\\par ordre de priorité};
+  \node[dboite] (e) at (16.2,0) {Extraction des entités\\(date, heure,\\téléphone)};
+  \node[dboite] (n) at (8,-2.6) {Neutralisé,\\confiance 0,99};
+  \node[dfin] (f1) at (5.4,-2.6) {};
+  \node[dboite] (r) at (16.2,-2.6) {Réponse : intention,\\confiance, entités,\\urgence};
+  \node[dboite] (p) at (12.2,-2.6) {API : décision\\et statut};
+  \node[dfin] (f2) at (12.2,-4.2) {};
+  \draw[dfl] (i) -- (a); \draw[dfl] (a) -- (b); \draw[dfl] (b) -- (d);
+  \draw[dfl] (d) -- node[dlab,above,yshift=1pt]{[non]} (c); \draw[dfl] (d) -- node[dlab]{[oui]} (n);
+  \draw[dfl] (n) -- (f1); \draw[dfl] (c) -- (e); \draw[dfl] (e) -- (r); \draw[dfl] (r) -- (p); \draw[dfl] (p) -- (f2);
+\end{tikzpicture}%

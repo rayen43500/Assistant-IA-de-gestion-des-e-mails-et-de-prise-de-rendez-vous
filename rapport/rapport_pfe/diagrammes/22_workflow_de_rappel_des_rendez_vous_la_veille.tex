@@ -1,0 +1,14 @@
+\begin{tikzpicture}[font=\footnotesize,x=1.13cm]
+
+  \node[dini] (i1) at (-2.3,0.95) {}; \node[dini] (i2) at (-2.3,-0.95) {};
+  \node[dboite] (w) at (0,0.95) {Planificateur\\(chaque jour à 8 h)};
+  \node[dboite] (m) at (0,-0.95) {Déclenchement\\manuel};
+  \node[dfus] (g) at (2.7,0) {};
+  \node[dboite] (n) at (5.3,0) {Requête HTTP\\GET reminders-due};
+  \node[dboite] (p) at (9.3,0) {Séparation de la liste\\(un élément\\par rendez-vous)};
+  \node[dboite] (s) at (13.3,0) {Requête HTTP\\POST send-reminder};
+  \node[dboite] (a) at (17.3,0) {API : rappel envoyé\\par Gmail,\\rendez-vous marqué};
+  \node[dfin] (f) at (17.3,-1.7) {};
+  \draw[dfl] (i1) -- (w); \draw[dfl] (i2) -- (m); \draw[dfl] (w.east) -| (g); \draw[dfl] (m.east) -| (g);
+  \draw[dfl] (g) -- (n); \draw[dfl] (n) -- (p); \draw[dfl] (p) -- (s); \draw[dfl] (s) -- (a); \draw[dfl] (a) -- (f);
+\end{tikzpicture}%

@@ -1,0 +1,72 @@
+%% Diagramme de cas d'utilisation global (Patient, Médecin, Admin) : une couleur par acteur
+%% À inclure dans \resizebox{\textwidth}{!}{...} ; utilise le pic « acteur » de main.tex.
+\definecolor{uBleu}{HTML}{1D5FBF}\definecolor{uVert}{HTML}{2E7D32}\definecolor{uViolet}{HTML}{7B3FA0}%
+\definecolor{uOrange}{HTML}{D9730D}\definecolor{uTurq}{HTML}{00798C}\definecolor{uRouge}{HTML}{C8283F}\definecolor{uGris}{HTML}{55606E}%
+\begin{tikzpicture}[
+  font=\footnotesize,
+  uc/.style={draw=#1,ellipse,very thick,align=center,text width=3.75cm,minimum width=5cm,minimum height=0.98cm,inner sep=0pt,fill=#1!12},
+  sys/.style={draw=#1,rectangle,very thick,rounded corners=3pt,align=center,minimum width=2.7cm,minimum height=1.5cm,inner sep=3pt,fill=#1!12},
+  nomact/.style={font=\footnotesize\bfseries,text=#1,fill=white,inner sep=1.5pt},
+  as/.style={draw=#1,line width=0.7pt},
+  inc/.style={-{Stealth[length=2mm]},dashed,thick,draw=uGris},
+  inclbl/.style={font=\scriptsize,fill=uBleu!3,inner sep=1pt}]
+  \draw[very thick,draw=uBleu!70!black,rounded corners=6pt,fill=uBleu!3] (2.75,0.95) rectangle (15.75,-17.85);
+  \node[fill=uBleu!70!black,text=white,rounded corners=3pt,font=\small\bfseries,inner sep=5pt] at (9.25,0.95) {SecrétaireDalenda};
+  %% Cas d'utilisation : Patient
+  \node[uc=uBleu] (p1) at (6.0,-0.4)  {Rechercher un médecin\\et ses créneaux};
+  \node[uc=uBleu] (p2) at (6.0,-1.55) {Gérer son rendez-vous\\par lien sécurisé};
+  \node[uc=uBleu] (p3) at (6.0,-2.7)  {Consulter son\\espace patient};
+  \node[uc=uBleu] (p4) at (6.0,-3.85) {Réserver un rendez-vous};
+  %% Médecin
+  \node[uc=uVert] (m1) at (6.0,-5.1)  {Gérer les rendez-vous};
+  \node[uc=uVert] (m2) at (6.0,-6.25) {Consulter les\\e-mails analysés};
+  \node[uc=uVert] (m3) at (6.0,-7.4)  {Valider ou modifier\\un brouillon};
+  \node[uc=uVert] (m4) at (6.0,-8.55) {Gérer ses disponibilités};
+  \node[uc=uVert] (m5) at (6.0,-9.7)  {Gérer la base\\de connaissances};
+  \node[uc=uVert] (a1) at (6.0,-10.85) {S'inscrire et\\créer le cabinet};
+  %% Cas communs à plusieurs acteurs
+  \node[uc=uGris] (au) at (6.0,-12.1)  {S'authentifier};
+  \node[uc=uGris] (a2) at (6.0,-13.25) {Paramétrer le cabinet\\et l'assistant};
+  \node[uc=uGris] (a4) at (6.0,-14.4)  {Consulter le\\journal d'audit};
+  %% Admin
+  \node[uc=uViolet] (a3) at (6.0,-15.65) {Connecter Google\\et WhatsApp};
+  \node[uc=uViolet] (a5) at (6.0,-16.8) {Superviser la plateforme\\(cabinets, utilisateurs)};
+  %% Cas inclus, n8n et Google
+  \node[uc=uTurq,minimum width=3.9cm,text width=3.1cm] (c1) at (13.2,-4.47)  {Calculer les créneaux\\disponibles};
+  \node[uc=uOrange] (w1) at (12.9,-7.0)   {Envoyer les rappels\\de la veille};
+  \node[uc=uOrange] (w2) at (12.9,-8.35)  {Transmettre une\\alerte d'urgence};
+  \node[uc=uOrange] (g1) at (12.9,-9.7)   {Synchroniser l'agenda};
+  \node[uc=uOrange] (w3) at (12.9,-11.05) {Transmettre un\\e-mail reçu};
+  \node[uc=uTurq]   (w4) at (12.9,-13.0)  {Analyser et\\classer l'e-mail};
+  %% Associations
+  \foreach \c in {p1,p2,p3,p4} \draw[as=uBleu] (1.3,-2.1) -- (\c.west);
+  \draw[as=uBleu,rounded corners=4pt] (0.7,-2.1) -- (0.05,-2.1) |- (au.176);
+  \foreach \c in {m1,m2,m3,m4,m5,a1,au,a2,a4} \draw[as=uVert] (1.3,-8.0) -- (\c.west);
+  \foreach \c in {au,a2,a4,a3,a5} \draw[as=uViolet] (1.3,-15.0) -- (\c.west);
+  %% Acteurs principaux
+  \pic[uBleu] at (1.0,-2.1) {acteur};    \node[nomact=uBleu,below] at (1.0,-2.68) {Patient};
+  \pic[uVert] at (1.0,-8.0) {acteur};    \node[nomact=uVert,below] at (1.0,-8.58) {Médecin};
+  \pic[uViolet] at (1.0,-15.0) {acteur}; \node[nomact=uViolet,below] at (1.0,-15.58) {Admin};
+  %% Acteurs secondaires (systèmes externes)
+  \node[sys=uOrange] (n8n) at (18.2,-8.35) {«système»\\\textbf{\textcolor{uOrange!90!black}{n8n}}\\(workflows)};
+  \node[sys=uRouge] (goo) at (18.2,-11.05) {«système»\\\textbf{\textcolor{uRouge}{Google}}\\(Gmail, Calendar)};
+  \foreach \c in {w1,w2,g1,w3} \draw[as=uOrange] (n8n.west) -- (\c.east);
+  \foreach \c in {g1,w3} \draw[as=uRouge] (goo.west) -- (\c.east);
+  %% Inclusions
+  \draw[inc] (p4.east) -- node[inclbl,pos=0.45]{«include»} (c1.174);
+  \draw[inc] (m1.east) -- node[inclbl,pos=0.45]{«include»} (c1.186);
+  \draw[inc] (w3) -- node[inclbl]{«include»} (w4);
+  %% Légende
+  \begin{scope}[shift={(10.2,-15.25)}]
+    \foreach \y/\c/\l in {0/uGris/cas commun à plusieurs acteurs,-0.45/uTurq/cas inclus par un autre cas}{
+      \draw[draw=\c,very thick,fill=\c!12] (0.25,\y) ellipse (0.25 and 0.14);
+      \node[anchor=west,font=\scriptsize] at (0.6,\y) {\l};}
+  \end{scope}
+  %% Note UML (coin replié)
+  \begin{scope}[shift={(9.95,-17.55)}]
+    \draw[thick,draw=uOrange!70,fill=uOrange!7] (0,0) -- (0,1.55) -- (5.2,1.55) -- (5.5,1.25) -- (5.5,0) -- cycle;
+    \draw[thick,draw=uOrange!70] (5.2,1.55) -- (5.2,1.25) -- (5.5,1.25);
+    \node[align=left,text width=5.0cm,font=\scriptsize] at (2.7,0.76)
+      {Sauf l'inscription, la recherche, la\\réservation, la gestion par lien et\\l'espace patient (invité), tous les\\cas nécessitent une authentification.};
+  \end{scope}
+\end{tikzpicture}%

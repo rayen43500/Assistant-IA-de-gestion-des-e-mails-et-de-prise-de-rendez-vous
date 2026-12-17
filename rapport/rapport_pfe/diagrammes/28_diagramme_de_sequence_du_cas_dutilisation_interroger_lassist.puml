@@ -1,0 +1,33 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor black
+skinparam ArrowColor black
+skinparam sequenceMessageAlign center
+hide footbox
+
+actor "Praticien" as P0
+participant "Interface" as P1
+participant "API (connaissances)" as P2
+participant "MongoDB" as P3
+
+P0 -> P1 : pose une question
+activate P1
+P1 -> P2 : POST /api/knowledge/ask
+activate P2
+P2 -> P3 : documents, base, fiche du cabinet (clinicId)
+activate P3
+P3 --> P2 : documents
+deactivate P3
+P2 -> P3 : agenda et rendez-vous du praticien
+activate P3
+P3 --> P2 : créneaux
+deactivate P3
+P2 -> P2 : découpage et classement BM25
+P2 -> P2 : extraction des phrases
+P2 --> P1 : 200 réponse, sources
+deactivate P2
+P1 --> P0 : réponse et sources
+deactivate P1
+@enduml

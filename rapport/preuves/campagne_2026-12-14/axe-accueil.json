@@ -1,0 +1,19 @@
+[
+  {
+    "id": "color-contrast",
+    "impact": "serious",
+    "nodes": 7,
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "targets": [
+      ".block",
+      ".mt-1.text-\\[10px\\].text-emerald-600",
+      ".text-amber-600.mt-1.text-\\[10px\\]",
+      ".text-\\[10px\\].text-slate-400.font-mono",
+      ".pt-1 > .text-emerald-600.font-bold"
+    ],
+    "html": [
+      "<span class=\"block text-[10px] font-bold text-slate-400 -mt-0.5\">Secrétariat Intelligent 24h/24</span>",
+      "<div class=\"text-[10px] text-emerald-600 font-bold mt-1\">✓ Google Calendar synchronisé</div>"
+    ]
+  }
+]

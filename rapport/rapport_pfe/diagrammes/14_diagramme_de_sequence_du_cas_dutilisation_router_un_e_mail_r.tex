@@ -1,0 +1,38 @@
+\begin{tikzpicture}[font=\footnotesize]
+  \draw[dashed,gray] (0.00,0) -- (0.00,-11.13);
+  \node[dpart] at (0.00,0.38) {Google};
+  \draw[dashed,gray] (6.05,0) -- (6.05,-11.13);
+  \node[dpart] at (6.05,0.38) {API (routage)};
+  \draw[dashed,gray] (10.48,0) -- (10.48,-11.13);
+  \node[dpart] at (10.48,0.38) {Service IA};
+  \draw[dashed,gray] (13.47,0) -- (13.47,-11.13);
+  \node[dpart] at (13.47,0.38) {Disponibilités};
+  \draw[dashed,gray] (16.21,0) -- (16.21,-11.13);
+  \node[dpart] at (16.21,0.38) {MongoDB};
+  \draw[dbar] (-0.11,-0.89) rectangle (0.11,-10.41);
+  \draw[dbar] (5.94,-0.89) rectangle (6.16,-10.41);
+  \draw[dbar] (10.37,-6.23) rectangle (10.59,-7.01);
+  \draw[dbar] (13.36,-7.47) rectangle (13.58,-8.25);
+  \draw[dbar] (16.10,-1.51) rectangle (16.32,-2.29);
+  \draw[dbar] (16.10,-4.99) rectangle (16.32,-5.77);
+  \draw[dbar] (16.10,-9.63) rectangle (16.32,-10.03);
+  \draw[thick] (-3.27,-2.61) rectangle (16.76,-10.63);
+  \node[draw,thick,anchor=north west,fill=black!8,font=\scriptsize\bfseries,inner sep=2.5pt] (t) at (-3.27,-2.61) {alt};
+  \node[anchor=west,fill=white,font=\scriptsize,inner sep=1.5pt] at ([xshift=3pt]t.east) {[boîte non reliée]};
+  \draw[thick,dashed] (-3.27,-4.03) -- (16.76,-4.03);
+  \node[anchor=north west,fill=white,font=\scriptsize,inner sep=1.5pt] at (-3.17,-4.08) {[boîte reliée]};
+  \draw[dsync] (0.11,-0.97) -- node[dmsg,yshift=1pt,pos=0.50] {POST /api/webhooks/google/gmail} (5.94,-0.97);
+  \draw[dsync] (6.16,-1.59) -- node[dmsg,yshift=1pt,pos=0.50] {Integration.findOne(boîte réceptrice)} (16.10,-1.59);
+  \draw[dret] (16.10,-2.21) -- node[dmsg,yshift=1pt,pos=0.13] {intégration} (6.16,-2.21);
+  \draw[dret] (5.94,-3.73) -- node[dmsg,yshift=1pt,pos=0.50] {202 file non résolue} (0.11,-3.73);
+  \draw[dsync] (6.16,-5.07) -- node[dmsg,yshift=1pt,pos=0.50] {Email.findOne(intégration, messageId)} (16.10,-5.07);
+  \draw[dret] (16.10,-5.69) -- node[dmsg,yshift=1pt,pos=0.13] {doublon ?} (6.16,-5.69);
+  \draw[dsync] (6.16,-6.31) -- node[dmsg,yshift=1pt,pos=0.50] {POST /api/ai/classify} (10.37,-6.31);
+  \draw[dret] (10.37,-6.93) -- node[dmsg,yshift=1pt,pos=0.50] {intention, entités} (6.16,-6.93);
+  \draw[dsync] (6.16,-7.55) -- node[dmsg,yshift=1pt,pos=0.50] {calculer les créneaux (date demandée)} (13.36,-7.55);
+  \draw[dret] (13.36,-8.17) -- node[dmsg,yshift=1pt,pos=0.50] {3 créneaux libres} (6.16,-8.17);
+  \draw[dsync] (6.16,-8.79) -- ++(0.45,0) -- ++(0,-0.26) -- (6.16,-9.05);
+  \node[font=\footnotesize,fill=white,inner sep=1pt,anchor=west] at (6.68,-8.92) {préparer le brouillon};
+  \draw[dsync] (6.16,-9.71) -- node[dmsg,yshift=1pt,pos=0.50] {enregistrer Email, EmailDraft, Conversation} (16.10,-9.71);
+  \draw[dret] (5.94,-10.33) -- node[dmsg,yshift=1pt,pos=0.50] {201 e-mail routé} (0.11,-10.33);
+\end{tikzpicture}%

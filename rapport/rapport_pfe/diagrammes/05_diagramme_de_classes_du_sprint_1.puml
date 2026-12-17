@@ -1,0 +1,59 @@
+@startuml
+hide circle
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor white
+  HeaderBackgroundColor #DCE7F7
+  BorderColor #3A6EA5
+}
+class Utilisateur {
+  - id : int
+  - nom : String
+  - email : String
+  - motDePasse : String
+  - statut : String
+  + seConnecter() : boolean
+  + modifierProfil() : void
+}
+class SuperAdmin {
+  + gererCabinets() : void
+  + suivrePaiements() : void
+}
+class AdminCabinet {
+  + gererMembres() : void
+  + gererIntegrations() : void
+}
+class Praticien {
+  - profession : String
+  - specialite : String
+  - dureeConsultation : int
+  - tempsBattement : int
+  - horaires : String
+  + definirHoraires() : void
+  + validerReponse() : void
+}
+class Patient {
+  - telephone : String
+  - dateNaissance : Date
+  + reserver() : void
+}
+class Cabinet {
+  - id : int
+  - nom : String
+  - type : String
+  - adresse : String
+  - telephone : String
+  - email : String
+  - modeReponse : String
+  - seuilConfiance : float
+  - integrations : String
+  + configurer() : void
+}
+Utilisateur <|-- SuperAdmin
+Utilisateur <|-- AdminCabinet
+Utilisateur <|-- Praticien
+Utilisateur <|-- Patient
+SuperAdmin "1" -- "0..*" Cabinet : administre
+AdminCabinet "0..*" -- "1" Cabinet : gère
+Praticien "1..*" -- "1" Cabinet : emploie
+@enduml

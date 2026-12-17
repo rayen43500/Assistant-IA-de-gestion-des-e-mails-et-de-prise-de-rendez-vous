@@ -1,0 +1,30 @@
+\begin{tikzpicture}[font=\footnotesize]
+  \draw[thick] (3,0.9) rectangle (17.7,-8.2);
+  \node[anchor=north,font=\small\bfseries] at (10.35,0.78) {Sprint 3 - Agenda et réservation};
+  \pic at (1,-2.5) {acteur}; \node[below] at (1,-3.05) {Praticien};
+  \pic at (19.7,-0.8) {acteur}; \node[below] at (19.7,-1.35) {Patient};
+  \pic at (19.7,-3.9) {acteur}; \node[below] at (19.7,-4.45) {Visiteur};
+  \node[duc] (U1) at (6,-0.6) {Consulter l'agenda};
+  \node[duc] (U2) at (6,-1.9) {Définir ses disponibilités};
+  \node[duc] (U3) at (6,-3.2) {Annuler un rendez-vous};
+  \node[duc] (U4) at (6,-4.5) {Créer un rendez-vous};
+  \node[duc] (V2) at (14.2,-0.6) {Consulter son espace patient};
+  \node[duc] (V1) at (14.2,-1.8) {Rechercher un praticien};
+  \node[duc] (V3) at (14.2,-3.0) {Gérer son rendez-vous\\par lien sécurisé};
+  \node[duc] (V4) at (14.2,-4.3) {Consulter les créneaux\\disponibles};
+  \node[duc] (V5) at (14.2,-5.7) {Réserver sans compte};
+  \node[duc] (I1) at (8.6,-7.3) {Calculer les créneaux\\disponibles};
+  \draw (1.35,-2.5) -- (U1.west);
+  \draw (1.35,-2.5) -- (U2.west);
+  \draw (1.35,-2.5) -- (U3.west);
+  \draw (1.35,-2.5) -- (U4.west);
+  \draw (19.35,-0.8) -- (V2.east);
+  \draw (19.35,-3.9) -- (V1.east);
+  \draw (19.35,-3.9) -- (V3.east);
+  \draw (19.35,-3.9) -- (V4.east);
+  \draw (19.35,-3.9) -- (V5.east);
+  \draw[-{Triangle[open,length=3mm,width=3mm]},thick] (19.7,-1.85) -- (19.7,-3.18);
+  \draw[dinc] (U4.south) -- node[dlab]{«include»} (I1.north west);
+  \draw[dinc] (V4.west) -- node[dlab]{«include»} (I1.north);
+  \draw[dinc] (V5.south west) -- node[dlab]{«include»} (I1.east);
+\end{tikzpicture}%

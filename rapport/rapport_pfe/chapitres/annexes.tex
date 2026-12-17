@@ -1,0 +1,171 @@
+%% ==================================================================
+%%  ANNEXES -- détail technique sorti du corps du rapport
+%% ==================================================================
+\appendix
+
+\chapter{Compléments du modèle de données}\label{anx:modele}
+
+Cette annexe détaille les structures imbriquées et les énumérations des collections qui implémentent le diagramme de classes de la figure~\ref{fig:classes-global}.
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}p{9.0cm}|}
+\caption{Structures imbriquées du modèle de données}\label{tab:types-imbriques}\\
+\hline
+\rowcolor{tabhead}\textbf{Type} & \textbf{Utilisé par} & \textbf{Champs} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tabhead}\textbf{Type} & \textbf{Utilisé par} & \textbf{Champs} \\ \hline
+\endhead
+ParametresIA & Clinic & niveau d'autonomie, seuil de confiance (0,85 par défaut), téléphone et adresse d'escalade des urgences \\ \hline
+ConfigIntegrations & Clinic & Google Workspace : identifiant client, secret chiffré, URI de redirection, activation de Gmail et de Calendar ; WhatsApp : numéro, jeton d'accès chiffré, identifiants du compte Meta \\ \hline
+Horaires, Tarif & Clinic & horaires d'ouverture par jour ; nom, prix en dinars et description des prestations \\ \hline
+ReglesReservation & Doctor & réservation en ligne autorisée, réservation sans compte autorisée, confirmation requise, délai minimal de prévenance (2 h), horizon maximal de réservation (60 jours) \\ \hline
+HoraireJour & InternalSchedule & jour, activité, heures de début et de fin, pause éventuelle (12~h~30 -- 14~h par défaut) \\ \hline
+Conge, Pause & InternalSchedule & intitulé, date ou heure de début et de fin, type \\ \hline
+ReglesAgenda & InternalSchedule & activation de la protection contre les doubles réservations, nombre maximal de rendez-vous simultanés, réservation le week-end \\ \hline
+Expediteur, Entites & Email & nom, adresse et téléphone de l'expéditeur ; jour, heure, prestation, mots-clés d'urgence et téléphone extraits \\ \hline
+Creneau & Appointment, EmailDraft, Conversation & date, heure de début et heure de fin \\ \hline
+ContexteReservation & EmailThread & praticien, date, heure, motif, créneaux proposés, rendez-vous en cours, information attendue (praticien ou créneau) \\ \hline
+Coordonnees, Preferences & Appointment, Patient & nom, adresse et téléphone ; canaux de contact acceptés (e-mail, SMS, WhatsApp) \\ \hline
+Fragment & Document & texte du passage, position, vecteur de représentation (réservé à une recherche sémantique ultérieure) \\ \hline
+CarteMasquee & Payment & marque, quatre derniers chiffres, mois et année d'expiration de la carte \\ \hline
+\end{longtable}}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.3cm}|>{\raggedright\arraybackslash}p{11.3cm}|}
+\caption{Énumérations du modèle de données}\label{tab:enumerations}\\
+\hline
+\rowcolor{tabhead}\textbf{Énumération} & \textbf{Valeurs} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tabhead}\textbf{Énumération} & \textbf{Valeurs} \\ \hline
+\endhead
+Role & \texttt{SUPER\_ADMIN}, \texttt{ADMIN}, \texttt{PRATICIEN}, \texttt{PATIENT} \\ \hline
+TypeCabinet & \texttt{MEDICAL}, \texttt{JURIDIQUE} \\ \hline
+NiveauAutonomie & \texttt{HUMAN\_IN\_THE\_LOOP} (par défaut), \texttt{SEMI\_AUTONOMOUS}, \texttt{FULL\_AUTONOMOUS} \\ \hline
+Intention & \texttt{APPOINTMENT}, \texttt{PRICING}, \texttt{EMERGENCY}, \texttt{ADMINISTRATIVE}, \texttt{SPAM}, \texttt{UNCERTAIN}, \texttt{CANCEL}, \texttt{RESCHEDULE} \\ \hline
+StatutEmail & \texttt{RECEIVED}, \texttt{NEEDS\_CLARIFICATION}, \texttt{WAITING\_FOR\_REPLY}, \texttt{PENDING\_VALIDATION}, \texttt{SENT}, \texttt{FAILED}, \texttt{ESCALATED\_EMERGENCY}, \texttt{VALIDATED\_AND\_SENT}, \texttt{MANUAL\_OVERRIDE}, \texttt{DISMISSED} \\ \hline
+DecisionReservation & \texttt{DIRECT\_CONFIRMATION}, \texttt{PROPOSE\_ALTERNATIVES}, \texttt{NEED\_TIME\_PROPOSE\_SLOTS}, \texttt{NEED\_PRACTITIONER}, \texttt{NEEDS\_CLARIFICATION}, \texttt{RESCHEDULED}, \texttt{CANCELLED}, \texttt{EMERGENCY}, \texttt{HUMAN\_REVIEW} \\ \hline
+TypeContact & \texttt{REGISTERED\_PATIENT}, \texttt{EXTERNAL\_CONTACT} \\ \hline
+StatutTraitement & \texttt{RECEIVED}, \texttt{CLASSIFIED}, \texttt{DRAFT\_GENERATED}, \texttt{AWAITING\_APPROVAL}, \texttt{SENT}, \texttt{FAILED}, \texttt{UNRESOLVED\_MAILBOX} \\ \hline
+StatutApprobation & \texttt{PENDING}, \texttt{APPROVED}, \texttt{REJECTED}, \texttt{AUTO\_SENT}, \texttt{EDITED} \\ \hline
+StatutRDV & \texttt{SCHEDULED}, \texttt{CONFIRMED}, \texttt{CANCELLED}, \texttt{RESCHEDULED}, \texttt{COMPLETED}, \texttt{NO\_SHOW}, \texttt{REJECTED} \\ \hline
+SourceRDV & \texttt{EMAIL\_AI}, \texttt{WHATSAPP\_AI}, \texttt{MANUAL\_SECRETARY}, \texttt{MANUAL\_CABINET}, \texttt{PATIENT\_PORTAL}, \texttt{PUBLIC\_GUEST} \\ \hline
+StatutSynchro & \texttt{SYNCED}, \texttt{PENDING}, \texttt{FAILED}, \texttt{DISABLED} \\ \hline
+Fournisseur & \texttt{GOOGLE}, \texttt{OUTLOOK}, \texttt{WHATSAPP} \\ \hline
+StatutConnexion & \texttt{CONNECTED}, \texttt{DISCONNECTED}, \texttt{REVOKED}, \texttt{SYNC\_ERROR}, \texttt{PENDING} \\ \hline
+EtatConversation & \texttt{ACTIVE}, \texttt{WAITING\_PATIENT\_REPLY}, \texttt{SLOT\_PROPOSED}, \texttt{CONFIRMED}, \texttt{CLOSED} \\ \hline
+StatutPraticien, StatutRelation & \texttt{ACTIVE}, \texttt{INACTIVE}, \texttt{ON\_LEAVE} ; \texttt{ACTIVE}, \texttt{ARCHIVED}, \texttt{BLOCKED} \\ \hline
+CategorieDocument & \texttt{TARIFS\_CNAM}, \texttt{PROTOCOLES}, \texttt{ORDONNANCES}, \texttt{CONSENTEMENT}, \texttt{ADMINISTRATIF}, \texttt{TARIFS}, \texttt{HORAIRES}, \texttt{PROCEDURES}, \texttt{PIECES\_REQUISES}, \texttt{SPECIALITES}, \texttt{AUTRE} \\ \hline
+Formule, CycleFacturation & \texttt{STARTER}, \texttt{PRO}, \texttt{ENTERPRISE} ; \texttt{MONTHLY}, \texttt{YEARLY} \\ \hline
+StatutAbonnement & \texttt{TRIALING}, \texttt{ACTIVE}, \texttt{PAST\_DUE}, \texttt{CANCELED} \\ \hline
+StatutPaiement, Prestataire & \texttt{PENDING}, \texttt{SUCCEEDED}, \texttt{FAILED}, \texttt{REFUNDED}, \texttt{CANCELED} ; \texttt{SIMULATION}, \texttt{STRIPE}, \texttt{PAYPAL} \\ \hline
+\end{longtable}}
+
+
+\chapter{Scénarios de test détaillés}\label{anx:tests}
+
+Cette annexe donne le détail des 126 scénarios fonctionnels (campagne du 14 décembre 2026), présentés par sprint, puis des tests unitaires du service d'intelligence artificielle. Leur bilan et l'analyse des écarts figurent au chapitre~6 (tableau~\ref{tab:bilan-tests}).
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.85cm}|>{\raggedright\arraybackslash}p{4.4cm}|>{\raggedright\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}p{3.65cm}|>{\raggedright\arraybackslash}p{1.35cm}|}
+\caption{Scénarios de test du Sprint 1}\label{tab:tests-s1}\\
+\hline
+\rowcolor{tabhead}\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Résultat observé} & \textbf{Statut} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tabhead}\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Résultat observé} & \textbf{Statut} \\ \hline
+\endhead
+\lignesgenerees{tests_s1}
+\end{longtable}}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.85cm}|>{\raggedright\arraybackslash}p{4.4cm}|>{\raggedright\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}p{3.65cm}|>{\raggedright\arraybackslash}p{1.35cm}|}
+\caption{Scénarios de test du Sprint 2}\label{tab:tests-s2}\\
+\hline
+\rowcolor{tabhead}\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Résultat observé} & \textbf{Statut} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tabhead}\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Résultat observé} & \textbf{Statut} \\ \hline
+\endhead
+\lignesgenerees{tests_s2}
+\end{longtable}}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.85cm}|>{\raggedright\arraybackslash}p{4.4cm}|>{\raggedright\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}p{3.65cm}|>{\raggedright\arraybackslash}p{1.35cm}|}
+\caption{Scénarios de test du Sprint 3}\label{tab:tests-s3}\\
+\hline
+\rowcolor{tabhead}\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Résultat observé} & \textbf{Statut} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tabhead}\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Résultat observé} & \textbf{Statut} \\ \hline
+\endhead
+\lignesgenerees{tests_s3}
+\end{longtable}}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.85cm}|>{\raggedright\arraybackslash}p{4.4cm}|>{\raggedright\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}p{3.65cm}|>{\raggedright\arraybackslash}p{1.35cm}|}
+\caption{Scénarios de test du Sprint 4}\label{tab:tests-s4}\\
+\hline
+\rowcolor{tabhead}\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Résultat observé} & \textbf{Statut} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tabhead}\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Résultat observé} & \textbf{Statut} \\ \hline
+\endhead
+\lignesgenerees{tests_s4}
+\end{longtable}}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.85cm}|>{\raggedright\arraybackslash}p{4.4cm}|>{\raggedright\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}p{3.65cm}|>{\raggedright\arraybackslash}p{1.35cm}|}
+\caption{Scénarios de test du Sprint 5}\label{tab:tests-s5}\\
+\hline
+\rowcolor{tabhead}\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Résultat observé} & \textbf{Statut} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tabhead}\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Résultat observé} & \textbf{Statut} \\ \hline
+\endhead
+\lignesgenerees{tests_s5}
+\end{longtable}}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.85cm}|>{\raggedright\arraybackslash}p{4.4cm}|>{\raggedright\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}p{3.65cm}|>{\raggedright\arraybackslash}p{1.35cm}|}
+\caption{Scénarios de test du Sprint 6}\label{tab:tests-s6}\\
+\hline
+\rowcolor{tabhead}\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Résultat observé} & \textbf{Statut} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tabhead}\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Résultat observé} & \textbf{Statut} \\ \hline
+\endhead
+\lignesgenerees{tests_s6}
+\end{longtable}}
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{7.3cm}|>{\raggedright\arraybackslash}p{5.5cm}|>{\raggedright\arraybackslash}p{1.6cm}|}
+\caption{Résultats des tests unitaires du service d'IA (pytest)}\label{tab:pytest}\\
+\hline
+\rowcolor{tabhead}\textbf{Test} & \textbf{Vérification} & \textbf{Statut} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tabhead}\textbf{Test} & \textbf{Vérification} & \textbf{Statut} \\ \hline
+\endhead
+\texttt{test\_prompt\_injection\_detection} & Détection des tentatives d'injection d'instructions. & Réussi \\ \hline
+\texttt{test\_emergency\_classification} & Classement d'une urgence et présence du numéro du SAMU. & Réussi \\ \hline
+\texttt{test\_appointment\_classification} & Classement d'une demande de rendez-vous. & Réussi \\ \hline
+\texttt{test\_pricing\_classification} & Classement de « Quel est le tarif d'une consultation\ldots » en \texttt{PRICING}. & Réussi \\ \hline
+\texttt{test\_administrative\_classification} & Classement d'une demande administrative. & Réussi \\ \hline
+\texttt{test\_spam\_classification} & Classement d'un message publicitaire. & Réussi \\ \hline
+\texttt{test\_entity\_extraction} & Extraction du jour, de l'heure et du numéro « +216 98 123 456 ». & Réussi \\ \hline
+\texttt{test\_rag\_pipeline} & Réponse de la recherche documentaire. & Réussi \\ \hline
+\texttt{test\_evaluation\_metrics\_\allowbreak are\_measured} & Métriques calculées sur les messages étiquetés, sans valeur fixée. & Réussi \\ \hline
+\texttt{test\_vital\_emergencies\_\allowbreak detected} & Détection des signes vitaux de la liste. & Réussi \\ \hline
+\texttt{test\_health\_get\_and\_post} & Point de contrôle de l'état du service. & Réussi \\ \hline
+\texttt{test\_classify\_contract} & Format de la réponse de \texttt{/api/ai/classify}. & Réussi \\ \hline
+\texttt{test\_classify\_emergency\_flag} & Indicateur d'urgence dans la réponse. & Réussi \\ \hline
+\texttt{test\_classify\_rejects\_\allowbreak missing\_fields} & Rejet d'une requête incomplète. & Réussi \\ \hline
+\texttt{test\_prompt\_injection\_\allowbreak is\_neutralised\_via\_api} & Neutralisation d'une injection par l'API. & Réussi \\ \hline
+\texttt{test\_analyze\_email\_contract} & Format de la réponse de \texttt{/analyze-email}. & Réussi \\ \hline
+\texttt{test\_extract\_intent\_\allowbreak and\_generate\_reply} & Extraction de l'intention et génération de la réponse. & Réussi \\ \hline
+\texttt{test\_rag\_and\_metrics\_\allowbreak endpoints} & Points d'accès de recherche documentaire et de métriques. & Réussi \\ \hline
+\texttt{test\_prometheus\_metrics\_\allowbreak endpoint} & Métriques exposées au format Prometheus. & Réussi \\ \hline
+\texttt{test\_unconscious\_patient\_\allowbreak is\_vital\_emergency} & Patient inconscient classé en urgence vitale. & Réussi \\ \hline
+\end{longtable}}

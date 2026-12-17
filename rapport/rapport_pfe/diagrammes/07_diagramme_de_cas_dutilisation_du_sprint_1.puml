@@ -1,0 +1,40 @@
+@startuml
+left to right direction
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor black
+skinparam ArrowColor black
+skinparam usecase {
+  BackgroundColor #F5F5F5
+  BorderColor black
+}
+skinparam rectangle {
+  BackgroundColor white
+  BorderColor black
+}
+
+actor "Praticien" as Praticien
+actor "Super-admin" as SuperAdmin
+
+rectangle "Sprint 1 - Accès multi-cabinet" {
+  usecase "S'inscrire et créer son cabinet" as U4
+  usecase "Accéder aux fonctionnalités\nréservées à son rôle" as U1
+  usecase "S'authentifier" as U2
+  usecase "Consulter son profil" as U3
+  usecase "Superviser la plateforme" as U5
+  usecase "Contrôler le jeton\net le rôle" as I1
+}
+
+
+Praticien -- U4
+Praticien -- U1
+Praticien -- U2
+Praticien -- U3
+SuperAdmin -- U2
+SuperAdmin -- U3
+SuperAdmin -- U5
+
+U1 ..> I1 : <<include>>
+U5 ..> I1 : <<include>>
+@enduml

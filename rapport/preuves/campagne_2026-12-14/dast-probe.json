@@ -1,0 +1,108 @@
+{
+  "date": "2026-12-14T19:53:41.140Z",
+  "base": "http://127.0.0.1:5050",
+  "checks": [
+    {
+      "owasp": "A05",
+      "name": "En-têtes de sécurité HTTP (helmet)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owasp": "A05",
+      "name": "CORS : une origine inconnue n’est pas autorisée",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owasp": "A05",
+      "name": "Route inconnue : pas de pile d’exécution divulguée",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owasp": "A05",
+      "name": "JSON malformé : erreur 400 sans stack trace",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owasp": "A05",
+      "name": "Charge utile volumineuse (> 2 Mo) refusée",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owasp": "A03",
+      "name": "Injection NoSQL ($ne / $gt) à la connexion",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owasp": "A03",
+      "name": "Injection NoSQL dans le jeton de gestion public",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owasp": "A03",
+      "name": "Identifiant MongoDB invalide : pas d’erreur 500",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owasp": "A07",
+      "name": "Routes protégées sans jeton → 401",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owasp": "A02",
+      "name": "Jeton alg=none ou signature falsifiée refusé",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owasp": "A07",
+      "name": "Énumération de comptes : même réponse pour e-mail inconnu et mauvais mot de passe",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owasp": "A01",
+      "name": "Escalade de privilèges à l’inscription impossible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owasp": "A01",
+      "name": "Un praticien ne peut pas accéder à l’administration",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owasp": "A01",
+      "name": "IDOR : un praticien ne peut ni lire ni annuler le RDV d’un confrère",
+      "ok": true,
+      "detail": "RDV 6b20486bdb669e6905678c4e protégé"
+    },
+    {
+      "owasp": "A01",
+      "name": "Routes internes n8n refusées sans clé ou avec une fausse clé",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owasp": "A01",
+      "name": "Annuaire public : aucune donnée personnelle des praticiens (e-mail)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owasp": "A04",
+      "name": "Limiteur de débit actif sur /api (en-têtes RateLimit)",
+      "ok": true,
+      "detail": "limite configurée : 100000"
+    }
+  ]
+}

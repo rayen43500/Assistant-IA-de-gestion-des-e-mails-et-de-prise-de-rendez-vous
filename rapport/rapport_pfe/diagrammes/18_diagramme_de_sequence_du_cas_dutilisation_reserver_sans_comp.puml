@@ -1,0 +1,47 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor black
+skinparam ArrowColor black
+skinparam sequenceMessageAlign center
+hide footbox
+
+actor "Visiteur" as P0
+participant "Portail" as P1
+participant "API (réservation)" as P2
+participant "MongoDB" as P3
+participant "Google Calendar" as P4
+
+P0 -> P1 : choisit un créneau, saisit ses coordonnées
+activate P1
+P1 -> P2 : POST /api/public/bookings
+activate P2
+P2 -> P3 : Appointment.findOne(clé d'idempotence)
+activate P3
+deactivate P3
+alt clé déjà utilisée
+P2 --> P1 : 200 rendez-vous existant
+else nouvelle demande
+P2 -> P3 : Appointment.findOne(conflit)
+activate P3
+deactivate P3
+alt créneau occupé
+P2 --> P1 : 409
+else créneau libre
+P2 -> P3 : créer Patient et DoctorPatient
+activate P3
+deactivate P3
+P2 -> P3 : Appointment.create(CONFIRMED)
+activate P3
+deactivate P3
+P2 ->> P4 : créer l'événement (asynchrone)
+activate P4
+deactivate P4
+P2 --> P1 : 201 jeton de gestion
+deactivate P2
+P1 --> P0 : confirmation + lien
+deactivate P1
+end
+end
+@enduml

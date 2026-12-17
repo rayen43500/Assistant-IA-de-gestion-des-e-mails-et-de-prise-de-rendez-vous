@@ -1,0 +1,31 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor black
+skinparam ArrowColor black
+skinparam activity {
+  BackgroundColor #F5F5F5
+  BorderColor black
+  DiamondBackgroundColor white
+  DiamondBorderColor black
+}
+
+split
+  -[hidden]->
+  :Planificateur
+  (chaque jour à 8 h);
+split again
+  -[hidden]->
+  :Déclenchement manuel;
+end split
+:Requête HTTP
+GET reminders-due;
+:Séparation de la liste
+(un élément par rendez-vous);
+:Requête HTTP
+POST send-reminder;
+:API : rappel envoyé par Gmail,
+rendez-vous marqué;
+stop
+@enduml

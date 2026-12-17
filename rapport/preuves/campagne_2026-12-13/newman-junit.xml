@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="MediLawAI – contrat API" tests="46" time="2.065">
+  <testsuite name="01 Santé et disponibilité / Health check" id="0e13efa7-6b59-4f36-a3a0-7335dfc9e7dc" timestamp="2026-12-13T19:55:10.461Z" tests="4" failures="0" errors="0" time="0.027">
+    <testcase name="HTTP 200" time="0.027" classname="01SanteEtDisponibiliteHealthCheck"/>
+    <testcase name="Réponse JSON" time="0.027" classname="01SanteEtDisponibiliteHealthCheck"/>
+    <testcase name="Temps de réponse &lt; 1000 ms" time="0.027" classname="01SanteEtDisponibiliteHealthCheck"/>
+    <testcase name="Service UP et base connectée" time="0.027" classname="01SanteEtDisponibiliteHealthCheck"/>
+  </testsuite>
+  <testsuite name="01 Santé et disponibilité / En-têtes de sécurité (helmet)" id="476372ee-fc10-44e6-9a34-1128e56b907f" timestamp="2026-12-13T19:55:10.461Z" tests="4" failures="0" errors="0" time="0.004">
+    <testcase name="X-Content-Type-Options nosniff" time="0.004" classname="01SanteEtDisponibiliteEnTetesDeSecuriteHelmet"/>
+    <testcase name="X-Frame-Options présent" time="0.004" classname="01SanteEtDisponibiliteEnTetesDeSecuriteHelmet"/>
+    <testcase name="Strict-Transport-Security présent" time="0.004" classname="01SanteEtDisponibiliteEnTetesDeSecuriteHelmet"/>
+    <testcase name="X-Powered-By masqué" time="0.004" classname="01SanteEtDisponibiliteEnTetesDeSecuriteHelmet"/>
+  </testsuite>
+  <testsuite name="02 Authentification et rôles / Login – mauvais mot de passe → 401" id="9e25475c-571f-4852-be33-6a402586b57a" timestamp="2026-12-13T19:55:10.461Z" tests="2" failures="0" errors="0" time="0.147">
+    <testcase name="HTTP 401" time="0.147" classname="02AuthentificationEtRolesLoginMauvaisMotDePasse401"/>
+    <testcase name="Réponse JSON" time="0.147" classname="02AuthentificationEtRolesLoginMauvaisMotDePasse401"/>
+  </testsuite>
+  <testsuite name="02 Authentification et rôles / Login – champs manquants → 400" id="67e5a1b3-ab57-4444-bb73-2143d91dd3b8" timestamp="2026-12-13T19:55:10.461Z" tests="1" failures="0" errors="0" time="0.005">
+    <testcase name="HTTP 400" time="0.005" classname="02AuthentificationEtRolesLoginChampsManquants400"/>
+  </testsuite>
+  <testsuite name="02 Authentification et rôles / Login – injection NoSQL refusée" id="5d5fec08-f9fb-4829-a3e5-548e0c194d8a" timestamp="2026-12-13T19:55:10.461Z" tests="2" failures="0" errors="0" time="0.003">
+    <testcase name="Pas de connexion par injection" time="0.003" classname="02AuthentificationEtRolesLoginInjectionNoSqlRefusee"/>
+    <testcase name="Pas d’erreur serveur" time="0.003" classname="02AuthentificationEtRolesLoginInjectionNoSqlRefusee"/>
+  </testsuite>
+  <testsuite name="02 Authentification et rôles / Login SUPER_ADMIN" id="6621892b-e1e4-4e6b-8458-0b825b6c945b" timestamp="2026-12-13T19:55:10.461Z" tests="6" failures="0" errors="0" time="0.123">
+    <testcase name="HTTP 200" time="0.123" classname="02AuthentificationEtRolesLoginSuperAdmin"/>
+    <testcase name="Réponse JSON" time="0.123" classname="02AuthentificationEtRolesLoginSuperAdmin"/>
+    <testcase name="Temps de réponse &lt; 1000 ms" time="0.123" classname="02AuthentificationEtRolesLoginSuperAdmin"/>
+    <testcase name="Jeton JWT présent" time="0.123" classname="02AuthentificationEtRolesLoginSuperAdmin"/>
+    <testcase name="Rôle SUPER_ADMIN" time="0.123" classname="02AuthentificationEtRolesLoginSuperAdmin"/>
+    <testcase name="Mot de passe jamais renvoyé" time="0.123" classname="02AuthentificationEtRolesLoginSuperAdmin"/>
+  </testsuite>
+  <testsuite name="02 Authentification et rôles / Login PRATICIEN (Dr Ben Salem)" id="4493df8e-ef41-44be-928b-f6a1aeaa0f77" timestamp="2026-12-13T19:55:10.461Z" tests="6" failures="0" errors="0" time="0.092">
+    <testcase name="HTTP 200" time="0.092" classname="02AuthentificationEtRolesLoginPraticienDrBenSalem"/>
+    <testcase name="Réponse JSON" time="0.092" classname="02AuthentificationEtRolesLoginPraticienDrBenSalem"/>
+    <testcase name="Temps de réponse &lt; 1000 ms" time="0.092" classname="02AuthentificationEtRolesLoginPraticienDrBenSalem"/>
+    <testcase name="Jeton JWT présent" time="0.092" classname="02AuthentificationEtRolesLoginPraticienDrBenSalem"/>
+    <testcase name="Rôle PRATICIEN" time="0.092" classname="02AuthentificationEtRolesLoginPraticienDrBenSalem"/>
+    <testcase name="Mot de passe jamais renvoyé" time="0.092" classname="02AuthentificationEtRolesLoginPraticienDrBenSalem"/>
+  </testsuite>
+  <testsuite name="02 Authentification et rôles / Login PRATICIEN (Dr Nadia)" id="0a366906-5cac-4d92-9c97-71731c8c9507" timestamp="2026-12-13T19:55:10.461Z" tests="6" failures="0" errors="0" time="0.094">
+    <testcase name="HTTP 200" time="0.094" classname="02AuthentificationEtRolesLoginPraticienDrNadia"/>
+    <testcase name="Réponse JSON" time="0.094" classname="02AuthentificationEtRolesLoginPraticienDrNadia"/>
+    <testcase name="Temps de réponse &lt; 1000 ms" time="0.094" classname="02AuthentificationEtRolesLoginPraticienDrNadia"/>
+    <testcase name="Jeton JWT présent" time="0.094" classname="02AuthentificationEtRolesLoginPraticienDrNadia"/>
+    <testcase name="Rôle PRATICIEN" time="0.094" classname="02AuthentificationEtRolesLoginPraticienDrNadia"/>
+    <testcase name="Mot de passe jamais renvoyé" time="0.094" classname="02AuthentificationEtRolesLoginPraticienDrNadia"/>
+  </testsuite>
+  <testsuite name="02 Authentification et rôles / Inscription – rôle SUPER_ADMIN demandé → créé PRATICIEN (pas d’escalade)" id="7e9bffda-8851-49a9-8628-6489179ffbb2" timestamp="2026-12-13T19:55:10.461Z" tests="2" failures="0" errors="0" time="0.116">
+    <testcase name="HTTP 201" time="0.116" classname="02AuthentificationEtRolesInscriptionRoleSuperAdminDemandeCreePraticienPasDescalade"/>
+    <testcase name="Rôle forcé à PRATICIEN" time="0.116" classname="02AuthentificationEtRolesInscriptionRoleSuperAdminDemandeCreePraticienPasDescalade"/>
+  </testsuite>
+  <testsuite name="02 Authentification et rôles / Inscription – e-mail déjà utilisé → 400 (RM-06 unicité)" id="12944cd3-f3ba-474d-9094-bf6854e7ec75" timestamp="2026-12-13T19:55:10.461Z" tests="1" failures="0" errors="0" time="0.018">
+    <testcase name="HTTP 400" time="0.018" classname="02AuthentificationEtRolesInscriptionEMailDejaUtilise400Rm06Unicite"/>
+  </testsuite>
+  <testsuite name="02 Authentification et rôles / Inscription – mot de passe &lt; 8 caractères → 400" id="dfed880f-c2ed-4a0e-a46f-2944293a9288" timestamp="2026-12-13T19:55:10.461Z" tests="1" failures="0" errors="0" time="0.002">
+    <testcase name="HTTP 400" time="0.002" classname="02AuthentificationEtRolesInscriptionMotDePasseLt8Caracteres400"/>
+  </testsuite>
+  <testsuite name="02 Authentification et rôles / Inscription PATIENT → 201" id="7bd4bece-4390-410d-a3a8-22c194a94c48" timestamp="2026-12-13T19:55:10.461Z" tests="2" failures="0" errors="0" time="0.143">
+    <testcase name="HTTP 201" time="0.143" classname="02AuthentificationEtRolesInscriptionPatient201"/>
+    <testcase name="Rôle PATIENT" time="0.143" classname="02AuthentificationEtRolesInscriptionPatient201"/>
+  </testsuite>
+  <testsuite name="02 Authentification et rôles / Login PATIENT" id="0fcfbc45-f4bb-462e-a561-52164d6316b5" timestamp="2026-12-13T19:55:10.461Z" tests="6" failures="0" errors="0" time="0.093">
+    <testcase name="HTTP 200" time="0.093" classname="02AuthentificationEtRolesLoginPatient"/>
+    <testcase name="Réponse JSON" time="0.093" classname="02AuthentificationEtRolesLoginPatient"/>
+    <testcase name="Temps de réponse &lt; 1000 ms" time="0.093" classname="02AuthentificationEtRolesLoginPatient"/>
+    <testcase name="Jeton JWT présent" time="0.093" classname="02AuthentificationEtRolesLoginPatient"/>
+    <testcase name="Rôle PATIENT" time="0.093" classname="02AuthentificationEtRolesLoginPatient"/>
+    <testcase name="Mot de passe jamais renvoyé" time="0.093" classname="02AuthentificationEtRolesLoginPatient"/>
+  </testsuite>
+  <testsuite name="02 Authentification et rôles / /me sans jeton → 401" id="48030ddb-59f0-406b-a19c-34ad21265902" timestamp="2026-12-13T19:55:10.461Z" tests="1" failures="0" errors="0" time="0.003">
+    <testcase name="HTTP 401" time="0.003" classname="02AuthentificationEtRolesMeSansJeton401"/>
+  </testsuite>
+  <testsuite name="02 Authentification et rôles / /me avec jeton falsifié → 401" id="4aab07de-e0a5-4287-a268-4186bba6ebca" timestamp="2026-12-13T19:55:10.461Z" tests="1" failures="0" errors="0" time="0.005">
+    <testcase name="HTTP 401" time="0.005" classname="02AuthentificationEtRolesMeAvecJetonFalsifie401"/>
+  </testsuite>
+  <testsuite name="02 Authentification et rôles / /me avec jeton valide → profil" id="24175a09-95e4-4dc4-90a4-b88bb5eed674" timestamp="2026-12-13T19:55:10.461Z" tests="2" failures="0" errors="0" time="0.012">
+    <testcase name="HTTP 200" time="0.012" classname="02AuthentificationEtRolesMeAvecJetonValideProfil"/>
+    <testcase name="Profil sans mot de passe" time="0.012" classname="02AuthentificationEtRolesMeAvecJetonValideProfil"/>
+  </testsuite>
+  <testsuite name="03 Contrôle d’accès (RBAC) / Praticien → /api/admin/overview interdit (403)" id="4440d68d-7477-4410-8362-8abde5a4cf22" timestamp="2026-12-13T19:55:10.461Z" tests="1" failures="0" errors="0" time="0.005">
+    <testcase name="HTTP 403" time="0.005" classname="03ControleDaccesRbacPraticienApiAdminOverviewInterdit403"/>
+  </testsuite>
+  <testsuite name="03 Contrôle d’accès (RBAC) / Patient → /api/contacts interdit (403)" id="bee0a9f6-a194-43df-80cd-a6ac11997f10" timestamp="2026-12-13T19:55:10.461Z" tests="1" failures="0" errors="0" time="0.006">
+    <testcase name="HTTP 403" time="0.006" classname="03ControleDaccesRbacPatientApiContactsInterdit403"/>
+  </testsuite>
+  <testsuite name="03 Contrôle d’accès (RBAC) / Patient → ne voit aucun RDV du cabinet" id="65fedb65-72ef-4cdd-802f-b0f65053bafd" timestamp="2026-12-13T19:55:10.461Z" tests="2" failures="0" errors="0" time="0.027">
+    <testcase name="HTTP 200" time="0.027" classname="03ControleDaccesRbacPatientNeVoitAucunRdvDuCabinet"/>
+    <testcase name="Aucun RDV d’un autre patient" time="0.027" classname="03ControleDaccesRbacPatientNeVoitAucunRdvDuCabinet"/>
+  </testsuite>
+  <testsuite name="03 Contrôle d’accès (RBAC) / Admin → tableau de bord global (indicateurs agrégés)" id="83aae006-4211-45d7-b883-8bbac2c07440" timestamp="2026-12-13T19:55:10.461Z" tests="4" failures="0" errors="0" time="0.033">
+    <testcase name="HTTP 200" time="0.033" classname="03ControleDaccesRbacAdminTableauDeBordGlobalIndicateursAgreges"/>
+    <testcase name="Réponse JSON" time="0.033" classname="03ControleDaccesRbacAdminTableauDeBordGlobalIndicateursAgreges"/>
+    <testcase name="Temps de réponse &lt; 1000 ms" time="0.033" classname="03ControleDaccesRbacAdminTableauDeBordGlobalIndicateursAgreges"/>
+    <testcase name="Indicateurs présents" time="0.033" classname="03ControleDaccesRbacAdminTableauDeBordGlobalIndicateursAgreges"/>
+  </testsuite>
+  <testsuite name="03 Contrôle d’accès (RBAC) / Route interne sans clé → refusée" id="9b1c6002-a2d1-4f49-b320-173a88367a4f" timestamp="2026-12-13T19:55:10.461Z" tests="1" failures="0" errors="0" time="0.002">
+    <testcase name="HTTP ∈ [401,403]" time="0.002" classname="03ControleDaccesRbacRouteInterneSansCleRefusee"/>
+  </testsuite>
+  <testsuite name="03 Contrôle d’accès (RBAC) / Route interne avec clé n8n → 200" id="c108dc93-0e5c-40bf-8778-668205f35043" timestamp="2026-12-13T19:55:10.461Z" tests="1" failures="0" errors="0" time="0.006">
+    <testcase name="HTTP 200" time="0.006" classname="03ControleDaccesRbacRouteInterneAvecCleN8N200"/>
+  </testsuite>
+  <testsuite name="04 Réservation publique et workflow / Liste publique des praticiens (sans e-mails exposés)" id="27ad5199-061c-4bbf-a34b-22736f3fdca8" timestamp="2026-12-13T19:55:10.461Z" tests="5" failures="0" errors="0" time="0.010">
+    <testcase name="HTTP 200" time="0.010" classname="04ReservationPubliqueEtWorkflowListePubliqueDesPraticiensSansEMailsExposes"/>
+    <testcase name="Réponse JSON" time="0.010" classname="04ReservationPubliqueEtWorkflowListePubliqueDesPraticiensSansEMailsExposes"/>
+    <testcase name="Temps de réponse &lt; 1000 ms" time="0.010" classname="04ReservationPubliqueEtWorkflowListePubliqueDesPraticiensSansEMailsExposes"/>
+    <testcase name="Au moins un praticien" time="0.010" classname="04ReservationPubliqueEtWorkflowListePubliqueDesPraticiensSansEMailsExposes"/>
+    <testcase name="Aucune adresse e-mail professionnelle exposée" time="0.010" classname="04ReservationPubliqueEtWorkflowListePubliqueDesPraticiensSansEMailsExposes"/>
+  </testsuite>
+  <testsuite name="04 Réservation publique et workflow / Disponibilités du praticien (date ouvrée)" id="07a69b21-f1c6-4879-9f4e-e903868b4f15" timestamp="2026-12-13T19:55:10.461Z" tests="5" failures="0" errors="0" time="0.668">
+    <testcase name="HTTP 200" time="0.668" classname="04ReservationPubliqueEtWorkflowDisponibilitesDuPraticienDateOuvree"/>
+    <testcase name="Temps de réponse &lt; 1000 ms" time="0.668" classname="04ReservationPubliqueEtWorkflowDisponibilitesDuPraticienDateOuvree"/>
+    <testcase name="Créneaux calculés" time="0.668" classname="04ReservationPubliqueEtWorkflowDisponibilitesDuPraticienDateOuvree"/>
+    <testcase name="Créneaux libres disponibles" time="0.668" classname="04ReservationPubliqueEtWorkflowDisponibilitesDuPraticienDateOuvree"/>
+    <testcase name="Pause déjeuner jamais proposée" time="0.668" classname="04ReservationPubliqueEtWorkflowDisponibilitesDuPraticienDateOuvree"/>
+  </testsuite>
+  <testsuite name="04 Réservation publique et workflow / Réservation – champs manquants → 400" id="e24ce947-168c-43c3-97bd-6305aa0bd7d3" timestamp="2026-12-13T19:55:10.461Z" tests="1" failures="0" errors="0" time="0.002">
+    <testcase name="HTTP 400" time="0.002" classname="04ReservationPubliqueEtWorkflowReservationChampsManquants400"/>
+  </testsuite>
+  <testsuite name="04 Réservation publique et workflow / Réservation – date invalide → 400" id="80b55bd8-e9fa-490f-a17c-fe40309a5417" timestamp="2026-12-13T19:55:10.461Z" tests="1" failures="0" errors="0" time="0.006">
+    <testcase name="HTTP 400" time="0.006" classname="04ReservationPubliqueEtWorkflowReservationDateInvalide400"/>
+  </testsuite>
+  <testsuite name="04 Réservation publique et workflow / Réservation – dimanche (cabinet fermé) → 409 (RM-02)" id="3d09869f-25dc-4348-bb9c-79c22d507b76" timestamp="2026-12-13T19:55:10.461Z" tests="1" failures="0" errors="0" time="0.013">
+    <testcase name="HTTP 409" time="0.013" classname="04ReservationPubliqueEtWorkflowReservationDimancheCabinetFerme409Rm02"/>
+  </testsuite>
+  <testsuite name="04 Réservation publique et workflow / Réservation valide → 201 + jeton de gestion" id="9720ae40-f492-4759-8d31-7598178a4ec5" timestamp="2026-12-13T19:55:10.461Z" tests="3" failures="0" errors="0" time="0.025">
+    <testcase name="HTTP 201" time="0.025" classname="04ReservationPubliqueEtWorkflowReservationValide201JetonDeGestion"/>
+    <testcase name="Temps de réponse &lt; 1000 ms" time="0.025" classname="04ReservationPubliqueEtWorkflowReservationValide201JetonDeGestion"/>
+    <testcase name="Jeton de gestion 64 hex" time="0.025" classname="04ReservationPubliqueEtWorkflowReservationValide201JetonDeGestion"/>
+  </testsuite>
+  <testsuite name="04 Réservation publique et workflow / Double réservation du même créneau → 409 (RM-01)" id="8cb6ad77-a505-464e-ac51-1e389bfa7bdf" timestamp="2026-12-13T19:55:10.461Z" tests="2" failures="0" errors="0" time="0.015">
+    <testcase name="HTTP 409" time="0.015" classname="04ReservationPubliqueEtWorkflowDoubleReservationDuMemeCreneau409Rm01"/>
+    <testcase name="Signalé comme conflit" time="0.015" classname="04ReservationPubliqueEtWorkflowDoubleReservationDuMemeCreneau409Rm01"/>
+  </testsuite>
+  <testsuite name="04 Réservation publique et workflow / Consultation par jeton → CONFIRMED" id="1014d5bb-2f18-4ae1-80ee-5bedc2f4d7fc" timestamp="2026-12-13T19:55:10.461Z" tests="2" failures="0" errors="0" time="0.012">
+    <testcase name="HTTP 200" time="0.012" classname="04ReservationPubliqueEtWorkflowConsultationParJetonConfirmed"/>
+    <testcase name="Statut CONFIRMED annulable" time="0.012" classname="04ReservationPubliqueEtWorkflowConsultationParJetonConfirmed"/>
+  </testsuite>
+  <testsuite name="04 Réservation publique et workflow / Jeton inconnu → 404" id="3a734f33-f928-4f06-9469-6c67f15a8f11" timestamp="2026-12-13T19:55:10.461Z" tests="1" failures="0" errors="0" time="0.006">
+    <testcase name="HTTP 404" time="0.006" classname="04ReservationPubliqueEtWorkflowJetonInconnu404"/>
+  </testsuite>
+  <testsuite name="04 Réservation publique et workflow / Annulation par le patient (jeton) → 200" id="f5c2b9a3-7bb2-4556-895c-7defb759c400" timestamp="2026-12-13T19:55:10.461Z" tests="1" failures="0" errors="0" time="0.008">
+    <testcase name="HTTP 200" time="0.008" classname="04ReservationPubliqueEtWorkflowAnnulationParLePatientJeton200"/>
+  </testsuite>
+  <testsuite name="04 Réservation publique et workflow / Après annulation → CANCELLED, plus annulable" id="21b5a77c-a2cc-498a-ab4f-edfab0957779" timestamp="2026-12-13T19:55:10.461Z" tests="2" failures="0" errors="0" time="0.009">
+    <testcase name="HTTP 200" time="0.009" classname="04ReservationPubliqueEtWorkflowApresAnnulationCancelledPlusAnnulable"/>
+    <testcase name="Statut terminal" time="0.009" classname="04ReservationPubliqueEtWorkflowApresAnnulationCancelledPlusAnnulable"/>
+  </testsuite>
+  <testsuite name="04 Réservation publique et workflow / Créneau libéré → de nouveau réservable" id="b11c08e0-a2d6-497c-9c8c-4b6dea5a4ed9" timestamp="2026-12-13T19:55:10.461Z" tests="1" failures="0" errors="0" time="0.032">
+    <testcase name="HTTP 201" time="0.032" classname="04ReservationPubliqueEtWorkflowCreneauLibereDeNouveauReservable"/>
+  </testsuite>
+  <testsuite name="05 Gestion interne (praticien) / Praticien crée un RDV dans son agenda → 201" id="8bf5780d-90fb-4a86-8192-76925c2bb4c2" timestamp="2026-12-13T19:55:10.461Z" tests="1" failures="0" errors="0" time="0.083">
+    <testcase name="HTTP 201" time="0.083" classname="05GestionInternePraticienPraticienCreeUnRdvDansSonAgenda201"/>
+  </testsuite>
+  <testsuite name="05 Gestion interne (praticien) / Le RDV apparaît dans l’agenda du praticien" id="203a28e0-1c18-41fd-b0c2-68a477573f8a" timestamp="2026-12-13T19:55:10.461Z" tests="2" failures="0" errors="0" time="0.010">
+    <testcase name="HTTP 200" time="0.010" classname="05GestionInternePraticienLeRdvApparaitDansLagendaDuPraticien"/>
+    <testcase name="RDV présent" time="0.010" classname="05GestionInternePraticienLeRdvApparaitDansLagendaDuPraticien"/>
+  </testsuite>
+  <testsuite name="05 Gestion interne (praticien) / Il n’apparaît pas chez un autre praticien (RM-04)" id="03318a31-181b-4484-a218-7e8c521dd12b" timestamp="2026-12-13T19:55:10.461Z" tests="2" failures="0" errors="0" time="0.009">
+    <testcase name="HTTP 200" time="0.009" classname="05GestionInternePraticienIlNapparaitPasChezUnAutrePraticienRm04"/>
+    <testcase name="RDV absent" time="0.009" classname="05GestionInternePraticienIlNapparaitPasChezUnAutrePraticienRm04"/>
+  </testsuite>
+  <testsuite name="05 Gestion interne (praticien) / Clôturer un RDV futur → 409 (RM-03)" id="272aeccf-d386-4aeb-8563-7ac9fedfa2f3" timestamp="2026-12-13T19:55:10.461Z" tests="2" failures="0" errors="0" time="0.010">
+    <testcase name="HTTP 409" time="0.010" classname="05GestionInternePraticienCloturerUnRdvFutur409Rm03"/>
+    <testcase name="Code NOT_YET_STARTED" time="0.010" classname="05GestionInternePraticienCloturerUnRdvFutur409Rm03"/>
+  </testsuite>
+  <testsuite name="05 Gestion interne (praticien) / Statut cible invalide → 400" id="2474ba36-4224-4d66-97de-c4664e42d209" timestamp="2026-12-13T19:55:10.461Z" tests="1" failures="0" errors="0" time="0.005">
+    <testcase name="HTTP 400" time="0.005" classname="05GestionInternePraticienStatutCibleInvalide400"/>
+  </testsuite>
+  <testsuite name="05 Gestion interne (praticien) / Un autre praticien ne peut pas l’annuler (cloisonnement) → 404" id="c95efa4c-6aa9-4c5a-95a0-60d6e6fa16bb" timestamp="2026-12-13T19:55:10.461Z" tests="1" failures="0" errors="0" time="0.009">
+    <testcase name="HTTP ∈ [403,404]" time="0.009" classname="05GestionInternePraticienUnAutrePraticienNePeutPasLannulerCloisonnement404"/>
+  </testsuite>
+  <testsuite name="05 Gestion interne (praticien) / Le praticien l’annule → 200" id="dece7426-50fe-448e-aba5-46e56c1d1d60" timestamp="2026-12-13T19:55:10.461Z" tests="1" failures="0" errors="0" time="0.033">
+    <testcase name="HTTP 200" time="0.033" classname="05GestionInternePraticienLePraticienLannule200"/>
+  </testsuite>
+  <testsuite name="05 Gestion interne (praticien) / Annuler un RDV déjà annulé → 409 (transition interdite)" id="ed1f95b7-b7fd-4479-ab5f-5362d8025ca4" timestamp="2026-12-13T19:55:10.461Z" tests="1" failures="0" errors="0" time="0.009">
+    <testcase name="HTTP 409" time="0.009" classname="05GestionInternePraticienAnnulerUnRdvDejaAnnule409TransitionInterdite"/>
+  </testsuite>
+  <testsuite name="05 Gestion interne (praticien) / Recherche / liste des patients du praticien" id="15b0628a-4a62-4403-be08-6098a83745f0" timestamp="2026-12-13T19:55:10.461Z" tests="3" failures="0" errors="0" time="0.058">
+    <testcase name="HTTP 200" time="0.058" classname="05GestionInternePraticienRechercheListeDesPatientsDuPraticien"/>
+    <testcase name="Temps de réponse &lt; 1000 ms" time="0.058" classname="05GestionInternePraticienRechercheListeDesPatientsDuPraticien"/>
+    <testcase name="Liste" time="0.058" classname="05GestionInternePraticienRechercheListeDesPatientsDuPraticien"/>
+  </testsuite>
+  <testsuite name="05 Gestion interne (praticien) / Création de fiche patient → 201" id="b7c04ee4-c0a4-46bf-834f-06359e374daa" timestamp="2026-12-13T19:55:10.461Z" tests="1" failures="0" errors="0" time="0.033">
+    <testcase name="HTTP 201" time="0.033" classname="05GestionInternePraticienCreationDeFichePatient201"/>
+  </testsuite>
+  <testsuite name="05 Gestion interne (praticien) / Statistiques e-mails" id="2bc3ff97-2e82-427f-ad03-0c97709a6916" timestamp="2026-12-13T19:55:10.461Z" tests="2" failures="0" errors="0" time="0.024">
+    <testcase name="HTTP 200" time="0.024" classname="05GestionInternePraticienStatistiquesEMails"/>
+    <testcase name="Temps de réponse &lt; 1000 ms" time="0.024" classname="05GestionInternePraticienStatistiquesEMails"/>
+  </testsuite>
+  <testsuite name="05 Gestion interne (praticien) / Journal d’audit (admin) – contient l’annulation" id="1f4fb9de-b3b9-4473-a50b-4c3bb4694d92" timestamp="2026-12-13T19:55:10.461Z" tests="2" failures="0" errors="0" time="0.010">
+    <testcase name="HTTP 200" time="0.010" classname="05GestionInternePraticienJournalDauditAdminContientLannulation"/>
+    <testcase name="Action APPOINTMENT_CANCELLED_SLOT_FREED tracée" time="0.010" classname="05GestionInternePraticienJournalDauditAdminContientLannulation"/>
+  </testsuite>
+</testsuites>

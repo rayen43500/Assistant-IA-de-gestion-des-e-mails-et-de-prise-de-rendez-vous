@@ -1,0 +1,38 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor black
+skinparam ArrowColor black
+skinparam activity {
+  BackgroundColor #F5F5F5
+  BorderColor black
+  DiamondBackgroundColor white
+  DiamondBorderColor black
+}
+
+start
+:**E-mail**
+du patient ou du client;
+#DFE9F6:**Réception**
+Gmail ou workflow n8n;
+#EDE4F2:**Analyse**
+intention, score, informations;
+switch (Décision\n(praticien, agenda))
+case ([urgence vitale])
+  #F8E1E4:**Urgence**
+  escalade, alerte et consigne d'appel;
+  stop
+case ([créneau libre])
+  #E2EDE3:**Rendez-vous**
+  enregistré, sans double réservation;
+case ([ambiguë])
+  #FAECDD:**Précision**
+  question ou créneaux proposés;
+endswitch
+#DBECEF:**Réponse**
+validation humaine ou envoi automatique;
+#DFE9F6:**Suivi**
+rappel la veille, agenda synchronisé;
+stop
+@enduml

@@ -77,7 +77,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     if (res.success) {
       showToast({
         title: 'Connexion réussie !',
-        message: 'Bienvenue dans votre espace sécurisé MediLawAI.',
+        message: 'Bienvenue dans votre espace sécurisé SecrétaireDalenda.',
         type: 'success'
       });
       onSuccess();
@@ -131,6 +131,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <X className="w-5 h-5" />
           </button>
 
+          <div className="flex items-center gap-2 mb-3">
+            <img src="/logo-icon.png" alt="" className="w-8 h-8 object-contain" />
+            <span className="text-sm font-black tracking-tight">Secrétaire<span className="text-[#4EAFA1]">Dalenda</span></span>
+          </div>
           <h2 className="text-xl font-black tracking-tight">
             {mode === 'LOGIN' ? 'Connexion Espace Professionnel' : 'Créer un Compte Cabinet'}
           </h2>

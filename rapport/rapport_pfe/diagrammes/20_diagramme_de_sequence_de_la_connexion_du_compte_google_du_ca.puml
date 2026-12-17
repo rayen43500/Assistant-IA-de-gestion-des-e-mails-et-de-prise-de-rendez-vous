@@ -1,0 +1,42 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor black
+skinparam ArrowColor black
+skinparam sequenceMessageAlign center
+hide footbox
+
+actor "Super-admin" as P0
+participant "Interface" as P1
+participant "API (intégrations)" as P2
+participant "Google OAuth" as P3
+participant "MongoDB" as P4
+
+P0 -> P1 : connecte le compte Google
+activate P1
+P1 -> P2 : GET /api/integrations/google/connect
+activate P2
+P2 -> P2 : générer et mémoriser state
+P2 --> P1 : URL d'autorisation
+deactivate P2
+P1 -> P3 : redirection vers Google
+activate P3
+P3 --> P1 : consentement
+P3 -> P2 : GET /google/callback (code, state)
+activate P2
+deactivate P3
+P2 -> P2 : vérifier state
+P2 -> P3 : échanger le code
+activate P3
+P3 --> P2 : jetons
+deactivate P3
+P2 -> P2 : chiffrer les jetons (AES-256-GCM)
+P2 -> P4 : Integration (CONNECTED)
+activate P4
+deactivate P4
+P2 --> P1 : intégration connectée
+deactivate P2
+P1 --> P0 : intégration connectée
+deactivate P1
+@enduml

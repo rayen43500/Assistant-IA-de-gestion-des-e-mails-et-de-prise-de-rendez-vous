@@ -1,0 +1,18 @@
+\begin{tikzpicture}[font=\footnotesize,x=1.13cm]
+
+  \node[dini] (i1) at (-2.3,0.95) {}; \node[dini] (i2) at (-2.3,-0.95) {};
+  \node[dboite] (w) at (0,0.95) {Webhook\\ingest-email};
+  \node[dboite] (m) at (0,-0.95) {Déclenchement\\manuel (test)};
+  \node[dfus] (g) at (2.7,0) {};
+  \node[dboite] (n) at (5.2,0) {Normalisation\\de l'e-mail};
+  \node[dboite,text width=4cm] (p) at (9.6,0) {Requête HTTP\\POST /api/emails/ingest\\(clé interne)};
+  \node[ddec] (d) at (13.8,0) {Urgence\\vitale ?};
+  \node[dboite] (e) at (17.8,0) {Déclencher l'escalade};
+  \node[dfus] (h) at (13.8,-2) {};
+  \node[dboite] (r) at (9.6,-2) {Résultat\\(décision, réponse)};
+  \node[dfin] (f) at (6.8,-2) {};
+  \draw[dfl] (i1) -- (w); \draw[dfl] (i2) -- (m); \draw[dfl] (w.east) -| (g); \draw[dfl] (m.east) -| (g);
+  \draw[dfl] (g) -- (n); \draw[dfl] (n) -- (p); \draw[dfl] (p) -- (d);
+  \draw[dfl] (d) -- node[dlab,above,yshift=1pt]{[oui]} (e); \draw[dfl] (d) -- node[dlab]{[non]} (h);
+  \draw[dfl] (e) |- (h); \draw[dfl] (h) -- (r); \draw[dfl] (r) -- (f);
+\end{tikzpicture}%

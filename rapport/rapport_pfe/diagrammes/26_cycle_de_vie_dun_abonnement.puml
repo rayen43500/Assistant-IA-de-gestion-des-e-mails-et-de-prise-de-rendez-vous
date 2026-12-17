@@ -1,0 +1,26 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor black
+skinparam ArrowColor black
+hide empty description
+skinparam state {
+  BackgroundColor #F5F5F5
+  BorderColor black
+}
+
+state "TRIALING\n(essai)" as TRIALING
+state "ACTIVE\n(actif)" as ACTIVE
+state "PAST_DUE\n(impayé)" as PAST_DUE
+state "CANCELED\n(résilié)" as CANCELED
+
+[*] --> TRIALING : souscription
+TRIALING --> ACTIVE : paiement réussi
+TRIALING --> PAST_DUE : fin de l'essai
+ACTIVE --> PAST_DUE : fin de période\nsans paiement
+PAST_DUE --> ACTIVE : paiement réussi
+ACTIVE --> CANCELED : résiliation
+PAST_DUE --> CANCELED : résiliation
+CANCELED --> PAST_DUE : réactivation
+@enduml

@@ -1,0 +1,28 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor black
+skinparam ArrowColor black
+skinparam activity {
+  BackgroundColor #F5F5F5
+  BorderColor black
+  BarColor black
+  StartColor black
+  EndColor black
+}
+
+(*) --> "Envoi ou demande de fusion" as Push
+Push --> ===F1===
+===F1=== --> "unit\nNode.js 22 + MongoDB 7\n(tests unitaires, intégration, fiabilité)" as Unit
+===F1=== --> "static\npytest, ESLint, jscpd,\nnpm audit, pip-audit, Bandit" as Static
+===F1=== --> "trivy\ndépendances, secrets, configuration" as Trivy
+Unit --> ===F2===
+===F2=== --> "runtime\n(Newman, Playwright,\nautocannon, DAST, ZAP)" as Runtime
+===F2=== --> ===J1===
+Static --> ===J1===
+===J1=== --> "portability\n(build, démarrage de la pile, /health)" as Portability
+Runtime --> (*)
+Portability --> (*)
+Trivy --> (*)
+@enduml

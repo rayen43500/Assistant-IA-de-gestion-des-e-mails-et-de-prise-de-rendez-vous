@@ -1,0 +1,46 @@
+@startuml
+left to right direction
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor black
+skinparam ArrowColor black
+skinparam usecase {
+  BackgroundColor #F5F5F5
+  BorderColor black
+}
+skinparam rectangle {
+  BackgroundColor white
+  BorderColor black
+}
+
+actor "Praticien" as Praticien
+
+rectangle "Sprint 2 - Traitement des e-mails" {
+  usecase "Rechercher et filtrer\nles e-mails" as U1
+  usecase "Consulter les statistiques" as U2
+  usecase "Consulter les e-mails analysés" as U3
+  usecase "Approuver ou modifier\nun brouillon" as U4
+  usecase "Proposer des créneaux libres" as R1
+  usecase "Router un e-mail reçu\nvers son praticien" as R2
+  usecase "Analyser et classer l'e-mail" as R3
+  usecase "Transmettre un e-mail reçu" as R4
+  usecase "S'authentifier" as R5
+}
+
+rectangle "Google Gmail" as Gmail <<système>>
+rectangle "n8n" as N8N <<système>>
+
+Praticien -- U1
+Praticien -- U2
+Praticien -- U3
+Praticien -- U4
+R4 -- N8N
+R2 -- Gmail
+
+R2 ..> R3 : <<include>>
+R2 ..> R1 : <<include>>
+R4 ..> R3 : <<include>>
+U3 ..> R5 : <<include>>
+U4 ..> R5 : <<include>>
+@enduml

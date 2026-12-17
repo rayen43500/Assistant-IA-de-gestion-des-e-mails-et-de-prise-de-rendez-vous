@@ -1,0 +1,39 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor black
+skinparam ArrowColor black
+skinparam componentStyle rectangle
+skinparam rectangle {
+  BorderColor #55606E
+}
+
+rectangle "**Navigateur**\n(praticiens, admins)" as NavPro #ECEEF0
+rectangle "**Navigateur**\n(patients)" as NavPat #ECEEF0
+rectangle "**API Google**\n(OAuth, Gmail, Calendar)" as Google #ECEEF0
+rectangle "**Paiement**\n(Stripe, PayPal, mode test)" as Pay #ECEEF0
+rectangle "**Sources**\nd'e-mails externes" as Sources #ECEEF0
+
+rectangle "Docker Compose - réseau cabinet_network" #F3F7FC {
+  component "**Frontend**\nReact, Vite, servi par Nginx\n(port 5173)" as Front #DFE9F6
+  component "**Backend**\nNode.js, Express, API REST\n(port 5000)" as Back #E2EDE3
+  component "**n8n**\nmoteur de workflows\n(port 5678)" as N8N #FAECDD
+  component "**Service IA**\nPython, FastAPI\n(port 8000)" as IA #EDE4F2
+  database "**MongoDB 7**\n(port 27017)" as Mongo #DBECEF
+  component "**Prometheus**\ncollecte des métriques\n(port 9090)" as Prom #F5E2E2
+  component "**Grafana**\nvisualisation\n(port 3000)" as Graf #F5E2E2
+}
+
+NavPro -[#1D5FBF]-> Front : HTTP
+NavPat -[#1D5FBF]-> Front : HTTP
+Front -[#1D5FBF]-> Back : REST / JSON + JWT
+Back -[#7B3FA0]-> IA : REST / JSON
+Back -[#00798C]-> Mongo : Mongoose
+Back <-[#2E7D32]-> Google : OAuth, e-mails, agenda
+Back <-[#2E7D32]-> Pay : paiement, vérification
+N8N <-[#D9730D]-> Back : REST / JSON, webhooks
+Sources -[#D9730D]-> N8N : webhook ingest-email
+Prom -[#B83232]-> Back : GET /metrics
+Graf -[#B83232]-> Prom : requêtes
+@enduml

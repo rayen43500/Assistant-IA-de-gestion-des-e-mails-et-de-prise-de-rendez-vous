@@ -86,13 +86,11 @@ export const SuperAdminSidebar: React.FC<SuperAdminSidebarProps> = ({
           {/* Brand header */}
           <div className="h-18 px-5 border-b border-[#E8EDF4] flex items-center justify-between shrink-0">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#2563EB] flex items-center justify-center text-white shadow-xs font-black">
-                M
-              </div>
+              <img src="/logo-icon.png" alt="SecrétaireDalenda" className="w-9 h-9 object-contain shrink-0" />
               <div>
                 <div className="text-sm font-black text-[#14213D] tracking-tight flex items-center gap-1.5">
-                  <span>MediLaw<span className="text-[#2563EB]">AI</span></span>
-                  <span className="text-[9px] font-black uppercase tracking-wider bg-blue-50 text-[#2563EB] border border-blue-200/60 px-1.5 py-0.2 rounded-md">
+                  <span>Secrétaire<span className="text-[#2A9D8F]">Dalenda</span></span>
+                  <span className="text-[9px] font-black uppercase tracking-wider bg-blue-50 text-[#1F8073] border border-blue-200/60 px-1.5 py-0.2 rounded-md">
                     Admin
                   </span>
                 </div>
@@ -124,13 +122,13 @@ export const SuperAdminSidebar: React.FC<SuperAdminSidebarProps> = ({
                   onClick={() => handleSelect(item.id)}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all group ${
                     isActive
-                      ? 'bg-[#2563EB] text-white shadow-xs'
+                      ? 'bg-[#1F8073] text-white shadow-xs'
                       : 'text-slate-600 hover:bg-[#F7F9FC] hover:text-[#14213D]'
                   }`}
                 >
                   <div className="flex items-center gap-3 truncate">
                     <Icon className={`w-4 h-4 shrink-0 transition-colors ${
-                      isActive ? 'text-white' : 'text-slate-400 group-hover:text-[#2563EB]'
+                      isActive ? 'text-white' : 'text-slate-400 group-hover:text-[#1F8073]'
                     }`} />
                     <span className="truncate">{item.label}</span>
                   </div>

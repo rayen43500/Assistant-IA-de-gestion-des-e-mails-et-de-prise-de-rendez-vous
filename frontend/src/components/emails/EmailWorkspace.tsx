@@ -133,7 +133,7 @@ export const EmailWorkspace: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-[#E5EAF2]">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-lg font-black text-[#14213D] tracking-tight">Messagerie Centralisée MediLawAI</h1>
+            <h1 className="text-lg font-black text-[#14213D] tracking-tight">Messagerie centralisée</h1>
             <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
               Boîte Centrale Unique
             </span>

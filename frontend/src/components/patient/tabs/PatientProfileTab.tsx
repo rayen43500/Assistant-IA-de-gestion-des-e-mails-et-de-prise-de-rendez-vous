@@ -25,7 +25,7 @@ export const PatientProfileTab: React.FC = () => {
     showToast({ title: 'Coordonnées enregistrées', message: 'Elles seront utilisées pour vos prochaines réservations.', type: 'success' });
   };
 
-  const input = 'w-full px-3.5 py-2.5 bg-[#F7F9FC] border border-[#E8EDF4] rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] disabled:opacity-60';
+  const input = 'w-full px-3.5 py-2.5 bg-[#F7F9FC] border border-[#E8EDF4] rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#1F8073]/20 focus:border-[#1F8073] disabled:opacity-60';
 
   return (
     <div className="space-y-6 max-w-2xl">
@@ -36,7 +36,7 @@ export const PatientProfileTab: React.FC = () => {
 
       <form onSubmit={handleSave} className="p-6 bg-white rounded-2xl border border-[#E8EDF4] shadow-xs space-y-4 text-xs">
         <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
-          <div className="w-11 h-11 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center"><User className="w-5 h-5" /></div>
+          <div className="w-11 h-11 rounded-xl bg-blue-50 text-[#1F8073] flex items-center justify-center"><User className="w-5 h-5" /></div>
           <div>
             <div className="font-bold text-sm text-[#14213D]">{name || 'Patient'}</div>
             <div className="text-slate-500">{isAccount ? 'Compte patient' : 'Sans compte'}</div>
@@ -61,7 +61,7 @@ export const PatientProfileTab: React.FC = () => {
           <span>Ces informations restent sur cet appareil et ne sont transmises au cabinet qu’au moment d’une réservation.</span>
         </div>
 
-        <button type="submit" className="px-4 py-2.5 bg-[#2563EB] hover:bg-blue-700 text-white rounded-xl font-bold flex items-center gap-1.5">
+        <button type="submit" className="px-4 py-2.5 bg-[#1F8073] hover:bg-blue-700 text-white rounded-xl font-bold flex items-center gap-1.5">
           <Save className="w-4 h-4" /> Enregistrer
         </button>
       </form>

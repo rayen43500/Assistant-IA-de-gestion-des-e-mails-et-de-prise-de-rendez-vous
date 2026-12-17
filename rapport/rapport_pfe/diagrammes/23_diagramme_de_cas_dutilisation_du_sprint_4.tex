@@ -1,0 +1,28 @@
+\begin{tikzpicture}[font=\footnotesize]
+  \draw[thick] (2.6,0.9) rectangle (17.2,-8.2);
+  \node[anchor=north,font=\small\bfseries] at (9.90,0.78) {Sprint 4 - Automatisation et intégrations};
+  \pic at (0.6,-1.8) {acteur}; \node[below] at (0.6,-2.35) {Super-admin};
+  \node[dsys] (N8N) at (0.3,-5.8) {«système»\\\textbf{n8n}};
+  \node[dsys] (Google) at (19.6,-1.4) {«système»\\\textbf{Google}};
+  \pic at (19.2,-7.2) {acteur}; \node[below] at (19.2,-7.75) {Patient};
+  \node[duc] (U1) at (6.2,-0.6) {Connecter le compte Google};
+  \node[duc] (U2) at (6.2,-1.9) {Connecter WhatsApp Business};
+  \node[duc] (U3) at (6.2,-3.2) {Consulter et déconnecter\\les intégrations};
+  \node[duc] (U4) at (6.2,-4.6) {Transmettre un e-mail reçu};
+  \node[duc] (U5) at (6.2,-5.9) {Alerter le praticien\\en cas d'urgence};
+  \node[duc] (U6) at (6.2,-7.2) {Envoyer les rappels\\de la veille};
+  \node[duc] (R1) at (13.9,-0.6) {Autoriser l'accès (OAuth)};
+  \node[duc] (R2) at (13.9,-2.2) {Synchroniser un rendez-vous\\avec Google Calendar};
+  \node[duc] (R3) at (13.9,-5.2) {Signaler l'envoi du rappel};
+  \draw (0.95,-1.8) -- (U1.west);
+  \draw (0.95,-1.8) -- (U2.west);
+  \draw (0.95,-1.8) -- (U3.west);
+  \draw (N8N.east) -- (U4.west);
+  \draw (N8N.east) -- (U5.west);
+  \draw (N8N.east) -- (U6.west);
+  \draw (Google.west) -- (R1.east);
+  \draw (Google.west) -- (R2.east);
+  \draw (18.85,-7.2) -- (U6.east);
+  \draw[dinc] (U1) -- node[dlab]{«include»} (R1);
+  \draw[dinc] (U6.north east) -- node[dlab]{«include»} (R3.west);
+\end{tikzpicture}%

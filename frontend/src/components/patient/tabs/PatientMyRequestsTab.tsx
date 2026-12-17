@@ -121,7 +121,7 @@ export const PatientMyRequestsTab: React.FC = () => {
         {/* Form to submit a new question (1 Col) */}
         <div className="bg-white rounded-3xl border border-[#E8EDF4] shadow-xs p-6 space-y-4">
           <h2 className="text-sm font-bold text-[#14213D] flex items-center gap-2">
-            <MessageSquare className="w-4 h-4 text-[#2563EB]" />
+            <MessageSquare className="w-4 h-4 text-[#1F8073]" />
             <span>Écrire au Cabinet Médical</span>
           </h2>
 
@@ -134,7 +134,7 @@ export const PatientMyRequestsTab: React.FC = () => {
                 placeholder="Ex: Question sur mon ordonnance"
                 value={subject}
                 onChange={e => setSubject(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-[#F7F9FC] border border-[#E8EDF4] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB]"
+                className="w-full px-3.5 py-2.5 bg-[#F7F9FC] border border-[#E8EDF4] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1F8073]/20 focus:border-[#1F8073]"
               />
             </div>
 
@@ -146,7 +146,7 @@ export const PatientMyRequestsTab: React.FC = () => {
                 placeholder="Expliquez votre situation au Dr. Ben Salem ou à son secrétariat..."
                 value={question}
                 onChange={e => setQuestion(e.target.value)}
-                className="w-full p-3 bg-[#F7F9FC] border border-[#E8EDF4] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB]"
+                className="w-full p-3 bg-[#F7F9FC] border border-[#E8EDF4] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1F8073]/20 focus:border-[#1F8073]"
               />
             </div>
 
@@ -157,7 +157,7 @@ export const PatientMyRequestsTab: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-3 bg-[#2563EB] hover:bg-blue-700 text-white rounded-xl font-bold shadow-xs flex items-center justify-center gap-2 transition-all disabled:opacity-60"
+              className="w-full py-3 bg-[#1F8073] hover:bg-blue-700 text-white rounded-xl font-bold shadow-xs flex items-center justify-center gap-2 transition-all disabled:opacity-60"
             >
               <Send className="w-4 h-4" />
               <span>Envoyer ma Demande</span>
@@ -186,7 +186,7 @@ export const PatientMyRequestsTab: React.FC = () => {
                 <div className="text-[10px] text-slate-400 font-mono">{req.date}</div>
 
                 <div className="p-3.5 bg-[#F7F9FC] rounded-2xl border border-[#E8EDF4] text-xs leading-relaxed text-slate-800 space-y-1">
-                  <div className="text-[10px] font-bold text-[#2563EB] flex items-center gap-1">
+                  <div className="text-[10px] font-bold text-[#1F8073] flex items-center gap-1">
                     <Bot className="w-3.5 h-3.5" />
                     <span>Réponse de : {req.answeredBy}</span>
                   </div>

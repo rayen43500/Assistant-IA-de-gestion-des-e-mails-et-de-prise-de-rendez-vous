@@ -1,0 +1,20 @@
+\begin{tikzpicture}[font=\footnotesize,x=1.13cm]
+
+  \node[dini] (i) at (-2.3,0) {};
+  \node[dboite] (a) at (0,0) {Envoi ou demande\\de fusion};
+  \node[dbarre,minimum height=6.6cm] (k) at (2.5,0) {};
+  \node[dboite,text width=4cm] (u) at (5.6,2.5) {\textbf{unit}\\Node.js 22 + MongoDB 7\\(tests unitaires,\\intégration, fiabilité)};
+  \node[dboite,text width=4cm] (s) at (5.6,0) {\textbf{static}\\pytest, ESLint, jscpd,\\npm audit, pip-audit,\\Bandit};
+  \node[dboite,text width=4cm] (t) at (5.6,-2.5) {\textbf{trivy}\\dépendances, secrets,\\configuration};
+  \node[dbarre,minimum height=1.9cm] (k2) at (8.8,2.5) {};
+  \node[dbarre,minimum height=2.2cm] (j) at (10,0.5) {};
+  \node[dboite,text width=3.8cm] (r) at (13.2,2.5) {\textbf{runtime}\\(Newman, Playwright,\\autocannon, DAST, ZAP)};
+  \node[dboite,text width=3.8cm] (p) at (13.2,0.5) {\textbf{portability}\\(build, démarrage\\de la pile, /health)};
+  \node[dfin] (f1) at (16.3,2.5) {}; \node[dfin] (f2) at (16.3,0.5) {}; \node[dfin] (f3) at (8.8,-2.5) {};
+  \draw[dfl] (i) -- (a); \draw[dfl] (a) -- (k);
+  \draw[dfl] (k.east |- u) -- (u); \draw[dfl] (k) -- (s); \draw[dfl] (k.east |- t) -- (t);
+  \draw[dfl] (u) -- (k2); \draw[dfl] (k2) -- (r);
+  \draw[dfl] ([yshift=-0.7cm]k2.east) -- ++(0.45,0) |- ([yshift=0.6cm]j.west);
+  \draw[dfl] (s) -- (j.west |- s); \draw[dfl] (j) -- (p);
+  \draw[dfl] (r) -- (f1); \draw[dfl] (p) -- (f2); \draw[dfl] (t) -- (f3);
+\end{tikzpicture}%

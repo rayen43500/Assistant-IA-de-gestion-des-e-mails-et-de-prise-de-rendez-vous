@@ -1,0 +1,56 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor black
+skinparam ArrowColor black
+skinparam activity {
+  BackgroundColor #F5F5F5
+  BorderColor black
+  DiamondBackgroundColor white
+  DiamondBorderColor black
+}
+
+start
+partition "1. Connexion" #F5F8FC {
+  :**Identifiants**
+  e-mail et mot de passe;
+  #DFE9F6:**Contrôle**
+  empreinte bcrypt, compte actif;
+  if () then ([identifiants invalides ou compte désactivé])
+    #F8E1E4:**Rejet 401 ou 403**
+    aucune session;
+    stop
+  else ([valides])
+  endif
+  #E2EDE3:**Jeton JWT**
+  signé, valable sept jours;
+  #DFE9F6:**Navigateur**
+  jeton conservé, espace selon le rôle;
+}
+partition "2. Requête protégée" #F9F6FB {
+  :**Requête**
+  jeton dans l'en-tête Authorization;
+  #EDE4F2:**protect**
+  jeton vérifié, utilisateur chargé;
+  if () then ([jeton absent ou invalide])
+    #F8E1E4:**Rejet 401**
+    non autorisé;
+    stop
+  else ([sinon])
+  endif
+  #EDE4F2:**authorize**
+  rôle vérifié, si la route l'exige;
+  if () then ([rôle non autorisé])
+    #F8E1E4:**Rejet 403**
+    accès interdit;
+    stop
+  else ([sinon])
+  endif
+  #DFE9F6:**Route**
+  données filtrées sur le cabinet;
+  #E2EDE3:**Réponse 200**
+  contenu renvoyé;
+}
+stop
+@enduml

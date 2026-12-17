@@ -1,0 +1,48 @@
+\definecolor{aBleu}{HTML}{1D5FBF}\definecolor{aVert}{HTML}{2E7D32}\definecolor{aViolet}{HTML}{7B3FA0}%
+\definecolor{aOrange}{HTML}{D9730D}\definecolor{aTurq}{HTML}{00798C}\definecolor{aRouge}{HTML}{B83232}\definecolor{aGris}{HTML}{55606E}%
+\definecolor{aFond}{HTML}{F3F7FC}%
+\begin{tikzpicture}[font=\footnotesize,
+  svc/.style={draw=#1,very thick,rounded corners=4pt,align=center,text width=3.2cm,minimum height=1.9cm,inner sep=3pt,fill=#1!14},
+  ext/.style={draw=aGris,thick,dashed,rounded corners=4pt,align=center,text width=2.55cm,minimum height=1.35cm,inner sep=3pt,fill=aGris!9},
+  flux/.style={dfl,very thick,draw=#1},
+  duo/.style={flux=#1,{Stealth[length=2mm]}-{Stealth[length=2mm]}},
+  lint/.style={dlab,fill=aFond,text=#1!80!black},
+  lext/.style={dlab,text=#1!80!black}]
+  \draw[very thick,draw=aBleu!70!black,rounded corners=8pt,fill=aFond] (-2.5,1.75) rectangle (14.7,-9.0);
+  \node[fill=aBleu!70!black,text=white,rounded corners=3pt,font=\small\bfseries,inner sep=5pt] at (6.1,-9.0) {Docker Compose - réseau cabinet\_network};
+  % services
+  \node[svc=aBleu] (front) at (0,0) {\textbf{\textcolor{aBleu}{Frontend}}\\React, Vite,\\servi par Nginx\\(port 5173)};
+  \node[svc=aVert] (back) at (6.3,0) {\textbf{\textcolor{aVert}{Backend}}\\Node.js, Express,\\API REST\\(port 5000)};
+  \node[svc=aOrange] (n8n) at (12.6,0) {\textbf{\textcolor{aOrange!85!black}{n8n}}\\moteur de workflows\\(port 5678)};
+  \node[svc=aRouge] (prom) at (0,-3.9) {\textbf{\textcolor{aRouge}{Prometheus}}\\collecte des métriques\\(port 9090)};
+  \node[draw=aTurq,very thick,cylinder,shape border rotate=90,aspect=0.25,align=center,minimum width=3.2cm,minimum height=1.9cm,fill=aTurq!14] (mongo) at (6.3,-3.9) {\textbf{\textcolor{aTurq}{MongoDB 7}}\\(port 27017)};
+  \node[svc=aViolet] (ai) at (12.6,-3.9) {\textbf{\textcolor{aViolet}{Service IA}}\\Python, FastAPI\\(port 8000)};
+  \node[svc=aRouge] (graf) at (0,-7.3) {\textbf{\textcolor{aRouge}{Grafana}}\\visualisation\\(port 3000)};
+  % acteurs et services externes
+  \node[ext] (nav) at (-1.55,4.3) {\textbf{Navigateur}\\(praticiens,\\admins)};
+  \node[ext] (pub) at (1.55,4.3) {\textbf{Navigateur}\\(patients)};
+  \node[ext] (gapi) at (4.75,4.3) {\textbf{API Google}\\(OAuth, Gmail,\\Calendar)};
+  \node[ext] (pay) at (7.85,4.3) {\textbf{Paiement}\\(Stripe, PayPal,\\mode test)};
+  \node[ext] (src) at (12.6,4.3) {\textbf{Sources}\\d'e-mails\\externes};
+  % flux
+  \draw[flux=aBleu] (nav.south) -- node[lext=aBleu,pos=0.4]{HTTP} (nav.south |- front.north);
+  \draw[flux=aBleu] (pub.south) -- node[lext=aBleu,pos=0.4]{HTTP} (pub.south |- front.north);
+  \draw[duo=aVert] (gapi.south) -- node[lext=aVert,pos=0.4]{OAuth, e-mails,\\agenda} (gapi.south |- back.north);
+  \draw[duo=aVert] (pay.south) -- node[lext=aVert,pos=0.4]{paiement,\\vérification} (pay.south |- back.north);
+  \draw[flux=aOrange] (src) -- node[lext=aOrange,pos=0.4]{webhook\\ingest-email} (n8n);
+  \draw[flux=aBleu] (front) -- node[lint=aBleu]{REST / JSON\\+ JWT} (back);
+  \draw[duo=aOrange] (n8n) -- node[lint=aOrange]{REST / JSON\\webhooks} (back);
+  \draw[flux=aTurq] (back) -- node[lint=aTurq]{Mongoose} (mongo);
+  \draw[flux=aViolet] (back.south east) -- node[lint=aViolet]{REST / JSON} (ai.north west);
+  \draw[flux=aRouge] (prom.north east) -- node[lint=aRouge]{GET /metrics} (back.south west);
+  \draw[flux=aRouge] (graf) -- node[lint=aRouge]{requêtes} (prom);
+  % légende
+  \draw[draw=aGris!60,rounded corners=4pt,fill=white] (3.5,-6.15) rectangle (14.2,-8.3);
+  \node[anchor=west,font=\footnotesize\bfseries] at (3.65,-6.5) {Légende};
+  \foreach \x/\y/\c/\t in {3.8/-7.1/aBleu/Présentation,7.3/-7.1/aVert/Logique métier,10.8/-7.1/aTurq/Données,
+                           3.8/-7.8/aViolet/Analyse par IA,7.3/-7.8/aOrange/Automatisation,10.8/-7.8/aRouge/Supervision}{
+    \draw[draw=\c,very thick,rounded corners=1.5pt,fill=\c!14] (\x,\y-0.15) rectangle ++(0.5,0.3);
+    \node[anchor=west] at (\x+0.55,\y) {\t};}
+  \draw[draw=aGris,thick,dashed,rounded corners=1.5pt,fill=aGris!9] (7.3,-6.65) rectangle ++(0.5,0.3);
+  \node[anchor=west] at (7.85,-6.5) {Acteur ou service externe};
+\end{tikzpicture}%

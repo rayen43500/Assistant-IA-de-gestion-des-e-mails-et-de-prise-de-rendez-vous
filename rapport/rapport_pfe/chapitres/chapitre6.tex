@@ -18,59 +18,20 @@ Cette dernière release complète le produit et l'industrialise. Elle s'articule
 \section{Sprint 5 : Base de connaissances, paramétrage, facturation et traçabilité}
 
 
-\subsection{Objectifs et backlog du sprint}
+\subsection{Objectifs du sprint}
 
 Ce sprint permet à chaque cabinet de décrire ses propres informations (tarifs, horaires, procédures, pièces requises), sur lesquelles l'assistant fonde ses réponses, de régler le comportement de l'assistant et de conserver la trace des actions sensibles. Il introduit également la facturation de la plateforme : chaque cabinet souscrit à une formule d'abonnement et la règle en ligne, et le super-administrateur suit les abonnements et les paiements.
 
-{\small
-\begin{longtable}{|>{\raggedright\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{9.6cm}|>{\raggedright\arraybackslash}p{1.6cm}|>{\raggedright\arraybackslash}p{2.0cm}|}
-\caption{Backlog du Sprint 5 : Base de connaissances, paramétrage, facturation et traçabilité}\label{tab:backlog-s5}\\
-\hline
-\rowcolor{tabhead}\textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Statut} \\ \hline
-\endfirsthead
-\hline
-\rowcolor{tabhead}\textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Statut} \\ \hline
-\endhead
-\lignesgenerees{backlog_s5}
-\end{longtable}}
+Il couvre les user stories US5.1 à US5.8 du backlog global (tableau~\ref{tab:backlog}), où figurent leur priorité et leur état de réalisation.
 
 
 \subsection{Diagramme de classes du Sprint 5}
 
-Le Sprint 5 introduit les classes \textbf{Document}, \textbf{Subscription} et \textbf{Payment}, et exploite les paramètres de l'assistant portés par le cabinet ainsi que le journal d'audit (figure~\ref{fig:classes-s5}).
+Le Sprint 5 introduit les classes \textbf{Document}, \textbf{Abonnement} et \textbf{Paiement}, rattachées au \textbf{Cabinet}, qui porte également les paramètres de l'assistant (mode de réponse et seuil de confiance). La figure~\ref{fig:classes-s5}, extraite du diagramme global (figure~\ref{fig:classes-global}), présente ces classes ; le super-administrateur y suit les abonnements et les paiements des cabinets. Les abonnements et les paiements sont enregistrés dans les collections \textbf{Subscription} et \textbf{Payment}, et les actions sensibles dans le journal d'audit (\textbf{AuditLog}).
 
 \begin{figure}[H]
 \centering
-\resizebox{0.9\textwidth}{!}{%
-\begin{tikzpicture}[
-  font=\scriptsize,
-  classe/.style={draw,thick,rectangle split,rectangle split parts=2,text width=4.4cm,align=left,inner sep=3pt,fill=white,anchor=north},
-  mult/.style={font=\scriptsize,inner sep=1.5pt},
-  comp/.style={{Diamond[length=3mm,width=2mm,fill=black]}-,thin}]
-  \node[classe] (clinic) at (0,0) {\centering\textbf{Clinic}
-    \nodepart{second} name : String\\ openingHours : Horaires\\ pricing : Tarif[*]\\ specialty, phone : String\\ aiSettings : ParametresIA};
-  \node[classe] (doc) at (6.4,0) {\centering\textbf{Document}
-    \nodepart{second} title : String\\ category : CategorieDocument\\ content : String\\ chunks : Fragment[*]};
-  \node[classe] (frag) at (6.4,-3.6) {\centering\textbf{Fragment}
-    \nodepart{second} text : String\\ index : Number\\ embedding : Number[*]};
-  \node[classe] (param) at (0,-4.0) {\centering\textbf{ParametresIA}
-    \nodepart{second} autonomyLevel : NiveauAutonomie\\ confidenceThreshold : Number = 0.85\\ emergencyEscalationPhone : String\\ emergencyEscalationEmail : String};
-  \node[classe] (audit) at (12.8,0) {\centering\textbf{AuditLog}
-    \nodepart{second} action : String\\ resource : String\\ resourceId : String\\ details : Mixed\\ timestamp : Date};
-  \node[classe] (user) at (12.8,-4.0) {\centering\textbf{User}
-    \nodepart{second} name : String\\ role : Role\\ \ldots};
-  \draw[comp] (clinic.south) -- node[mult,right,pos=0.85]{1} (param.north);
-  \draw[comp] (doc.south) -- node[mult,right,pos=0.85]{*} (frag.north);
-  \draw[thin] (clinic.east |- doc.text split) -- node[mult,pos=0.1,above]{1} node[mult,pos=0.9,above]{*} (doc.west |- doc.text split);
-  \draw[thin] (user.north) -- node[mult,pos=0.15,right]{0..1} node[mult,pos=0.85,right]{*} (audit.south);
-  \draw[thin] (doc.east |- audit.text split) -- node[mult,pos=0.5,above,font=\scriptsize\itshape]{ajouté par} (audit.west |- audit.text split);
-  \node[classe] (sub) at (0,-7.9) {\centering\textbf{Subscription}
-    \nodepart{second} plan : Formule\\ billingCycle : CycleFacturation\\ priceTND : Number\\ status : StatutAbonnement\\ trialEndsAt : Date\\ currentPeriodEnd : Date\\ cancelAtPeriodEnd : Boolean};
-  \node[classe] (pay) at (6.4,-7.9) {\centering\textbf{Payment}
-    \nodepart{second} invoiceNumber : String\\ amountTND : Number\\ provider : Prestataire\\ status : StatutPaiement\\ card : CarteMasquee\\ paidAt : Date};
-  \draw[thin] (clinic.west) -- ++(-0.5,0) |- node[mult,pos=0.03,left]{1} node[mult,pos=0.96,above]{*} (sub.west |- sub.text split);
-  \draw[thin] (sub.east |- pay.text split) -- node[mult,pos=0.1,above]{1} node[mult,pos=0.9,above]{*} (pay.west |- pay.text split);
-\end{tikzpicture}}
+\diagramme{25_diagramme_de_classes_du_sprint_5}
 \caption{Diagramme de classes du Sprint 5}\label{fig:classes-s5}
 \end{figure}
 
@@ -83,9 +44,9 @@ L'assistant fonctionne selon le principe de la génération augmentée par reche
 \begin{equation}\label{eq:rag}
 \mathrm{score}(p,q) = \sum_{t \in q'} \ln\!\left(1 + \frac{N - n(t) + 0{,}5}{n(t) + 0{,}5}\right) \cdot \frac{f(t,p)\,(k_1 + 1)}{f(t,p) + k_1 \left(1 - b + b\,\frac{|p|}{\overline{|p|}}\right)},
 \end{equation}
-avec $k_1 = 1{,}4$ et $b = 0{,}75$. Seuls les passages dont le score atteint $\max(1{,}2\,;\ 0{,}45 \cdot s_{\max})$, où $s_{\max}$ est le meilleur score, sont retenus, dans la limite de trois. La réponse est composée des phrases de chaque passage retenu les plus proches de la question, précédées du titre du document (« D'après \ldots{} ») ; les titres et extraits sont renvoyés comme sources. Lorsque la question porte sur l'agenda (créneaux libres, disponibilité d'un horaire, pause, rendez-vous du jour), l'API ajoute une réponse calculée en temps réel à partir de l'agenda interne du praticien connecté et de ses rendez-vous.
+avec $k_1 = 1{,}4$ et $b = 0{,}75$. Seuls les passages dont le score atteint $\max(1{,}2\,;\ 0{,}45 \cdot s_{\max})$, où $s_{\max}$ est le meilleur score, sont retenus, dans la limite de trois ; un passage doit en outre couvrir au moins la moitié des mots significatifs de la question, un synonyme comptant pour son mot d'origine. La réponse est composée des phrases de chaque passage retenu les plus proches de la question, précédées du titre du document (« D'après \ldots{} ») ; les titres et extraits sont renvoyés comme sources. Lorsque la question porte sur l'agenda (créneaux libres, disponibilité d'un horaire, pause, rendez-vous du jour), l'API ajoute une réponse calculée en temps réel à partir de l'agenda interne du praticien connecté et de ses rendez-vous.
 
-Si aucun passage n'est retenu, l'assistant indique que l'information ne figure pas dans les documents du cabinet et invite à l'y ajouter. Cette approche extractive ne produit aucun texte qui ne figure pas dans la base du cabinet ou dans son agenda, ce qui écarte par construction le risque d'invention d'information. Elle ne reformule toutefois pas la réponse, et un passage peut être retenu sur la seule base d'un synonyme : une question portant sur le prix d'un acte absent des documents renvoie ainsi la grille tarifaire du cabinet, avec sa source, au lieu de signaler l'absence de l'information. L'emploi de vecteurs de représentation pour une recherche sémantique et d'un modèle de langage pour formuler la réponse constitue une perspective du projet.
+Si aucun passage n'est retenu, l'assistant indique que l'information ne figure pas dans les documents du cabinet et invite à l'y ajouter. Cette approche extractive ne produit aucun texte qui ne figure pas dans la base du cabinet ou dans son agenda, ce qui écarte par construction le risque d'invention d'information. Elle ne reformule toutefois pas la réponse, et la règle de couverture ne suffit pas toujours pour une question très courte : « Quel est le prix d'une greffe ? » ne contient que deux mots significatifs, et le seul mot « prix » peut faire retenir la grille tarifaire du cabinet, avec sa source, alors que l'acte n'y figure pas. L'emploi de vecteurs de représentation pour une recherche sémantique et d'un modèle de langage pour formuler la réponse constitue une perspective du projet.
 
 
 \subsection{Conception de la facturation}
@@ -110,24 +71,7 @@ Un cabinet ne peut avoir qu'un seul abonnement en cours, règle garantie par l'A
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[
-  font=\footnotesize,
-  etat/.style={draw,thick,rounded corners=6pt,minimum width=2.6cm,minimum height=0.9cm,align=center,fill=bandeau!8},
-  tr/.style={-{Stealth[length=2mm]},thick}]
-  \fill (-1.7,0) circle (3pt);
-  \node[etat] (tri) at (0.6,0) {\texttt{TRIALING}\\essai};
-  \node[etat] (act) at (5.4,0) {\texttt{ACTIVE}\\actif};
-  \node[etat] (due) at (5.4,-2.6) {\texttt{PAST\_DUE}\\impayé};
-  \node[etat] (can) at (10.4,-1.3) {\texttt{CANCELED}\\résilié};
-  \draw[tr] (-1.6,0) -- node[above,font=\scriptsize]{souscription} (tri);
-  \draw[tr] (tri) -- node[above,font=\scriptsize]{paiement réussi} (act);
-  \draw[tr] (tri) |- node[below,pos=0.75,font=\scriptsize]{fin de l'essai} (due);
-  \draw[tr] ([xshift=-4mm]act.south) -- node[left,font=\scriptsize,align=right]{fin de période\\sans paiement} ([xshift=-4mm]due.north);
-  \draw[tr] ([xshift=4mm]due.north) -- node[right,font=\scriptsize]{paiement réussi} ([xshift=4mm]act.south);
-  \draw[tr] (act.east) -- node[above,sloped,font=\scriptsize]{résiliation} (can);
-  \draw[tr] (due.east) -- node[below,sloped,font=\scriptsize]{résiliation} (can);
-  \draw[tr] (can.south) |- node[below,pos=0.75,font=\scriptsize]{réactivation} ([yshift=-3mm]due.east);
-\end{tikzpicture}
+\diagramme{26_cycle_de_vie_dun_abonnement}
 \caption{Cycle de vie d'un abonnement}\label{fig:etats-abonnement}
 \end{figure}
 
@@ -145,30 +89,7 @@ Le journal d'audit enregistre, pour chaque action sensible, son type, la ressour
 
 \begin{figure}[H]
 \centering
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[
-  font=\footnotesize,
-  uc/.style={draw,ellipse,thick,align=center,minimum width=4.6cm,minimum height=0.95cm,inner sep=1pt,fill=bandeau!6},
-  inc/.style={-{Stealth[length=2mm]},dashed}]
-  \draw[thick,rounded corners=4pt] (2.6,0.9) rectangle (13.6,-6.9);
-  \node[anchor=north,font=\small\bfseries] at (8.1,0.8) {Sprint 5 -- Connaissances, paramétrage et facturation};
-  \pic at (0.8,-2.9) {acteur}; \node[below] at (0.8,-3.45) {Praticien};
-  \pic at (15.0,-5.4) {acteur}; \node[below,align=center] at (15.0,-5.95) {Super-\\administrateur};
-  \node[uc] (c1) at (5.6,-0.3) {Ajouter un document};
-  \node[uc] (c2) at (5.6,-1.4) {Modifier et supprimer\\les documents};
-  \node[uc] (c3) at (5.6,-2.5) {Interroger l'assistant};
-  \node[uc] (c4) at (5.6,-3.6) {Paramétrer l'assistant};
-  \node[uc] (c5) at (5.6,-4.7) {Consulter le journal d'audit};
-  \node[uc] (c8) at (5.6,-5.8) {Souscrire et payer\\un abonnement};
-  \node[uc] (c6) at (11.0,-2.5) {Rechercher les passages\\pertinents};
-  \node[uc] (c7) at (11.0,-4.2) {Journaliser l'action};
-  \node[uc] (c9) at (11.0,-5.8) {Suivre les abonnements,\\rembourser un paiement};
-  \foreach \c in {c1,c2,c3,c4,c5,c8} \draw (1.15,-2.9) -- (\c.west);
-  \draw (14.65,-5.4) -- (c9.east);
-  \draw[inc] (c3) -- node[above,font=\scriptsize]{«include»} (c6);
-  \draw[inc] (c4.east) -- node[above,sloped,font=\scriptsize]{«include»} (c7.west);
-  \draw[inc] (c1.east) to[out=-10,in=100] node[right,pos=0.3,font=\scriptsize]{«include»} (c7.north);
-\end{tikzpicture}}
+\diagramme{27_diagramme_de_cas_dutilisation_du_sprint_5}
 \caption{Diagramme de cas d'utilisation du Sprint 5}\label{fig:cu-s5}
 \end{figure}
 
@@ -197,25 +118,7 @@ Le journal d'audit enregistre, pour chaque action sensible, son type, la ressour
 
 \begin{figure}[H]
 \centering
-\scalebox{0.74}{%
-\begin{sequencediagram}
-\newthread{u}{Praticien}
-\newinst[1.4]{f}{:Interface}
-\newinst[2.0]{a}{:API (connaissances)}
-\newinst[2.6]{d}{:MongoDB}
-\begin{call}{u}{pose une question}{f}{réponse et sources}
-\begin{call}{f}{POST /api/knowledge/ask}{a}{200 : réponse, sources}
-\begin{call}{a}{documents, base, fiche (clinicId)}{d}{documents}
-\end{call}
-\begin{call}{a}{agenda et rendez-vous du praticien}{d}{créneaux}
-\end{call}
-\begin{callself}{a}{découpage et classement BM25}{}
-\end{callself}
-\begin{callself}{a}{extraction des phrases}{}
-\end{callself}
-\end{call}
-\end{call}
-\end{sequencediagram}}
+\diagramme{28_diagramme_de_sequence_du_cas_dutilisation_interroger_lassist}
 \caption{Diagramme de séquence du cas d'utilisation « Interroger l'assistant »}\label{fig:seq-ask}
 \end{figure}
 
@@ -260,62 +163,50 @@ Le journal d'audit enregistre, pour chaque action sensible, son type, la ressour
 
 \subsection{Tests et validation du sprint}
 
-{\small
-\begin{longtable}{|>{\raggedright\arraybackslash}p{1.85cm}|>{\raggedright\arraybackslash}p{4.4cm}|>{\raggedright\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}p{3.65cm}|>{\raggedright\arraybackslash}p{1.35cm}|}
-\caption{Scénarios de test du Sprint 5}\label{tab:tests-s5}\\
-\hline
-\rowcolor{tabhead}\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Résultat observé} & \textbf{Statut} \\ \hline
-\endfirsthead
-\hline
-\rowcolor{tabhead}\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Résultat observé} & \textbf{Statut} \\ \hline
-\endhead
-\lignesgenerees{tests_s5}
-\end{longtable}}
-
-Lors de la dernière exécution, le 14 décembre 2026, vingt-deux des vingt-trois scénarios sont réussis. Les tests TEST-99 à TEST-104 vérifient la base documentaire : découpage en passages à l'ajout, cloisonnement des rôles et réponse extraite des documents du cabinet avec ses sources (TEST-102). Lors de la campagne du 29 novembre, la question était encore traitée sur des documents de démonstration intégrés au service d'IA ; la recherche documentaire décrite plus haut a remplacé ce mécanisme. Les tests TEST-109 à TEST-120 vérifient la facturation : essai gratuit, unicité de l'abonnement en cours, refus d'une carte de test sans changement de l'abonnement, activation après un paiement accepté, non-conservation du numéro de carte, facture, remboursement réservé au super-administrateur et accès refusé aux patients. Le seul échec concernait une question portant sur une information absente des documents, à laquelle l'assistant répondait par la grille tarifaire (TEST-121) : le synonyme « prix » vers « tarif » suffisait à retenir ce document. La recherche exige désormais qu'au moins un terme de contenu de la question figure dans le passage, la question étant sinon signalée comme sans réponse dans les documents , et ce scénario sera réexécuté lors de la prochaine campagne.
+Les vingt-trois scénarios (annexe~\ref{anx:tests}, tableau~\ref{tab:tests-s5}) sont réussis. Les tests TEST-99 à TEST-104 vérifient la base documentaire : découpage en passages à l'ajout, cloisonnement des rôles et réponse extraite des documents du cabinet avec ses sources (TEST-102). Lors de la campagne du 29 novembre, la question était encore traitée sur des documents de démonstration intégrés au service d'IA ; la recherche documentaire décrite plus haut a remplacé ce mécanisme. Les tests TEST-109 à TEST-120 vérifient la facturation : essai gratuit, unicité de l'abonnement en cours, refus d'une carte de test sans changement de l'abonnement, activation après un paiement accepté, non-conservation du numéro de carte, facture, remboursement réservé au super-administrateur et accès refusé aux patients. Une question portant sur une information absente des documents est signalée comme telle (TEST-121), grâce à la règle de couverture décrite plus haut.
 
 
 \section{Implémentation}
 
 Cette section présente les principales interfaces réalisées au cours du Sprint 5. Elles illustrent la base documentaire et l'assistant du cabinet, la facturation en mode test et la traçabilité des actions.
 
-\intertitre{Bibliothèque de documents du cabinet}
+\intertitrecapture{Bibliothèque de documents du cabinet}
 
 La bibliothèque regroupe les documents certifiés du cabinet : tarifs, protocoles d'urgence, ordonnances types, consentements et informations administratives. Chaque document ajouté ou modifié est découpé en passages et indexé immédiatement, puis devient une source de l'assistant.
 
 \capture[\textwidth]{images/r3_documents.png}{Bibliothèque de documents du cabinet}
 
-\intertitre{Interrogation de l'assistant}
+\intertitrecapture{Interrogation de l'assistant}
 
 L'assistant répond aux questions du praticien à partir des documents du cabinet et de son agenda en temps réel. Dans l'exemple ci-dessous, il refuse un créneau situé pendant la pause déjeuner et propose les créneaux libres les plus proches, puis répond à une question tarifaire en citant les documents utilisés comme sources.
 
 \capture[\textwidth]{images/r3_assistant.png}{Interrogation de l'assistant et sources citées}
 
-\intertitre{Paramétrage de l'assistant}
+\intertitrecapture{Paramétrage de l'assistant}
 
 Les paramètres du cabinet permettent de régler le mode de réponse de l'assistant (validation humaine ou envoi automatique) et le seuil de confiance de l'envoi automatique, ainsi que les informations du cabinet.
 
 \capture[\textwidth]{images/r3_parametres.png}{Paramétrage de l'assistant}
 
-\intertitre{Abonnement et paiement du cabinet}
+\intertitrecapture{Abonnement et paiement du cabinet}
 
 Depuis l'onglet Abonnement de ses paramètres, le praticien choisit une formule et règle l'abonnement de son cabinet. En mode test, le paiement s'effectue avec une carte virtuelle de test ; Stripe en mode test et le bac à sable PayPal sont proposés lorsque leurs clés sont configurées. Aucun argent réel n'est débité et seuls les quatre derniers chiffres de la carte sont conservés.
 
 \capture[\textwidth]{images/r3_abonnement.png}{Paiement de l'abonnement par carte virtuelle de test}
 
-\intertitre{Suivi des abonnements}
+\intertitrecapture{Suivi des abonnements}
 
 La console d'administration présente les abonnements des cabinets : revenu mensuel récurrent, essais en cours, impayés, formule, échéance et dernier paiement. Le super-administrateur peut y créer un abonnement, changer de formule, encaisser, résilier ou réactiver.
 
 \capture[\textwidth]{images/r3_abonnements_admin.png}{Suivi des abonnements dans la console d'administration}
 
-\intertitre{Suivi des paiements}
+\intertitrecapture{Suivi des paiements}
 
 L'écran des paiements regroupe les indicateurs d'encaissement, l'état des prestataires de paiement et l'historique des transactions réussies, échouées ou remboursées. Chaque paiement réussi donne accès à sa facture et peut être remboursé.
 
 \capture[\textwidth]{images/r3_paiements.png}{Suivi des paiements dans la console d'administration}
 
-\intertitre{Journal d'audit}
+\intertitrecapture{Journal d'audit}
 
 Le journal d'audit enregistre les actions sensibles avec leur date, leur auteur, la ressource concernée et le détail de l'opération : connexions OAuth, créations de comptes, rendez-vous, souscriptions et paiements.
 
@@ -325,28 +216,37 @@ Le journal d'audit enregistre les actions sensibles avec leur date, leur auteur,
 \section{Sprint 6 : Tests, déploiement et supervision}
 
 
-\subsection{Objectifs et backlog du sprint}
+\subsection{Objectifs du sprint}
 
 Ce sprint a pour objectif de vérifier la qualité de la solution, d'évaluer la possibilité de remplacer le moteur à base de règles par un modèle entraîné, et de rendre la solution exécutable, déployable et observable.
 
-{\small
-\begin{longtable}{|>{\raggedright\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{9.6cm}|>{\raggedright\arraybackslash}p{1.6cm}|>{\raggedright\arraybackslash}p{2.0cm}|}
-\caption{Backlog du Sprint 6 : Tests, déploiement et supervision}\label{tab:backlog-s6}\\
-\hline
-\rowcolor{tabhead}\textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Statut} \\ \hline
-\endfirsthead
-\hline
-\rowcolor{tabhead}\textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Statut} \\ \hline
-\endhead
-\lignesgenerees{backlog_s6}
-\end{longtable}}
+Il couvre les user stories US6.1 à US6.5 du backlog global (tableau~\ref{tab:backlog}), où figurent leur priorité et leur état de réalisation.
 
 
 \subsection{Stratégie et bilan des tests}
 
-La stratégie de test est organisée selon les caractéristiques du modèle de qualité de la norme ISO/IEC 25010 \cite{iso25010}. Une campagne unique, lancée par une seule commande en local comme dans le pipeline d'intégration continue, exécute douze couches de tests dans un environnement isolé (API sur un port dédié, base de données de test vidée puis ré-ensemencée) et produit un résumé dont toutes les valeurs proviennent des sorties des outils. Elle vérifie notamment huit règles métier explicites, parmi lesquelles l'unicité d'une réservation par créneau et par praticien, le respect des horaires, les transitions autorisées du cycle de vie d'un rendez-vous, le cloisonnement entre praticiens, la robustesse des mots de passe, l'unicité des adresses électroniques, l'idempotence des réservations et le traitement complet d'une demande par e-mail.
+La stratégie de test est organisée selon les caractéristiques du modèle de qualité de la norme ISO/IEC 25010 \cite{iso25010}. Une campagne unique, lancée par une seule commande en local comme dans le pipeline d'intégration continue, exécute douze couches de tests dans un environnement isolé (API sur un port dédié, base de données de test vidée puis ré-ensemencée) et produit un résumé dont toutes les valeurs proviennent des sorties des outils. Elle vérifie aussi huit règles métier explicites, présentées dans le tableau~\ref{tab:regles} avec leur implémentation et les tests qui les couvrent ; tous ces tests sont réussis.
 
-À ces couches s'ajoute la campagne de scénarios fonctionnels présentée dans chaque sprint, exécutée par un script qui démarre l'API réelle avec une base MongoDB en mémoire et le service d'IA, et complétée par cinq scénarios exécutés avec de vrais comptes Google et WhatsApp de test. Le tableau~\ref{tab:couches} présente les résultats de la dernière exécution de la campagne, le 13 décembre 2026, sur un poste local (Node.js 24, Windows) ; la campagne de scénarios fonctionnels a été exécutée le 30 novembre 2026.
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.3cm}|>{\raggedright\arraybackslash}p{5.0cm}|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{4.7cm}|}
+\caption{Règles métier, implémentation et tests}\label{tab:regles}\\
+\hline
+\rowcolor{tabhead}\textbf{Règle} & \textbf{Énoncé} & \textbf{Implémentation} & \textbf{Tests} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tabhead}\textbf{Règle} & \textbf{Énoncé} & \textbf{Implémentation} & \textbf{Tests} \\ \hline
+\endhead
+RM-01 & Un créneau n'est réservé qu'une fois par praticien, battement compris. & Calcul des créneaux et index unique sur les rendez-vous & Unitaire ; fiabilité : 10 réservations simultanées, une seule réussit ; Newman : double réservation refusée (409) \\ \hline
+RM-02 & Réservation uniquement pendant les horaires d'ouverture, hors pauses et congés, jamais dans le passé. & \texttt{availability\-Service.js} & Unitaire ; Newman : réservation un dimanche refusée (409) \\ \hline
+RM-03 & Seules les transitions de statut autorisées sont possibles ; un rendez-vous n'est clôturé qu'après son heure. & \texttt{appointment\-Workflow.js} & Unitaire ; Newman : clôture d'un rendez-vous futur et seconde annulation refusées (409) \\ \hline
+RM-04 & Un praticien ne voit et ne gère que ses patients et ses rendez-vous. & \texttt{practitioner\-Scope.js} & Intégration : cloisonnement ; Newman ; sonde OWASP d'accès au rendez-vous d'un confrère \\ \hline
+RM-05 & Mot de passe d'au moins 8 caractères, haché ; aucun rôle d'administration par l'inscription publique. & \texttt{password\-Hasher.js} et routes d'authentification & Unitaire ; intégration : inscription publique ; Newman ; sonde OWASP d'escalade de privilèges \\ \hline
+RM-06 & Une adresse électronique correspond à un seul compte. & Contrôle à l'inscription et index unique & Newman : adresse déjà utilisée refusée (400) \\ \hline
+RM-07 & Une réservation rejouée ne crée pas de doublon. & Clé d'idempotence & Fiabilité : requête rejouée trois fois, un seul rendez-vous \\ \hline
+RM-08 & Un e-mail clair aboutit à un rendez-vous ; si le praticien manque, il est demandé ; un déplacement annule l'ancien rendez-vous. & \texttt{centralEmail\-Router.js} et service de décision & Intégration : scénarios d'e-mails et déplacement de rendez-vous \\ \hline
+\end{longtable}}
+
+À ces couches s'ajoute la campagne de scénarios fonctionnels commentée dans chaque sprint et détaillée en annexe~\ref{anx:tests}, exécutée par un script qui démarre l'API réelle avec une base MongoDB dédiée et le service d'IA ; cinq scénarios supplémentaires, qui exigent de vrais comptes Google et WhatsApp de test, ne sont pas exécutés à ce jour. Le tableau~\ref{tab:couches} présente les résultats mesurés le 14 décembre 2026 sur la version du dépôt décrite dans ce rapport, sur un poste Windows~11 (Node.js~24, Python~3.12, Docker~29).
 
 {\small
 \begin{longtable}{|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{5.8cm}|}
@@ -357,21 +257,43 @@ La stratégie de test est organisée selon les caractéristiques du modèle de q
 \hline
 \rowcolor{tabhead}\textbf{Couche} & \textbf{Caractéristique ISO 25010} & \textbf{Outil} & \textbf{Résultat mesuré} \\ \hline
 \endhead
-Tests unitaires, d'intégration et de fiabilité & Aptitude fonctionnelle, fiabilité, maintenabilité & \texttt{node:test}, MongoDB réel, couverture native & 79 / 79 tests réussis ; couverture de 69,7 \% des lignes, légèrement sous le seuil, 72,9 \% des branches et 60,8 \% des fonctions (seuils 70 / 60 / 60 \%) \\ \hline
-Service d'analyse & Aptitude fonctionnelle, sécurité & pytest & 17 / 17 tests réussis, couverture de 76 \% \\ \hline
-Analyse statique & Sécurité, maintenabilité & ESLint et son extension de sécurité & 95 fichiers, 0 erreur, 45 avertissements dont 33 fonctions de complexité supérieure à 20 \\ \hline
-Duplication & Maintenabilité & jscpd & 0,6 \% de lignes dupliquées (seuil 10 \%) \\ \hline
-Dépendances & Sécurité & npm audit, pip-audit & Frontend et service d'analyse : aucune vulnérabilité ; backend : deux alertes critiques sur le pilote MongoDB embarqué par Mongoose~8 (voir ci-dessous) \\ \hline
+Tests unitaires, d'intégration et de fiabilité & Aptitude fonctionnelle, fiabilité, maintenabilité & \texttt{node:test}, MongoDB réel, couverture native & 128 / 128 tests réussis ; couverture de 72,8 \% des lignes, 67,9 \% des branches et 69,8 \% des fonctions (seuils 70 / 60 / 60 \%) \\ \hline
+Service d'analyse & Aptitude fonctionnelle, maintenabilité & pytest et pytest-cov & 20 / 20 tests réussis, couverture de 81 \% \\ \hline
+Analyse statique & Sécurité, maintenabilité & ESLint et son extension de sécurité & 98 fichiers, 0 erreur, 41 avertissements dont 34 fonctions de complexité supérieure à 20 \\ \hline
+Duplication & Maintenabilité & jscpd & 0,63 \% de lignes dupliquées (seuil 10 \%) \\ \hline
+Dépendances & Sécurité & npm audit, pip-audit & Aucune vulnérabilité, après le passage à mongoose~9 (deux vulnérabilités critiques du pilote MongoDB relevées lors de la campagne du 13 décembre) \\ \hline
 Analyse du service Python & Sécurité & Bandit & Aucun problème de sévérité moyenne ou haute \\ \hline
-Scénarios fonctionnels & Aptitude fonctionnelle & Script Node.js, base MongoDB dédiée & 109 scénarios réussis sur les 121 exécutés le 14 décembre 2026 (tableau~\ref{tab:bilan-tests}) \\ \hline
-Tests d'API & Aptitude fonctionnelle, compatibilité, sécurité & Postman et Newman & 46 requêtes, 101 / 101 assertions réussies \\ \hline
-Tests de bout en bout & Aptitude fonctionnelle, compatibilité, utilisabilité & Playwright (Chromium, Firefox, mobile) et axe-core & 25 tests réussis, 0 échec, 2 ignorés ; aucune violation d'accessibilité critique, 2 règles de gravité « sérieuse » à corriger \\ \hline
-Performance & Efficacité & autocannon, 20 connexions simultanées & Pire 97,5\textsuperscript{e} centile de 279 ms sur six parcours de lecture (seuil 500 ms) ; connexion : 387 ms (seuil 2 s), aucune erreur \\ \hline
+Contrat d'API & Aptitude fonctionnelle, compatibilité, sécurité & Postman et Newman & 46 requêtes, 101 / 101 assertions réussies \\ \hline
+Parcours de bout en bout & Aptitude fonctionnelle, compatibilité, facilité d'utilisation & Playwright (Chromium, Firefox, mobile) et axe-core & 27 parcours réussis, 0 échec, 2 ignorés ; aucune violation d'accessibilité critique, deux règles de gravité « sérieuse » à corriger \\ \hline
+Performance & Efficacité de performance & autocannon, 20 connexions simultanées & Pire 97,5\textsuperscript{e} centile des lectures : 142~ms (seuil 500~ms) ; connexion avec bcrypt : 561~ms (seuil 2\,000~ms) ; 0 erreur \\ \hline
 Sécurité dynamique & Sécurité & Sondes OWASP Top 10 & 17 / 17 contrôles conformes \\ \hline
-Portabilité, analyse ZAP & Portabilité, sécurité & Docker Compose, OWASP ZAP & Prévues dans le pipeline d'intégration continue ; non exécutées à la date de rédaction, le compte GitHub étant bloqué \\ \hline
+Analyse dynamique & Sécurité & OWASP ZAP (analyse de base) & 1 alerte de risque moyen (directive CSP sans valeur de repli), aucune de risque élevé \\ \hline
+Portabilité & Portabilité & Docker Compose & Configuration valide, build des images de tous les services réussi \\ \hline
+Scénarios fonctionnels & Aptitude fonctionnelle & Script Node.js, MongoDB réel & 120 / 121 scénarios exécutés réussis, 5 non exécutés (tableau~\ref{tab:bilan-tests}) \\ \hline
 \end{longtable}}
 
-L'analyse des dépendances du backend signale trois avis de sécurité visant le pilote MongoDB pour Node.js, dépendance de Mongoose~8, dont le plus grave concerne la validation des enregistrements SRV. La correction proposée par npm impose une montée vers Mongoose~9, changement de version majeure qui doit être testé avant la mise en production ; les configurations locale et Docker se connectent à MongoDB par une adresse directe, sans enregistrement SRV, mais une base hébergée par un service en nuage comme MongoDB Atlas en utiliserait une. La couche de portabilité, qui nécessite Docker, et l'analyse OWASP ZAP ne sont exécutées que dans le pipeline. Le rapport HTML de Playwright conserve le détail de chaque test (figure~\ref{fig:rapport-playwright}). Le tableau~\ref{tab:bilan-tests} récapitule les résultats de la campagne fonctionnelle par sprint.
+Toutes les couches ont été exécutées sur le poste local ; le pipeline d'intégration continue est configuré pour les mêmes couches. Le tableau~\ref{tab:iso} relie chacune des huit caractéristiques de la norme à son exigence, à ses tests, à ses outils et au résultat mesuré ; le verdict est calculé par la campagne elle-même à partir des sorties des outils, une caractéristique n'étant déclarée conforme que si toutes les couches qui la vérifient ont été exécutées et réussies.
+
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{2.5cm}|>{\raggedright\arraybackslash}p{3.8cm}|>{\raggedright\arraybackslash}p{3.7cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{1.5cm}|}
+\caption{Matrice de traçabilité ISO/IEC 25010 (campagne du 14 décembre 2026)}\label{tab:iso}\\
+\hline
+\rowcolor{tabhead}\textbf{Caractéristique} & \textbf{Exigence vérifiée} & \textbf{Tests et outils} & \textbf{Résultat mesuré} & \textbf{Verdict} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{tabhead}\textbf{Caractéristique} & \textbf{Exigence vérifiée} & \textbf{Tests et outils} & \textbf{Résultat mesuré} & \textbf{Verdict} \\ \hline
+\endhead
+6.1 Aptitude fonctionnelle & 100~\% des tests réussis : règles métier, contrat d'API et parcours & Unitaires, intégration, API, bout en bout (\texttt{node:test}, pytest, Newman, Playwright) & 128/128, 20/20, 101/101 assertions, 27 parcours & Conforme \\ \hline
+6.2 Efficacité de performance & Lectures : 97,5\textsuperscript{e} centile $<$ 500~ms avec 20 utilisateurs simultanés, 0 erreur & Charge (autocannon) & 142~ms, 0 erreur & Conforme \\ \hline
+6.3 Compatibilité & Au moins deux navigateurs et un format mobile ; contrat d'API respecté & Bout en bout, API (Playwright, Newman) & Chromium, Firefox et mobile réussis & Conforme \\ \hline
+6.4 Facilité d'utilisation & Parcours réussis, aucune violation d'accessibilité critique (WCAG) & Bout en bout, accessibilité (Playwright, axe-core) & 0 critique ; deux règles « sérieuses » à corriger & Conforme \\ \hline
+6.5 Fiabilité & Panne de la base, accès concurrents et requêtes rejouées : aucune perte ni doublon & Tests de fiabilité (\texttt{node:test}, MongoDB réel) & Tous réussis & Conforme \\ \hline
+6.6 Sécurité & 0 vulnérabilité critique ou haute, 0 problème moyen ou haut, 0 alerte de risque élevé & SAST, dépendances, DAST (ESLint, Bandit, npm audit, pip-audit, sondes OWASP, ZAP) & 0 vulnérabilité, 17/17 sondes, 1 alerte ZAP moyenne & Conforme \\ \hline
+6.7 Maintenabilité & Couverture d'au moins 70~\% des lignes, duplication $<$ 10~\%, 0 erreur d'analyse & Couverture, analyse statique, duplication (\texttt{node:test}, pytest-cov, ESLint, jscpd) & 72,8~\% et 81~\%, duplication de 0,63~\%, 0 erreur & Conforme \\ \hline
+6.8 Portabilité & Configuration valide et build des images reproductible & Validation et build (Docker Compose) & Configuration valide, images construites & Conforme \\ \hline
+\end{longtable}}
+
+Le rapport HTML de Playwright conserve le détail de chaque test de bout en bout (figure~\ref{fig:rapport-playwright}). Le tableau~\ref{tab:bilan-tests} récapitule les résultats de la campagne fonctionnelle par sprint.
 
 {\small
 \begin{longtable}{|>{\raggedright\arraybackslash}p{7.2cm}|>{\centering\arraybackslash}p{2.6cm}|>{\centering\arraybackslash}p{2.6cm}|}
@@ -383,15 +305,15 @@ L'analyse des dépendances du backend signale trois avis de sécurité visant le
 \rowcolor{tabhead}\textbf{Sprint} & \textbf{Scénarios} & \textbf{Réussis} \\ \hline
 \endhead
 Sprint 1 : accès multi-cabinet et rôles & 16 & 16 \\ \hline
-Sprint 2 : e-mails & 31 & 25 \\ \hline
-Sprint 3 : agenda et réservation & 28 & 26 \\ \hline
-Sprint 4 : automatisation et intégrations & 23 & 16 (5 non exécutés) \\ \hline
-Sprint 5 : connaissances, paramétrage et facturation & 23 & 22 \\ \hline
-Sprint 6 : supervision & 5 & 4 \\ \hline
-\textbf{Total} & \textbf{126} & \textbf{109} \\ \hline
+Sprint 2 : e-mails & 31 & 30 \\ \hline
+Sprint 3 : agenda et réservation & 28 & 28 \\ \hline
+Sprint 4 : automatisation et intégrations & 23 & 18 (5 non exécutés) \\ \hline
+Sprint 5 : connaissances, paramétrage et facturation & 23 & 23 \\ \hline
+Sprint 6 : supervision & 5 & 5 \\ \hline
+\textbf{Total} & \textbf{126} & \textbf{120} \\ \hline
 \end{longtable}}
 
-La première campagne, exécutée le 17 novembre 2026, avait donné 91 scénarios réussis sur les 106 exécutables sans compte externe ; les écarts relevés, dont sept relevaient de la sécurité, ont été corrigés. La deuxième, exécutée le 29 novembre 2026, a donné 93 scénarios réussis sur 107 et 66 tests backend réussis sur 67. La troisième, exécutée le 30 novembre 2026, a donné 107 scénarios réussis sur 121 et 79 tests backend réussis sur 79. La quatrième, exécutée le 14 décembre 2026 contre une base MongoDB dédiée et sans aucun accès à la messagerie réelle, a donné 109 scénarios réussis sur 121. Les douze écarts restants ont ensuite été corrigés dans le code, comme indiqué dans chaque sprint  ; une nouvelle exécution de la campagne permettra de les confirmer. Cette démarche a montré l'intérêt de tests exécutés contre l'application réelle : plusieurs anomalies, notamment l'attribution d'un nouvel utilisateur au premier cabinet existant, l'accès sans authentification à certains points d'accès ou l'absence des index d'unicité en base, n'étaient pas détectables par les tests unitaires.
+La première campagne, exécutée le 17 novembre 2026, avait donné 91 scénarios réussis sur les 106 exécutables sans compte externe ; les écarts relevés, dont sept relevaient de la sécurité, ont été corrigés. La deuxième, exécutée le 29 novembre 2026, a donné 93 scénarios réussis sur 107 et 66 tests backend réussis sur 67. La troisième, exécutée le 30 novembre 2026, a donné 107 scénarios réussis sur 121 et 79 tests backend réussis sur 79. La quatrième, exécutée le 13 décembre 2026, a donné 120 scénarios réussis sur 121 et 128 tests backend réussis sur 128 : les écarts relevés ont été corrigés dans le code, chacun étant couvert par un test qui échoue sur la version précédente, et seul TEST-45 reste en échec, l'envoi d'une réponse exigeant une boîte Gmail réellement connectée. La version finale, qui réunit les travaux de toute l'équipe, a été mesurée le 14 décembre 2026 avec les mêmes résultats fonctionnels : 120 scénarios réussis sur 121 et 128 tests backend réussis sur 128. La campagne du 13 décembre a aussi révélé trois défauts qu'aucun scénario ne visait : un fil de conversation patient lisible sans authentification, une recherche d'e-mails qui interprétait le texte saisi comme une expression régulière, et deux vulnérabilités critiques du pilote MongoDB, corrigées par le passage à mongoose~9. La couverture de 69,8~\% annoncée le 30 novembre ne portait que sur les fichiers chargés par les tests ; les nouveaux tests des routes la portent à 72,7~\% en incluant toutes les routes. Cette démarche a montré l'intérêt de tests exécutés contre l'application réelle : plusieurs anomalies, notamment l'attribution d'un nouvel utilisateur au premier cabinet existant, l'accès sans authentification à certains points d'accès ou l'absence des index d'unicité en base, n'étaient pas détectables par les tests unitaires.
 
 
 \subsection{Expérimentation d'un classifieur par apprentissage automatique}
@@ -420,7 +342,13 @@ Ces résultats sont nettement insuffisants : aucune urgence de l'ensemble de tes
 
 \subsection{Conteneurisation}
 
-Chaque service dispose de son propre Dockerfile : l'API repose sur une image \texttt{node:20-alpine} n'installant que les dépendances de production, le service d'IA sur une image \texttt{python:3.11-slim} exécutée par Uvicorn, et le frontend sur une construction en deux étapes, l'application étant compilée dans une image Node.js puis servie par une image \texttt{nginx:alpine} de petite taille. Le fichier d'orchestration Docker Compose décrit les sept conteneurs de la solution, leur réseau commun, l'ordre de démarrage et deux volumes persistants, pour les données MongoDB et pour la configuration de n8n. La clé de signature des jetons et la clé interne partagée avec n8n sont obligatoirement fournies par un fichier d'environnement externe au dépôt : le démarrage est refusé si elles sont absentes. Le mot de passe administrateur de Grafana, la clé de chiffrement de l'API et celle de n8n sont fournis de la même manière, sans valeur par défaut, à partir du modèle \texttt{.env.example} ; l'accès à l'éditeur de n8n repose sur le compte propriétaire créé au premier lancement, et l'API refuse de démarrer en production sans clé de chiffrement. Une fois ce fichier d'environnement renseigné, l'ensemble de la solution se démarre avec la commande \texttt{docker compose up}.
+Chaque service dispose de son propre Dockerfile : l'API repose sur une image \texttt{node:20-alpine} n'installant que les dépendances de production, le service d'IA sur une image \texttt{python:3.12-slim} exécutée par Uvicorn, et le frontend sur une construction en deux étapes, l'application étant compilée dans une image Node.js puis servie par une image \texttt{nginx:alpine} de petite taille. Le fichier d'orchestration Docker Compose décrit les sept conteneurs de la solution, leur réseau commun, l'ordre de démarrage et trois volumes persistants, pour les données MongoDB, la configuration de n8n et les données de l'API. La clé de signature des jetons et la clé interne partagée avec n8n sont obligatoirement fournies par un fichier d'environnement externe au dépôt : le démarrage est refusé si elles sont absentes. Le mot de passe administrateur de Grafana, la clé de chiffrement de l'API et celle de n8n sont fournis de la même manière, sans valeur par défaut, à partir du modèle \texttt{.env.example} ; l'accès à l'éditeur de n8n repose sur le compte propriétaire créé au premier lancement, et l'API refuse de démarrer en production sans clé de chiffrement. Une fois ce fichier d'environnement renseigné, l'ensemble de la solution se démarre avec la commande \texttt{docker compose up}. La figure~\ref{fig:docker} montre les sept conteneurs en cours d'exécution, avec le port publié par chacun.
+
+\begin{figure}[H]\centering
+{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}%
+\fbox{\includegraphics[width=\dimexpr\textwidth-0.8pt\relax,height=0.3\textheight,keepaspectratio]{images/r3_docker.png}}}
+\caption{Conteneurs de la solution en cours d'exécution dans Docker Desktop}\label{fig:docker}
+\end{figure}
 
 
 \subsection{Intégration continue}
@@ -429,52 +357,42 @@ Le pipeline GitHub Actions est déclenché à chaque envoi sur les branches prin
 
 \begin{figure}[H]
 \centering
-\resizebox{0.95\textwidth}{!}{%
-\begin{tikzpicture}[
-  font=\footnotesize,
-  job/.style={draw,thick,rounded corners=4pt,align=center,text width=3.2cm,minimum height=1.3cm,fill=bandeau!8},
-  fl/.style={-{Stealth[length=2mm]},thick}]
-  \node[job,fill=orange!12] (push) at (0,0) {Envoi ou demande\\de fusion};
-  \node[job] (unit) at (4.4,2.3) {\texttt{unit}\\Node.js 22 + MongoDB 7\\unitaires, intégration,\\fiabilité};
-  \node[job] (stat) at (4.4,0) {\texttt{static}\\pytest, ESLint, jscpd,\\npm audit, pip-audit,\\Bandit};
-  \node[job] (triv) at (4.4,-2.2) {\texttt{trivy}\\dépendances, secrets,\\configuration};
-  \node[job] (run) at (9.2,2.3) {\texttt{runtime}\\Newman, Playwright,\\autocannon, DAST, ZAP};
-  \node[job,fill=green!8] (port) at (9.2,-0.6) {\texttt{portability}\\build, démarrage\\de la pile, \texttt{/health}};
-  \draw[fl] (push) -- (unit); \draw[fl] (push) -- (stat); \draw[fl] (push) -- (triv);
-  \draw[fl] (unit) -- (run);
-  \draw[fl] (unit.east) -- (port.north west); \draw[fl] (stat) -- (port);
-\end{tikzpicture}}
+\diagramme{29_pipeline_dintegration_continue}
 \caption{Pipeline d'intégration continue}\label{fig:ci}
 \end{figure}
 
-Aucun échec n'est masqué : un test en échec fait échouer sa tâche et empêche l'exécution des tâches qui en dépendent. À la date de rédaction, les tâches ne démarrent pas sur GitHub, le compte hébergeant le dépôt étant bloqué pour un motif de facturation ; la même campagne a donc été exécutée localement.
+Aucun échec n'est masqué : un test en échec fait échouer sa tâche et empêche l'exécution des tâches qui en dépendent. La même campagne se lance en local avec une seule commande : les résultats présentés dans ce rapport proviennent de cette exécution locale.
 
 
 \subsection{Déploiement}
 
-L'API est déployée sur Render à partir du dépôt GitHub et d'un fichier de configuration versionné, qui décrit le service, ses commandes de construction et de démarrage et ses variables d'environnement. L'offre gratuite retenue met le service en veille après une période d'inactivité, ce qui allonge le temps de réponse de la première requête d'environ trente à cinquante secondes. Le service d'IA et le frontend ne sont pas encore déployés : l'API déployée doit être reconfigurée avec l'adresse publique du service d'IA, et la dernière version du dépôt reste à redéployer, les secrets de production étant déclarés dans le fichier de configuration pour être saisis dans le tableau de bord de Render.
+Le déploiement de l'API est configuré pour la plateforme Render. Un fichier versionné, \texttt{render.yaml}, décrit le service, ses commandes de construction et de démarrage et ses variables d'environnement ; les secrets de production n'y figurent pas et sont saisis dans le tableau de bord de Render. L'offre gratuite retenue met le service en veille après une période d'inactivité, ce qui allonge le temps de réponse de la première requête. La solution complète fonctionne sur la pile Docker Compose présentée plus haut, sur laquelle ont été relevées les captures de supervision ; la mise en ligne publique de l'ensemble des services constitue la prochaine étape.
 
 
 \subsection{Supervision}
 
-L'API expose, sur le point d'accès \texttt{/metrics}, les métriques par défaut du processus Node.js (mémoire, utilisation du processeur, boucle d'événements) et un compteur des requêtes HTTP ventilé par méthode, route et code de retour. Le service d'IA expose lui aussi un point d'accès \texttt{/metrics}, qui compte ses requêtes par route et par code de retour. Prometheus collecte ces métriques toutes les quinze secondes sur l'API et sur le service d'IA, et chaque service expose un point de contrôle de son état de santé. Un tableau de bord Grafana, fourni avec le dépôt et chargé automatiquement au démarrage de Grafana avec sa source de données, présente l'état des services, le volume de requêtes de l'API et du service d'IA, le taux d'erreurs, la mémoire et la latence de la boucle d'événements de l'API. La figure~\ref{fig:metriques} montre la fin de la page \texttt{/metrics} de l'API après l'exécution des workflows n8n présentés au chapitre précédent : le compteur \texttt{http\_requests\_total} y recense, par route et par code de retour, les appels d'ingestion, de synchronisation de l'agenda, d'alerte d'urgence et de test de bout en bout.
+L'API expose, sur le point d'accès \texttt{/metrics}, les métriques par défaut du processus Node.js (mémoire, utilisation du processeur, boucle d'événements) et un compteur des requêtes HTTP ventilé par méthode, route et code de retour. Le service d'IA expose lui aussi un point d'accès \texttt{/metrics}, qui compte ses requêtes par route et par code de retour. Prometheus collecte ces métriques toutes les quinze secondes sur l'API et sur le service d'IA (figure~\ref{fig:prometheus}), et chaque service expose un point de contrôle de son état de santé. Un tableau de bord Grafana, fourni avec le dépôt et chargé automatiquement au démarrage de Grafana avec sa source de données, présente l'état des services, le volume de requêtes de l'API et du service d'IA, le taux d'erreurs, la mémoire et la latence de la boucle d'événements de l'API.
+
+\begin{figure}[H]\centering
+{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}%
+\fbox{\includegraphics[width=\dimexpr\textwidth-0.8pt\relax,height=0.3\textheight,keepaspectratio]{images/r3_prometheus.png}}}
+\caption{Cibles collectées par Prometheus : l'API et le service d'IA sont joignables}\label{fig:prometheus}
+\end{figure}
+
+La figure~\ref{fig:grafana} montre la partie haute de ce tableau de bord, relevée le 14 décembre 2026 sur la pile locale. Les deux services sont disponibles. La courbe constante de la route \texttt{/metrics}, proche de 0,067 requête par seconde, correspond à la collecte de Prometheus toutes les quinze secondes, et le pic de la route \texttt{/health} aux contrôles de santé effectués après le redémarrage des conteneurs. Le panneau des erreurs 5xx est vide, car l'API n'en a renvoyé aucune sur la période affichée. Ces mesures attestent le fonctionnement de la chaîne de supervision ; elles ne représentent pas une charge d'utilisation réelle.
+
+\begin{figure}[H]\centering
+{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}%
+\fbox{\includegraphics[width=\dimexpr\textwidth-0.8pt\relax,height=0.3\textheight,keepaspectratio]{images/r3_grafana.png}}}
+\caption{Tableau de bord Grafana de la solution}\label{fig:grafana}
+\end{figure}
+
+La figure~\ref{fig:metriques} montre la fin de la page \texttt{/metrics} de l'API après l'exécution des workflows n8n présentés au chapitre précédent : le compteur \texttt{http\_requests\_total} y recense, par route et par code de retour, les appels d'ingestion, de synchronisation de l'agenda, d'alerte d'urgence et de test de bout en bout.
 
 
 \subsection{Tests et validation du sprint}
 
-{\small
-\begin{longtable}{|>{\raggedright\arraybackslash}p{1.85cm}|>{\raggedright\arraybackslash}p{4.4cm}|>{\raggedright\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}p{3.65cm}|>{\raggedright\arraybackslash}p{1.35cm}|}
-\caption{Scénarios de test du Sprint 6}\label{tab:tests-s6}\\
-\hline
-\rowcolor{tabhead}\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Résultat observé} & \textbf{Statut} \\ \hline
-\endfirsthead
-\hline
-\rowcolor{tabhead}\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Résultat observé} & \textbf{Statut} \\ \hline
-\endhead
-\lignesgenerees{tests_s6}
-\end{longtable}}
-
-Lors de la dernière exécution, quatre des cinq scénarios sont réussis. Le test TEST-126 vérifie la limitation du débit : au-delà du quota de requêtes par adresse IP, l'API répond par le code \texttt{429}. Le service d'IA n'exposait pas encore de métriques (TEST-125) : le point d'accès \texttt{/metrics} décrit ci-dessus a été ajouté depuis, et ce scénario sera réexécuté lors de la prochaine campagne.
+Les cinq scénarios (annexe~\ref{anx:tests}, tableau~\ref{tab:tests-s6}) sont réussis. Le test TEST-126 vérifie la limitation du débit : au-delà du quota de requêtes par adresse IP, l'API répond par le code \texttt{429}. Ce quota, de 1~000 requêtes par quart d'heure par défaut, est abaissé à 150 dans l'environnement de test. Le service d'IA expose ses métriques (TEST-125).
 
 \begin{figure}[H]\centering
 {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}%
@@ -484,11 +402,11 @@ Lors de la dernière exécution, quatre des cinq scénarios sont réussis. Le te
 
 \begin{figure}[H]\centering
 {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}%
-\fbox{\includegraphics[width=\dimexpr\textwidth-0.8pt\relax,height=0.42\textheight,keepaspectratio]{images/r3_playwright.png}}}
-\caption{Rapport Playwright de la campagne de tests du 13 décembre 2026}\label{fig:rapport-playwright}
+\fbox{\includegraphics[width=\dimexpr\textwidth-0.8pt\relax,height=0.3\textheight,keepaspectratio]{images/r3_playwright.png}}}
+\caption{Rapport Playwright de la campagne de tests du 14 décembre 2026}\label{fig:rapport-playwright}
 \end{figure}
 
 
 \sectionsansnum{Conclusion}
 
-Au terme de cette troisième release, chaque cabinet dispose d'une base documentaire sur laquelle l'assistant fonde ses réponses sans rien inventer, d'un paramétrage de l'assistant, d'un abonnement réglé en ligne en mode test et d'un journal d'audit de ses actions sensibles. La solution est conteneurisée, intégrée en continu, déployée et supervisée, et une campagne de tests qualité organisée selon la norme ISO/IEC 25010 en vérifie le comportement, de l'analyse statique aux scénarios exécutés contre l'application réelle. L'expérimentation d'un classifieur entraîné a montré qu'en l'absence d'un jeu de données conséquent, le moteur à base de règles reste le choix le plus sûr pour la détection des urgences.
+Au terme de cette troisième release, chaque cabinet dispose d'une base documentaire sur laquelle l'assistant fonde ses réponses sans rien inventer, d'un paramétrage de l'assistant, d'un abonnement réglé en ligne en mode test et d'un journal d'audit de ses actions sensibles. La solution est conteneurisée et supervisée, son pipeline d'intégration continue et son déploiement sont configurés, et une campagne de tests qualité organisée selon la norme ISO/IEC 25010 en vérifie le comportement, de l'analyse statique aux scénarios exécutés contre l'application réelle. L'expérimentation d'un classifieur entraîné a montré qu'en l'absence d'un jeu de données conséquent, le moteur à base de règles reste le choix le plus sûr pour la détection des urgences.

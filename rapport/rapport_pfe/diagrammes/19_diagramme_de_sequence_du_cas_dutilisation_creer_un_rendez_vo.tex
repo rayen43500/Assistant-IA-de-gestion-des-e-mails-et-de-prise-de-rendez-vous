@@ -1,0 +1,36 @@
+\begin{tikzpicture}[font=\footnotesize]
+  \draw[dashed,gray] (0.00,0) -- (0.00,-11.51);
+  \pic at (0.00,1.05) {acteur}; \node[below,fill=white,inner sep=1.5pt] at (0.00,0.45) {Praticien};
+  \draw[dashed,gray] (4.15,0) -- (4.15,-11.51);
+  \node[dpart] at (4.15,0.38) {Interface};
+  \draw[dashed,gray] (9.92,0) -- (9.92,-11.51);
+  \node[dpart] at (9.92,0.38) {API (rendez-vous)};
+  \draw[dashed,gray] (17.98,0) -- (17.98,-11.51);
+  \node[dpart] at (17.98,0.38) {MongoDB};
+  \draw[dbar] (4.04,-0.89) rectangle (4.26,-10.49);
+  \draw[dbar] (9.81,-1.51) rectangle (10.03,-9.87);
+  \draw[dbar] (17.87,-2.13) rectangle (18.09,-2.91);
+  \draw[dbar] (17.87,-5.61) rectangle (18.09,-8.63);
+  \draw[dbar] (17.87,-9.09) rectangle (18.09,-9.49);
+  \draw[thick] (-2.87,-3.23) rectangle (18.81,-11.01);
+  \node[draw,thick,anchor=north west,fill=black!8,font=\scriptsize\bfseries,inner sep=2.5pt] (t) at (-2.87,-3.23) {alt};
+  \node[anchor=west,fill=white,font=\scriptsize,inner sep=1.5pt] at ([xshift=3pt]t.east) {[créneau déjà réservé]};
+  \draw[thick,dashed] (-2.87,-4.65) -- (18.81,-4.65);
+  \node[anchor=north west,fill=white,font=\scriptsize,inner sep=1.5pt] at (-2.77,-4.70) {[créneau libre]};
+  \draw[thick] (-2.59,-6.09) rectangle (18.53,-10.71);
+  \node[draw,thick,anchor=north west,fill=black!8,font=\scriptsize\bfseries,inner sep=2.5pt] (t) at (-2.59,-6.09) {alt};
+  \node[anchor=west,fill=white,font=\scriptsize,inner sep=1.5pt] at ([xshift=3pt]t.east) {[erreur d'unicité (requête concurrente)]};
+  \draw[thick,dashed] (-2.59,-7.51) -- (18.53,-7.51);
+  \node[anchor=north west,fill=white,font=\scriptsize,inner sep=1.5pt] at (-2.49,-7.56) {[création réussie]};
+  \draw[dsync] (0.00,-0.97) -- node[dmsg,yshift=1pt,pos=0.50] {saisit le rendez-vous} (4.04,-0.97);
+  \draw[dsync] (4.26,-1.59) -- node[dmsg,yshift=1pt,pos=0.50] {POST /api/appointments} (9.81,-1.59);
+  \draw[dsync] (10.03,-2.21) -- node[dmsg,yshift=1pt,pos=0.50] {Appointment.findOne(conflit)} (17.87,-2.21);
+  \draw[dret] (17.87,-2.83) -- node[dmsg,yshift=1pt,pos=0.50] {résultat} (10.03,-2.83);
+  \draw[dret] (9.81,-4.35) -- node[dmsg,yshift=1pt,pos=0.50] {409 conflit détecté} (4.26,-4.35);
+  \draw[dsync] (10.03,-5.69) -- node[dmsg,yshift=1pt,pos=0.50] {Appointment.create(...)} (17.87,-5.69);
+  \draw[dret] (9.81,-7.21) -- node[dmsg,yshift=1pt,pos=0.50] {409 double réservation empêchée} (4.26,-7.21);
+  \draw[dret] (17.87,-8.55) -- node[dmsg,yshift=1pt,pos=0.50] {rendez-vous} (10.03,-8.55);
+  \draw[dsync] (10.03,-9.17) -- node[dmsg,yshift=1pt,pos=0.50] {AuditLog.create(APPOINTMENT\_CREATED)} (17.87,-9.17);
+  \draw[dret] (9.81,-9.79) -- node[dmsg,yshift=1pt,pos=0.50] {201 rendez-vous} (4.26,-9.79);
+  \draw[dret] (4.04,-10.41) -- node[dmsg,yshift=1pt,pos=0.50] {rendez-vous affiché} (0.00,-10.41);
+\end{tikzpicture}%

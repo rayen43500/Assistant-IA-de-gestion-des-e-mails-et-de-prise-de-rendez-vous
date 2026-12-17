@@ -56,36 +56,34 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F9FC] text-[#14213D] flex flex-col font-sans selection:bg-blue-100 selection:text-blue-900">
+    <div className="min-h-screen app-backdrop text-[#14213D] flex flex-col font-sans selection:bg-blue-100 selection:text-blue-900">
       {/* 01. HEADER */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E8EDF4]">
         <div className="max-w-7xl mx-auto px-6 h-18 flex items-center justify-between">
           {/* Logo */}
-          <div className="flex items-center gap-3 cursor-pointer" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-            <div className="w-10 h-10 rounded-2xl bg-[#2563EB] flex items-center justify-center text-white shadow-md shadow-blue-600/20">
-              <Bot className="w-5 h-5" />
-            </div>
+          <div className="flex items-center gap-3 cursor-pointer shrink-0" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+            <img src="/logo-icon.png" alt="SecrétaireDalenda" className="w-10 h-10 object-contain shrink-0" />
             <div>
               <span className="text-xl font-black tracking-tight text-[#14213D]">
-                MediLaw<span className="text-[#2563EB]">AI</span>
+                Secrétaire<span className="text-[#2A9D8F]">Dalenda</span>
               </span>
-              <span className="block text-[10px] font-bold text-slate-400 -mt-0.5">
-                Secrétariat Intelligent 24h/24
+              <span className="hidden xl:block whitespace-nowrap text-[10px] font-bold text-slate-400 -mt-0.5">
+                Le secrétariat intelligent des cabinets
               </span>
             </div>
           </div>
 
           {/* Navigation Principale */}
-          <nav className="hidden lg:flex items-center gap-8 text-xs font-semibold text-slate-600">
-            <a href="#features" className="hover:text-[#2563EB] transition-colors">Fonctionnalités</a>
-            <a href="#solutions" className="hover:text-[#2563EB] transition-colors">Solutions métiers</a>
-            <a href="#how-it-works" className="hover:text-[#2563EB] transition-colors">Comment ça marche</a>
-            <a href="#pricing" className="hover:text-[#2563EB] transition-colors">Tarifs</a>
-            <a href="#faq" className="hover:text-[#2563EB] transition-colors">FAQ</a>
+          <nav className="hidden lg:flex items-center gap-6 whitespace-nowrap text-xs font-semibold text-slate-600">
+            <a href="#features" className="hover:text-[#1F8073] transition-colors">Fonctionnalités</a>
+            <a href="#solutions" className="hover:text-[#1F8073] transition-colors">Solutions métiers</a>
+            <a href="#how-it-works" className="hover:text-[#1F8073] transition-colors">Comment ça marche</a>
+            <a href="#pricing" className="hover:text-[#1F8073] transition-colors">Tarifs</a>
+            <a href="#faq" className="hover:text-[#1F8073] transition-colors">FAQ</a>
           </nav>
 
           {/* Boutons à droite */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
             <button
               onClick={onOpenPatientPortal}
               className="hidden sm:inline-flex text-xs font-bold text-emerald-700 hover:text-emerald-800 px-3.5 py-2 rounded-xl transition-colors"
@@ -94,14 +92,14 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
             </button>
             <button
               onClick={() => onOpenAuth?.('LOGIN')}
-              className="text-xs font-bold text-slate-700 hover:text-[#2563EB] px-3.5 py-2 rounded-xl transition-colors"
+              className="text-xs font-bold text-slate-700 hover:text-[#1F8073] px-3.5 py-2 rounded-xl transition-colors"
             >
               Connexion Professionnel
             </button>
 
             <button
               onClick={onOpenOnboarding}
-              className="text-xs font-bold text-white bg-[#2563EB] hover:bg-blue-700 active:scale-[0.98] px-4 py-2.5 rounded-xl shadow-md shadow-blue-600/20 transition-all flex items-center gap-1.5"
+              className="text-xs font-bold text-white bg-[#1F8073] hover:bg-blue-700 active:scale-[0.98] px-4 py-2.5 rounded-xl shadow-md shadow-blue-600/20 transition-all flex items-center gap-1.5"
             >
               <span>Créer mon cabinet</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -115,11 +113,11 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
         <div className="max-w-5xl mx-auto text-center space-y-6">
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-[#14213D] tracking-tight leading-[1.12]">
             Votre secrétariat. Plus intelligent. <br />
-            <span className="text-[#2563EB]">Disponible 24h/24.</span>
+            <span className="text-[#1F8073]">Disponible 24h/24.</span>
           </h1>
 
           <p className="text-base sm:text-lg text-slate-600 max-w-3xl mx-auto leading-relaxed">
-            MediLawAI automatise la gestion de vos e-mails, simplifie la prise de rendez-vous et accompagne votre secrétariat grâce à l'intelligence artificielle.
+            SecrétaireDalenda automatise la gestion de vos e-mails, simplifie la prise de rendez-vous et accompagne votre secrétariat grâce à l'intelligence artificielle.
           </p>
 
           <p className="text-sm font-semibold text-slate-700">
@@ -130,7 +128,7 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
           <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
             <button
               onClick={onOpenOnboarding}
-              className="px-6 py-3.5 bg-[#2563EB] hover:bg-blue-700 active:scale-[0.98] text-white rounded-xl text-xs font-bold shadow-lg shadow-blue-600/25 transition-all flex items-center gap-2"
+              className="px-6 py-3.5 bg-[#1F8073] hover:bg-blue-700 active:scale-[0.98] text-white rounded-xl text-xs font-bold shadow-lg shadow-blue-600/25 transition-all flex items-center gap-2"
             >
               <span>Créer mon cabinet</span>
               <ArrowRight className="w-4 h-4" />
@@ -210,7 +208,7 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
               <div className="p-4 bg-[#F7F9FC] rounded-2xl border border-[#E8EDF4] space-y-3">
                 <div className="flex items-center justify-between font-bold text-slate-800">
                   <span className="flex items-center gap-1.5">
-                    <Calendar className="w-4 h-4 text-[#2563EB]" /> Planning du Jour
+                    <Calendar className="w-4 h-4 text-[#1F8073]" /> Planning du Jour
                   </span>
                   <span className="text-[10px] text-slate-400 font-mono">Mardi 03 Nov</span>
                 </div>
@@ -243,7 +241,7 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
               <div className="p-4 bg-[#F7F9FC] rounded-2xl border border-[#E8EDF4] space-y-3">
                 <div className="flex items-center justify-between font-bold text-slate-800">
                   <span className="flex items-center gap-1.5">
-                    <Mail className="w-4 h-4 text-[#2563EB]" /> Gestion E-mails IA
+                    <Mail className="w-4 h-4 text-[#1F8073]" /> Gestion E-mails IA
                   </span>
                   <span className="text-[10px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full font-bold">Brouillons prêts</span>
                 </div>
@@ -269,7 +267,7 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
               <div className="p-4 bg-[#F7F9FC] rounded-2xl border border-[#E8EDF4] space-y-3">
                 <div className="flex items-center justify-between font-bold text-slate-800">
                   <span className="flex items-center gap-1.5">
-                    <Bot className="w-4 h-4 text-[#2563EB]" /> Copilote Cabinet IA
+                    <Bot className="w-4 h-4 text-[#1F8073]" /> Copilote Cabinet IA
                   </span>
                   <span className="text-[10px] text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full font-bold">Actif 24/7</span>
                 </div>
@@ -295,7 +293,7 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
       <section id="features" className="py-20 px-6 bg-white border-t border-[#E8EDF4]">
         <div className="max-w-6xl mx-auto space-y-12">
           <div className="text-center max-w-2xl mx-auto space-y-3">
-            <span className="text-xs font-bold text-[#2563EB] uppercase tracking-wider">Fonctionnalités</span>
+            <span className="text-xs font-bold text-[#1F8073] uppercase tracking-wider">Fonctionnalités</span>
             <h2 className="text-3xl sm:text-4xl font-black text-[#14213D] tracking-tight">
               Un secrétariat intelligent qui travaille avec vous.
             </h2>
@@ -307,8 +305,8 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {/* 01 */}
             <div className="p-6 rounded-2xl border border-[#E8EDF4] bg-[#F7F9FC] space-y-3 hover:border-blue-300 transition-colors">
-              <span className="text-xs font-mono font-bold text-[#2563EB]">01</span>
-              <div className="w-10 h-10 rounded-xl bg-blue-100 text-[#2563EB] flex items-center justify-center font-bold">
+              <span className="text-xs font-mono font-bold text-[#1F8073]">01</span>
+              <div className="w-10 h-10 rounded-xl bg-blue-100 text-[#1F8073] flex items-center justify-center font-bold">
                 <Mail className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-sm text-[#14213D]">Gestion intelligente des e-mails</h3>
@@ -319,8 +317,8 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
 
             {/* 02 */}
             <div className="p-6 rounded-2xl border border-[#E8EDF4] bg-[#F7F9FC] space-y-3 hover:border-blue-300 transition-colors">
-              <span className="text-xs font-mono font-bold text-[#2563EB]">02</span>
-              <div className="w-10 h-10 rounded-xl bg-blue-100 text-[#2563EB] flex items-center justify-center font-bold">
+              <span className="text-xs font-mono font-bold text-[#1F8073]">02</span>
+              <div className="w-10 h-10 rounded-xl bg-blue-100 text-[#1F8073] flex items-center justify-center font-bold">
                 <Calendar className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-sm text-[#14213D]">Gestion des rendez-vous</h3>
@@ -331,8 +329,8 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
 
             {/* 03 */}
             <div className="p-6 rounded-2xl border border-[#E8EDF4] bg-[#F7F9FC] space-y-3 hover:border-blue-300 transition-colors">
-              <span className="text-xs font-mono font-bold text-[#2563EB]">03</span>
-              <div className="w-10 h-10 rounded-xl bg-blue-100 text-[#2563EB] flex items-center justify-center font-bold">
+              <span className="text-xs font-mono font-bold text-[#1F8073]">03</span>
+              <div className="w-10 h-10 rounded-xl bg-blue-100 text-[#1F8073] flex items-center justify-center font-bold">
                 <Globe className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-sm text-[#14213D]">Réservation en ligne</h3>
@@ -343,8 +341,8 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
 
             {/* 04 */}
             <div className="p-6 rounded-2xl border border-[#E8EDF4] bg-[#F7F9FC] space-y-3 hover:border-blue-300 transition-colors">
-              <span className="text-xs font-mono font-bold text-[#2563EB]">04</span>
-              <div className="w-10 h-10 rounded-xl bg-blue-100 text-[#2563EB] flex items-center justify-center font-bold">
+              <span className="text-xs font-mono font-bold text-[#1F8073]">04</span>
+              <div className="w-10 h-10 rounded-xl bg-blue-100 text-[#1F8073] flex items-center justify-center font-bold">
                 <MessageSquare className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-sm text-[#14213D]">Rappels automatiques</h3>
@@ -355,8 +353,8 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
 
             {/* 05 */}
             <div className="p-6 rounded-2xl border border-[#E8EDF4] bg-[#F7F9FC] space-y-3 hover:border-blue-300 transition-colors">
-              <span className="text-xs font-mono font-bold text-[#2563EB]">05</span>
-              <div className="w-10 h-10 rounded-xl bg-blue-100 text-[#2563EB] flex items-center justify-center font-bold">
+              <span className="text-xs font-mono font-bold text-[#1F8073]">05</span>
+              <div className="w-10 h-10 rounded-xl bg-blue-100 text-[#1F8073] flex items-center justify-center font-bold">
                 <Bot className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-sm text-[#14213D]">Assistant IA</h3>
@@ -367,8 +365,8 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
 
             {/* 06 */}
             <div className="p-6 rounded-2xl border border-[#E8EDF4] bg-[#F7F9FC] space-y-3 hover:border-blue-300 transition-colors">
-              <span className="text-xs font-mono font-bold text-[#2563EB]">06</span>
-              <div className="w-10 h-10 rounded-xl bg-blue-100 text-[#2563EB] flex items-center justify-center font-bold">
+              <span className="text-xs font-mono font-bold text-[#1F8073]">06</span>
+              <div className="w-10 h-10 rounded-xl bg-blue-100 text-[#1F8073] flex items-center justify-center font-bold">
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-sm text-[#14213D]">Validation humaine</h3>
@@ -384,7 +382,7 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
       <section id="solutions" className="py-20 px-6 bg-[#F7F9FC] border-t border-[#E8EDF4]">
         <div className="max-w-6xl mx-auto space-y-12">
           <div className="text-center max-w-2xl mx-auto space-y-3">
-            <span className="text-xs font-bold text-[#2563EB] uppercase tracking-wider">Solutions Métiers</span>
+            <span className="text-xs font-bold text-[#1F8073] uppercase tracking-wider">Solutions Métiers</span>
             <h2 className="text-3xl sm:text-4xl font-black text-[#14213D] tracking-tight">
               Une solution adaptée à votre profession.
             </h2>
@@ -397,7 +395,7 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
             {/* Carte Médicale */}
             <div className="bg-white rounded-3xl border border-[#E8EDF4] p-8 space-y-6 shadow-xs flex flex-col justify-between">
               <div className="space-y-4">
-                <div className="w-12 h-12 rounded-2xl bg-blue-100 text-[#2563EB] flex items-center justify-center font-bold">
+                <div className="w-12 h-12 rounded-2xl bg-blue-100 text-[#1F8073] flex items-center justify-center font-bold">
                   <Stethoscope className="w-6 h-6" />
                 </div>
                 <div>
@@ -426,7 +424,7 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
 
               <button
                 onClick={handleSelectMedical}
-                className="w-full py-3 bg-[#2563EB] hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs transition-colors flex items-center justify-center gap-2"
+                className="w-full py-3 bg-[#1F8073] hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs transition-colors flex items-center justify-center gap-2"
               >
                 <span>Découvrir la solution médicale</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -479,7 +477,7 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
       <section id="how-it-works" className="py-20 px-6 bg-white border-t border-[#E8EDF4]">
         <div className="max-w-6xl mx-auto space-y-12">
           <div className="text-center max-w-2xl mx-auto space-y-3">
-            <span className="text-xs font-bold text-[#2563EB] uppercase tracking-wider">Parcours Simple</span>
+            <span className="text-xs font-bold text-[#1F8073] uppercase tracking-wider">Parcours Simple</span>
             <h2 className="text-3xl sm:text-4xl font-black text-[#14213D] tracking-tight">
               Votre cabinet opérationnel en quelques étapes.
             </h2>
@@ -497,7 +495,7 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
               { num: '05', title: 'Validez et pilotez', desc: 'Approuvez les réponses et gérez votre planning.' }
             ].map((step, idx) => (
               <div key={idx} className="p-5 rounded-2xl border border-[#E8EDF4] bg-[#F7F9FC] space-y-2">
-                <span className="text-xs font-mono font-black text-[#2563EB]">{step.num}</span>
+                <span className="text-xs font-mono font-black text-[#1F8073]">{step.num}</span>
                 <h3 className="font-bold text-xs text-[#14213D]">{step.title}</h3>
                 <p className="text-[11px] text-slate-500 leading-relaxed">{step.desc}</p>
               </div>
@@ -510,7 +508,7 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
       <section className="py-20 px-6 bg-[#F7F9FC] border-t border-[#E8EDF4]">
         <div className="max-w-6xl mx-auto space-y-12">
           <div className="text-center max-w-2xl mx-auto space-y-3">
-            <span className="text-xs font-bold text-[#2563EB] uppercase tracking-wider">Écosystème Connecté</span>
+            <span className="text-xs font-bold text-[#1F8073] uppercase tracking-wider">Écosystème Connecté</span>
             <h2 className="text-3xl sm:text-4xl font-black text-[#14213D] tracking-tight">
               Toutes vos tâches connectées dans un seul écosystème.
             </h2>
@@ -537,7 +535,7 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
             </div>
 
             <div className="p-5 bg-white rounded-2xl border border-[#E8EDF4] shadow-2xs space-y-2">
-              <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center mx-auto">
+              <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#1F8073] flex items-center justify-center mx-auto">
                 <Calendar className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-xs text-[#14213D]">Google Calendar</h3>
@@ -567,7 +565,7 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
       <section className="py-20 px-6 bg-white border-t border-[#E8EDF4]">
         <div className="max-w-6xl mx-auto space-y-12">
           <div className="text-center max-w-2xl mx-auto space-y-3">
-            <span className="text-xs font-bold text-[#2563EB] uppercase tracking-wider">Sécurité</span>
+            <span className="text-xs font-bold text-[#1F8073] uppercase tracking-wider">Sécurité</span>
             <h2 className="text-3xl sm:text-4xl font-black text-[#14213D] tracking-tight">
               Votre confiance est notre priorité.
             </h2>
@@ -620,7 +618,7 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
       <section id="pricing" className="py-20 px-6 bg-[#F7F9FC] border-t border-[#E8EDF4]">
         <div className="max-w-6xl mx-auto space-y-12">
           <div className="text-center max-w-2xl mx-auto space-y-3">
-            <span className="text-xs font-bold text-[#2563EB] uppercase tracking-wider">Tarification Transparente</span>
+            <span className="text-xs font-bold text-[#1F8073] uppercase tracking-wider">Tarification Transparente</span>
             <h2 className="text-3xl sm:text-4xl font-black text-[#14213D] tracking-tight">
               Une formule adaptée à votre cabinet.
             </h2>
@@ -669,13 +667,13 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
             </div>
 
             {/* Professionnel */}
-            <div className="bg-white rounded-3xl border-2 border-[#2563EB] p-8 space-y-6 shadow-md shadow-blue-600/10 flex flex-col justify-between relative">
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#2563EB] text-white px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase">
+            <div className="bg-white rounded-3xl border-2 border-[#1F8073] p-8 space-y-6 shadow-md shadow-blue-600/10 flex flex-col justify-between relative">
+              <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#1F8073] text-white px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase">
                 Recommandé
               </div>
 
               <div className="space-y-4">
-                <span className="text-xs font-bold text-[#2563EB] uppercase">Professionnel</span>
+                <span className="text-xs font-bold text-[#1F8073] uppercase">Professionnel</span>
                 <div className="flex items-baseline gap-1">
                   <span className="text-3xl font-black text-[#14213D]">189 TND</span>
                   <span className="text-xs text-slate-500">/ mois</span>
@@ -684,23 +682,23 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
 
                 <div className="space-y-2.5 pt-4 border-t border-slate-100 text-xs text-slate-700">
                   <div className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-[#2563EB] shrink-0" />
+                    <Check className="w-4 h-4 text-[#1F8073] shrink-0" />
                     <span>Jusqu’à 3 praticiens + accès secrétariat</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-[#2563EB] shrink-0" />
+                    <Check className="w-4 h-4 text-[#1F8073] shrink-0" />
                     <span>Tri e-mails & classification NLP illimités</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-[#2563EB] shrink-0" />
+                    <Check className="w-4 h-4 text-[#1F8073] shrink-0" />
                     <span>Rappels automatiques WhatsApp 24h</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-[#2563EB] shrink-0" />
+                    <Check className="w-4 h-4 text-[#1F8073] shrink-0" />
                     <span>Copilote IA connecté à vos documents</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-[#2563EB] shrink-0" />
+                    <Check className="w-4 h-4 text-[#1F8073] shrink-0" />
                     <span>Gestion des pauses & congés avancée</span>
                   </div>
                 </div>
@@ -708,7 +706,7 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
 
               <button
                 onClick={onOpenOnboarding}
-                className="w-full py-3 bg-[#2563EB] hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs transition-colors"
+                className="w-full py-3 bg-[#1F8073] hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs transition-colors"
               >
                 Choisir Professionnel
               </button>
@@ -758,7 +756,7 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
       <section id="faq" className="py-20 px-6 bg-white border-t border-[#E8EDF4]">
         <div className="max-w-4xl mx-auto space-y-12">
           <div className="text-center space-y-3">
-            <span className="text-xs font-bold text-[#2563EB] uppercase tracking-wider">FAQ</span>
+            <span className="text-xs font-bold text-[#1F8073] uppercase tracking-wider">FAQ</span>
             <h2 className="text-3xl font-black text-[#14213D] tracking-tight">Questions Fréquentes</h2>
             <p className="text-xs sm:text-sm text-slate-500">Tout ce que vous devez savoir pour démarrer sereinement.</p>
           </div>
@@ -766,8 +764,8 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
           <div className="space-y-3">
             {[
               {
-                q: "Comment fonctionne MediLawAI ?",
-                a: "MediLawAI se connecte de façon sécurisée à vos e-mails professionnels et à votre agenda Google Calendar. Notre modèle d'IA analyse les demandes entrantes, prépare des brouillons de réponses adaptés et permet la réservation directe de créneaux en évitant tout double rendez-vous."
+                q: "Comment fonctionne SecrétaireDalenda ?",
+                a: "SecrétaireDalenda se connecte de façon sécurisée à vos e-mails professionnels et à votre agenda Google Calendar. Notre modèle d'IA analyse les demandes entrantes, prépare des brouillons de réponses adaptés et permet la réservation directe de créneaux en évitant tout double rendez-vous."
               },
               {
                 q: "Est-ce que je peux connecter mon Gmail ?",
@@ -791,7 +789,7 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
               },
               {
                 q: "Mes données sont-elles protégées ?",
-                a: "La confidentialité est au cœur de MediLawAI : chaque cabinet dispose d'une base de données cloisonnée, les transferts sont chiffrés en TLS 1.3 et aucune réponse sensible n'est transmise sans validation humaine."
+                a: "La confidentialité est au cœur de SecrétaireDalenda : chaque cabinet dispose d'une base de données cloisonnée, les transferts sont chiffrés en TLS 1.3 et aucune réponse sensible n'est transmise sans validation humaine."
               },
               {
                 q: "Puis-je annuler mon abonnement ?",
@@ -804,10 +802,10 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
               >
                 <button
                   onClick={() => toggleFaq(idx)}
-                  className="w-full p-4.5 text-left flex items-center justify-between text-xs font-bold text-[#14213D] hover:text-[#2563EB]"
+                  className="w-full p-4.5 text-left flex items-center justify-between text-xs font-bold text-[#14213D] hover:text-[#1F8073]"
                 >
                   <span>{faq.q}</span>
-                  <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${openFaq === idx ? 'rotate-180 text-[#2563EB]' : ''}`} />
+                  <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${openFaq === idx ? 'rotate-180 text-[#1F8073]' : ''}`} />
                 </button>
                 {openFaq === idx && (
                   <div className="px-4.5 pb-4.5 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
@@ -826,10 +824,8 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
           {/* Col 1 : Identité */}
           <div className="space-y-3 md:col-span-1">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-[#2563EB] flex items-center justify-center text-white font-bold">
-                <Bot className="w-4 h-4" />
-              </div>
-              <span className="text-lg font-black tracking-tight text-white">MediLawAI</span>
+              <img src="/logo-icon.png" alt="SecrétaireDalenda" className="w-8 h-8 object-contain shrink-0" />
+              <span className="text-lg font-black tracking-tight text-white">Secrétaire<span className="text-[#2A9D8F]">Dalenda</span></span>
             </div>
             <p className="text-slate-400 leading-relaxed text-[11px]">
               Votre secrétariat intelligent au service des professionnels de santé et du droit.
@@ -872,7 +868,7 @@ export const PublicLandingPage: React.FC<PublicLandingPageProps> = ({
         </div>
 
         <div className="max-w-7xl mx-auto mt-12 pt-6 border-t border-slate-800 text-[11px] text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <span>© 2026 MediLawAI. Tous droits réservés.</span>
+          <span>© 2026 SecrétaireDalenda. Tous droits réservés.</span>
           <span>Plateforme SaaS pour professionnels médicaux et juridiques en Tunisie.</span>
         </div>
       </footer>

@@ -85,13 +85,11 @@ export const PatientPortalLayout: React.FC<PatientPortalLayoutProps> = ({ onExit
           {/* Brand header */}
           <div className="h-18 px-5 border-b border-[#E8EDF4] flex items-center justify-between shrink-0">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#2563EB] flex items-center justify-center text-white shadow-xs font-black">
-                M
-              </div>
+              <img src="/logo-icon.png" alt="SecrétaireDalenda" className="w-9 h-9 object-contain shrink-0" />
               <div>
                 <div className="text-sm font-black text-[#14213D] tracking-tight flex items-center gap-1.5">
-                  <span>MediLaw<span className="text-[#2563EB]">AI</span></span>
-                  <span className="text-[9px] font-black uppercase tracking-wider bg-blue-50 text-[#2563EB] border border-blue-200/60 px-1.5 py-0.2 rounded-md">
+                  <span>Secrétaire<span className="text-[#2A9D8F]">Dalenda</span></span>
+                  <span className="text-[9px] font-black uppercase tracking-wider bg-blue-50 text-[#1F8073] border border-blue-200/60 px-1.5 py-0.2 rounded-md">
                     Patient
                   </span>
                 </div>
@@ -111,7 +109,7 @@ export const PatientPortalLayout: React.FC<PatientPortalLayoutProps> = ({ onExit
           <div className="p-3 border-b border-[#E8EDF4] shrink-0">
             <button
               onClick={() => { setDoctorForBooking(null); setIsBookingOpen(true); }}
-              className="w-full flex items-center justify-center gap-2 p-2.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 active:scale-[0.98] text-white font-bold text-xs shadow-xs transition-all"
+              className="w-full flex items-center justify-center gap-2 p-2.5 rounded-xl bg-[#1F8073] hover:bg-blue-700 active:scale-[0.98] text-white font-bold text-xs shadow-xs transition-all"
             >
               <Plus className="w-4 h-4" />
               <span>Prendre un Rendez-vous</span>
@@ -136,13 +134,13 @@ export const PatientPortalLayout: React.FC<PatientPortalLayoutProps> = ({ onExit
                   }}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all group ${
                     isActive
-                      ? 'bg-[#2563EB] text-white shadow-xs'
+                      ? 'bg-[#1F8073] text-white shadow-xs'
                       : 'text-slate-600 hover:bg-[#F7F9FC] hover:text-[#14213D]'
                   }`}
                 >
                   <div className="flex items-center gap-3 truncate">
                     <Icon className={`w-4 h-4 shrink-0 transition-colors ${
-                      isActive ? 'text-white' : 'text-slate-400 group-hover:text-[#2563EB]'
+                      isActive ? 'text-white' : 'text-slate-400 group-hover:text-[#1F8073]'
                     }`} />
                     <span className="truncate">{item.label}</span>
                   </div>
@@ -156,7 +154,7 @@ export const PatientPortalLayout: React.FC<PatientPortalLayoutProps> = ({ onExit
             <div className="px-3 py-2 border-t border-[#E8EDF4]">
               <button
                 onClick={onExitPortal}
-                className="w-full flex items-center justify-between p-2.5 rounded-xl bg-blue-50/70 border border-blue-200/60 hover:bg-blue-100/60 text-xs font-bold text-[#2563EB] transition-colors"
+                className="w-full flex items-center justify-between p-2.5 rounded-xl bg-blue-50/70 border border-blue-200/60 hover:bg-blue-100/60 text-xs font-bold text-[#1F8073] transition-colors"
               >
                 <span>Accéder Espace Cabinet</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
@@ -174,7 +172,7 @@ export const PatientPortalLayout: React.FC<PatientPortalLayoutProps> = ({ onExit
                 <div className="overflow-hidden">
                   <div className="text-xs font-bold text-[#14213D] truncate">{currentUser?.name || 'Patient'}</div>
                   <div className="text-[10px] text-slate-400 truncate flex items-center gap-1 mt-0.5">
-                    <span className="text-[#2563EB] font-bold">{currentUser?.id ? 'Compte patient' : 'Sans compte'}</span>
+                    <span className="text-[#1F8073] font-bold">{currentUser?.id ? 'Compte patient' : 'Sans compte'}</span>
                   </div>
                 </div>
               </div>
@@ -210,7 +208,7 @@ export const PatientPortalLayout: React.FC<PatientPortalLayoutProps> = ({ onExit
                 placeholder="Rechercher un praticien, spécialité, consultation..."
                 value={globalSearch}
                 onChange={(e) => setGlobalSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 bg-[#F7F9FC] border border-[#E8EDF4] rounded-xl text-xs text-[#14213D] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] transition-all"
+                className="w-full pl-10 pr-4 py-2 bg-[#F7F9FC] border border-[#E8EDF4] rounded-xl text-xs text-[#14213D] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1F8073]/20 focus:border-[#1F8073] transition-all"
               />
             </div>
           </div>
@@ -222,13 +220,13 @@ export const PatientPortalLayout: React.FC<PatientPortalLayoutProps> = ({ onExit
               className="hidden md:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors"
               title="Gérer un rendez-vous réservé sans compte"
             >
-              <Key className="w-3.5 h-3.5 text-[#2563EB]" />
+              <Key className="w-3.5 h-3.5 text-[#1F8073]" />
               <span>Gérer RDV Invité</span>
             </button>
 
             <button
               onClick={() => { setDoctorForBooking(null); setIsBookingOpen(true); }}
-              className="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 active:scale-[0.98] text-white text-xs font-bold shadow-xs transition-all"
+              className="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1F8073] hover:bg-blue-700 active:scale-[0.98] text-white text-xs font-bold shadow-xs transition-all"
             >
               <Plus className="w-4 h-4" />
               <span>Nouveau RDV</span>
@@ -238,10 +236,10 @@ export const PatientPortalLayout: React.FC<PatientPortalLayoutProps> = ({ onExit
             <div className="relative">
               <button
                 onClick={() => setShowNotifications(!showNotifications)}
-                className="p-2 rounded-xl bg-[#F7F9FC] border border-[#E8EDF4] text-slate-600 hover:text-[#2563EB] hover:bg-slate-100 transition-all relative"
+                className="p-2 rounded-xl bg-[#F7F9FC] border border-[#E8EDF4] text-slate-600 hover:text-[#1F8073] hover:bg-slate-100 transition-all relative"
               >
                 <Bell className="w-4 h-4" />
-                <span className="absolute -top-1 -right-1 w-2 h-2 bg-[#2563EB] rounded-full"></span>
+                <span className="absolute -top-1 -right-1 w-2 h-2 bg-[#1F8073] rounded-full"></span>
               </button>
             </div>
 
@@ -251,14 +249,14 @@ export const PatientPortalLayout: React.FC<PatientPortalLayoutProps> = ({ onExit
                 onClick={() => setShowProfileMenu(!showProfileMenu)}
                 className="flex items-center gap-2.5 p-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-[#F7F9FC] border border-[#E8EDF4] hover:bg-slate-100 transition-all"
               >
-                <div className="w-7 h-7 rounded-lg bg-[#2563EB] text-white flex items-center justify-center text-xs font-black shrink-0">
+                <div className="w-7 h-7 rounded-lg bg-[#1F8073] text-white flex items-center justify-center text-xs font-black shrink-0">
                   {currentUser?.name?.charAt(0) || 'P'}
                 </div>
                 <div className="hidden sm:block text-left">
                   <div className="text-xs font-bold text-[#14213D] leading-tight truncate max-w-[120px]">
                     {currentUser?.name?.split(' ')[0] || 'Patient'}
                   </div>
-                  <div className="text-[10px] text-[#2563EB] font-bold">Portail Patient</div>
+                  <div className="text-[10px] text-[#1F8073] font-bold">Portail Patient</div>
                 </div>
               </button>
 
@@ -267,7 +265,7 @@ export const PatientPortalLayout: React.FC<PatientPortalLayoutProps> = ({ onExit
                   <div className="p-2 border-b border-[#E8EDF4]">
                     <div className="font-bold text-xs text-[#14213D] truncate">{currentUser?.name}</div>
                     <div className="text-[10px] text-slate-400 truncate">{currentUser?.email}</div>
-                    <span className="inline-block mt-1 text-[9px] font-black uppercase tracking-wider bg-blue-50 text-[#2563EB] border border-blue-200/60 px-2 py-0.2 rounded-full">
+                    <span className="inline-block mt-1 text-[9px] font-black uppercase tracking-wider bg-blue-50 text-[#1F8073] border border-blue-200/60 px-2 py-0.2 rounded-full">
                       Patient Vérifié
                     </span>
                   </div>
@@ -280,7 +278,7 @@ export const PatientPortalLayout: React.FC<PatientPortalLayoutProps> = ({ onExit
                       }}
                       className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 rounded-xl transition-colors flex items-center gap-2"
                     >
-                      <Stethoscope className="w-3.5 h-3.5 text-[#2563EB]" />
+                      <Stethoscope className="w-3.5 h-3.5 text-[#1F8073]" />
                       <span>Espace Cabinet</span>
                     </button>
                   )}

@@ -95,14 +95,14 @@ export const AiAssistantWorkspace: React.FC = () => {
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4" aria-live="polite">
           {messages.map((msg, idx) => (
             <div key={idx} className={`flex gap-3 max-w-2xl ${msg.sender === 'USER' ? 'ml-auto flex-row-reverse' : ''}`}>
-              <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-xs font-bold ${msg.sender === 'USER' ? 'bg-[#2563EB] text-white' : 'bg-purple-100 text-purple-700'}`}>
+              <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-xs font-bold ${msg.sender === 'USER' ? 'bg-[#1F8073] text-white' : 'bg-purple-100 text-purple-700'}`}>
                 {msg.sender === 'USER' ? 'Dr' : <Sparkles className="w-4 h-4" />}
               </div>
 
               <div className="space-y-1.5 min-w-0">
                 <div className={`p-4 rounded-2xl text-xs leading-relaxed whitespace-pre-line shadow-2xs break-words ${
                   msg.sender === 'USER'
-                    ? 'bg-[#2563EB] text-white rounded-tr-none'
+                    ? 'bg-[#1F8073] text-white rounded-tr-none'
                     : msg.error ? 'bg-rose-50 text-rose-800 border border-rose-200 rounded-tl-none'
                       : msg.grounded === false ? 'bg-amber-50 text-amber-900 border border-amber-200 rounded-tl-none'
                         : 'bg-[#F7F9FC] text-slate-800 border border-[#E5EAF2] rounded-tl-none'

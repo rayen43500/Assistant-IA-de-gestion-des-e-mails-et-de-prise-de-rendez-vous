@@ -7,7 +7,7 @@
 
 \sectionsansnum{Introduction}
 
-Ce chapitre est consacré à l'analyse et à la spécification des besoins de MediLawAI. Nous commençons par identifier les acteurs du système ainsi que leurs besoins fonctionnels et non fonctionnels. Nous présentons ensuite le diagramme de cas d'utilisation global et le diagramme de classes global, avant de détailler le backlog du produit et la planification des releases qui ont guidé la réalisation du projet.
+Ce chapitre est consacré à l'analyse et à la spécification des besoins de SecrétaireDalenda. Nous commençons par identifier les acteurs du système ainsi que leurs besoins fonctionnels et non fonctionnels. Nous présentons ensuite le diagramme de cas d'utilisation global et le diagramme de classes global, avant de détailler le backlog du produit et la planification des releases qui ont guidé la réalisation du projet.
 
 
 \section{Spécification des besoins}
@@ -21,11 +21,11 @@ Un acteur représente toute entité externe interagissant avec le système. La p
 
 \begin{itemize}
   \item \textbf{Super-administrateur} : gestionnaire de la plateforme SaaS dans son ensemble. Il dispose d'un espace dédié à la supervision des cabinets, des praticiens, des utilisateurs, des abonnements, de l'activité de l'intelligence artificielle et des automatisations, et possède, côté API, l'ensemble des droits des autres rôles.
-  \item \textbf{Administrateur de cabinet} : responsable d'un cabinet sur la plateforme. Il dispose des mêmes droits que le praticien ; la gestion des comptes des membres de son cabinet constitue une évolution prévue.
-  \item \textbf{Praticien} : médecin ou avocat exerçant au sein du cabinet. C'est l'utilisateur principal de l'espace professionnel : il supervise les e-mails analysés par l'assistant, valide les réponses, gère ses rendez-vous et ses disponibilités, connecte ses comptes Google et WhatsApp, alimente la base de connaissances et paramètre l'assistant.
-  \item \textbf{Patient ou client} : usager d'un cabinet disposant d'un compte. Son espace personnel lui permet de rechercher un praticien, de réserver et de suivre ses rendez-vous.
+  \item \textbf{Administrateur de cabinet} : responsable d'un cabinet sur la plateforme. Il dispose des mêmes droits que le praticien gère en plus les comptes des membres de son cabinet et connecte les comptes Google et WhatsApp du cabinet.
+  \item \textbf{Praticien} : médecin ou avocat exerçant au sein du cabinet. C'est l'utilisateur principal de l'espace professionnel : il supervise les e-mails analysés par l'assistant, valide les réponses, gère ses rendez-vous et ses disponibilités, consulte l'état des intégrations, alimente la base de connaissances et paramètre l'assistant.
+  \item \textbf{Patient ou client} : usager d'un cabinet disposant d'un compte. L'espace patient lui permet de rechercher un praticien, de réserver et de suivre ses rendez-vous.
   \item \textbf{Visiteur} : patient ou client sans compte, qui écrit au cabinet par e-mail ou réserve un rendez-vous depuis le portail public, et gère ce rendez-vous au moyen d'un lien sécurisé.
-  \item \textbf{Moteur de workflows (n8n)} : acteur système qui interagit avec l'application au moyen de son API pour transmettre les e-mails reçus, déclencher les rappels, synchroniser l'agenda et récupérer le résumé de l'activité.
+  \item \textbf{Moteur de workflows (n8n)} : acteur système qui interagit avec l'application au moyen de son API pour transmettre les e-mails reçus, déclencher les rappels, synchroniser l'agenda et transmettre les alertes d'urgence.
   \item \textbf{Google (Gmail et Google Calendar)} : système externe qui notifie l'application de l'arrivée des e-mails sur la boîte d'un praticien et fournit les plages occupées de son agenda.
 \end{itemize}
 
@@ -46,6 +46,7 @@ Le praticien est l'acteur central de l'espace professionnel. Ses fonctionnalité
   \item \textbf{Traitement des e-mails} : consulter les e-mails reçus sur sa boîte avec leur intention, leur score de confiance, les informations extraites et le brouillon de réponse proposé ; rechercher et filtrer les messages ; consulter les statistiques de la boîte de réception.
   \item \textbf{Validation humaine} : relire un brouillon de réponse, le modifier si nécessaire puis l'approuver, et corriger l'intention attribuée à un message.
   \item \textbf{Gestion des rendez-vous} : consulter l'agenda, consulter les créneaux réellement disponibles, créer un rendez-vous, le confirmer, l'annuler et le clôturer comme réalisé ou non honoré.
+  \item \textbf{Gestion des contacts} : consulter, ajouter, modifier et supprimer les contacts du cabinet.
   \item \textbf{Gestion des disponibilités} : définir ses horaires hebdomadaires, ses pauses et ses congés, la durée de ses consultations et le temps de battement entre deux rendez-vous.
   \item \textbf{Intégrations} : consulter l'état des intégrations Google (Gmail et Google Calendar) et WhatsApp Business du cabinet, dont la connexion et la déconnexion sont réservées à l'administrateur.
   \item \textbf{Base de connaissances et paramétrage} : ajouter, modifier et supprimer des documents décrivant le cabinet, interroger l'assistant sur ces documents et sur son agenda, régler le niveau d'autonomie de l'assistant et mettre à jour les informations du cabinet.
@@ -74,7 +75,7 @@ Le patient ou client peut interagir avec un cabinet avec ou sans compte :
   \item \textbf{Recherche d'un praticien} : consulter la liste publique des praticiens actifs et leurs créneaux réellement disponibles.
   \item \textbf{Réservation sans compte} : choisir un créneau, saisir ses coordonnées et obtenir une confirmation accompagnée d'un lien de gestion sécurisé.
   \item \textbf{Gestion du rendez-vous par lien} : consulter et annuler son rendez-vous à partir de ce lien, sans créer de compte.
-  \item \textbf{Espace patient} : avec un compte, consulter ses rendez-vous, ses demandes, ses notifications et son profil.
+  \item \textbf{Espace patient} : avec un compte ou en tant qu'invité, consulter ses rendez-vous, retrouvés grâce à leurs liens de gestion, ses demandes, ses notifications et son profil.
 \end{itemize}
 
 
@@ -112,131 +113,26 @@ Au-delà des fonctionnalités métier, la plateforme doit satisfaire un ensemble
 
 \section{Diagramme de cas d'utilisation global}
 
-Le diagramme de cas d'utilisation global offre une vue d'ensemble des interactions entre les acteurs et le système et délimite son périmètre fonctionnel. Les relations de généralisation traduisent la hiérarchie des rôles : l'administrateur hérite des cas d'utilisation du praticien, et le super-administrateur de ceux de l'administrateur.
+Le diagramme de cas d'utilisation global offre une vue d'ensemble des interactions entre les acteurs et le système et délimite son périmètre fonctionnel. Il fait apparaître quatre acteurs humains : le \textbf{Super-admin}, le \textbf{Praticien}, le \textbf{Visiteur}, sans compte, et le \textbf{Patient}, qui hérite des cas du visiteur et dispose en plus de son profil et de ses notifications. Pour la lisibilité, l'administrateur de cabinet n'y est pas représenté : il dispose des cas du praticien et partage avec le super-administrateur la gestion des utilisateurs, limitée à son cabinet, et la configuration des intégrations. Le système externe n8n intervient dans la transmission des messages à analyser et dans le suivi des rendez-vous ; Google, avec lequel l'application échange par l'intermédiaire des intégrations, n'est pas détaillé à ce niveau.
 
 \begin{figure}[H]
 \centering
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[
-  font=\footnotesize,
-  uc/.style={draw,ellipse,thick,align=center,minimum width=4.3cm,minimum height=0.9cm,inner sep=1pt,fill=bandeau!6},
-  gen/.style={-{Triangle[open,length=3mm,width=3mm]},thick},
-  inc/.style={-{Stealth[length=2mm]},dashed}]
-  \draw[thick,rounded corners=4pt] (3.4,0.9) rectangle (15.4,-14.4);
-  \node[anchor=north,font=\small\bfseries] at (9.4,0.8) {MediLawAI};
-  \pic at (1.2,-3.6) {acteur}; \node[below] at (1.2,-4.15) {Praticien};
-  \pic at (1.2,-7.4) {acteur}; \node[below,align=center] at (1.2,-7.95) {Administrateur\\de cabinet};
-  \pic at (1.2,-10.6) {acteur}; \node[below,align=center] at (1.2,-11.15) {Super-\\administrateur};
-  \draw[gen] (1.2,-6.75) -- (1.2,-4.8);
-  \draw[gen] (1.2,-9.95) -- (1.2,-8.75);
-  \pic at (17.4,-9.6) {acteur}; \node[below,align=center] at (17.4,-10.15) {Patient / client\\(avec ou sans compte)};
-  \pic at (17.4,-2.4) {acteur}; \node[below,align=center] at (17.4,-2.95) {Moteur de\\workflows (n8n)};
-  \pic at (17.4,-5.6) {acteur}; \node[below,align=center] at (17.4,-6.15) {Google\\(Gmail, Calendar)};
-  \node[uc] (p0) at (6.4,-0.2) {S'inscrire et s'authentifier};
-  \node[uc] (p1) at (6.4,-1.3) {Superviser les e-mails analysés};
-  \node[uc] (p2) at (6.4,-2.4) {Valider ou modifier\\un brouillon};
-  \node[uc] (p3) at (6.4,-3.5) {Gérer les rendez-vous};
-  \node[uc] (p4) at (6.4,-4.6) {Gérer ses disponibilités};
-  \node[uc] (p5) at (6.4,-5.7) {Connecter Google\\et WhatsApp};
-  \node[uc] (p6) at (6.4,-6.8) {Gérer la base\\de connaissances};
-  \node[uc] (p7) at (6.4,-7.9) {Paramétrer le cabinet\\et l'assistant};
-  \node[uc] (p8) at (6.4,-9.0) {Consulter le journal d'audit};
-  \node[uc] (s1) at (6.4,-10.6) {Superviser la plateforme\\(cabinets, utilisateurs)};
-  \node[uc] (v1) at (12.4,-8.4) {Rechercher un praticien\\et ses créneaux};
-  \node[uc] (v2) at (12.4,-9.6) {Réserver un rendez-vous};
-  \node[uc] (v3) at (12.4,-10.8) {Gérer son rendez-vous\\par lien sécurisé};
-  \node[uc] (v4) at (12.4,-12.0) {Consulter son espace patient};
-  \node[uc] (c1) at (12.4,-13.5) {Calculer les créneaux\\disponibles};
-  \node[uc] (w1) at (12.4,-0.4) {Transmettre un e-mail reçu};
-  \node[uc] (w0) at (12.4,-1.7) {Analyser et classer l'e-mail};
-  \node[uc] (w2) at (12.4,-3.0) {Envoyer les rappels\\de la veille};
-  \node[uc] (w3) at (12.4,-4.3) {Synchroniser l'agenda};
-  \node[uc] (w4) at (12.4,-5.6) {Obtenir le résumé quotidien};
-  \draw[inc] (w1) -- node[right,font=\scriptsize]{«include»} (w0);
-  \draw[inc] (v2.south west) to[out=-120,in=150] node[left,font=\scriptsize]{«include»} (c1.north west);
-  \foreach \c in {p0,p1,p2,p3,p4,p5,p6,p7,p8} \draw (1.55,-3.6) -- (\c.west);
-  \draw (1.55,-10.6) -- (s1.west);
-  \foreach \c in {v1,v2,v3,v4} \draw (17.05,-9.6) -- (\c.east);
-  \foreach \c in {w1,w2,w4} \draw (17.05,-2.4) -- (\c.east);
-  \draw (17.05,-5.6) -- (w1.east); \draw (17.05,-5.6) -- (w3.east);
-  \node[draw,align=left,text width=4.0cm,font=\scriptsize,fill=yellow!8,anchor=north] at (6.4,-12.0)
-    {Hormis l'inscription, la recherche et la réservation publiques, les cas d'utilisation nécessitent une authentification préalable.};
-\end{tikzpicture}}
+\diagramme{02_diagramme_de_cas_dutilisation_global}
 \caption{Diagramme de cas d'utilisation global}\label{fig:cu-global}
 \end{figure}
 
 
 \section{Diagramme de classes global}
 
-Le diagramme de classes global présente la structure statique de la plateforme. Les données étant stockées dans une base orientée documents, chaque classe correspond à une collection et les associations sont réalisées par des références entre documents. Toutes les classes, à l'exception du cabinet lui-même, portent l'identifiant du cabinet (\texttt{tenantId} ou \texttt{clinicId}) ; pour la lisibilité, ces associations ne sont représentées que pour \textbf{User} et \textbf{Doctor}. Les structures imbriquées dans un document sont représentées par des attributs typés, détaillés dans le tableau~\ref{tab:types-imbriques}.
+Le diagramme de classes global de la figure~\ref{fig:classes-global} présente la structure statique de la plateforme sous une forme conceptuelle, indépendante de la technologie. Le super-administrateur, l'administrateur de cabinet, le praticien et le patient y sont des spécialisations de \textbf{Utilisateur}. Le \textbf{Cabinet}, géré par ses administrateurs, emploie des praticiens, reçoit des e-mails, possède des documents et souscrit des abonnements, auxquels sont rattachés les paiements. Chaque \textbf{Email} est traité par le praticien auquel il est rattaché ; la multiplicité \texttt{0..1} correspond à un message dont le praticien n'a pas encore été identifié. Un \textbf{RendezVous} est assuré par un praticien ; il est réservé par un patient ou par un visiteur, et peut être issu d'un e-mail.
 
 \begin{figure}[H]
 \centering
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[
-  font=\scriptsize,
-  classe/.style={draw,thick,rectangle split,rectangle split parts=2,text width=4.6cm,align=left,inner sep=2.5pt,fill=white,anchor=north},
-  asso/.style={thin},
-  mult/.style={font=\scriptsize,inner sep=1pt}]
-  \node[classe] (user) at (-9.2,0) {\centering\textbf{User}\nodepart{second}
-    name : String\\ email : String \{unique\}\\ password : String (haché)\\ role : Role\\ status : StatutCompte};
-  \node[classe] (clinic) at (-3.5,0) {\centering\textbf{Clinic} (tenant)\nodepart{second}
-    name : String\\ type : TypeCabinet\\ openingHours : Horaires\\ pricing : Tarif[*]\\ aiSettings : ParametresIA\\ integrationsConfig : ConfigIntegrations};
-  \node[classe] (doctor) at (2.2,0) {\centering\textbf{Doctor}\nodepart{second}
-    name : String\\ professionalEmail : String\\ specialty : String\\ appointmentDuration : Number\\ bufferTime : Number\\ bookingSettings : ReglesReservation\\ status : StatutPraticien};
-  \node[classe] (sched) at (7.9,0) {\centering\textbf{InternalSchedule}\nodepart{second}
-    weeklyWorkingHours : HoraireJour[7]\\ breaks : Pause[*]\\ holidays : Conge[*]\\ appointmentDuration : Number\\ bufferTime : Number\\ bookingRules : ReglesAgenda};
-  \node[classe] (audit) at (-9.2,-5.6) {\centering\textbf{AuditLog}\nodepart{second}
-    action : String\\ resource : String\\ resourceId : String\\ details : Mixed\\ timestamp : Date};
-  \node[classe] (conv) at (-3.5,-5.6) {\centering\textbf{Conversation}\nodepart{second}
-    channel : Canal\\ threadId : String\\ currentIntent : String\\ currentState : EtatConversation\\ proposedSlots : Creneau[*]};
-  \node[classe] (dp) at (2.2,-5.6) {\centering\textbf{DoctorPatient}\nodepart{second}
-    relationshipStatus : StatutRelation\\ medicalNotes : String\\ firstConsultationDate : Date\\ lastConsultationDate : Date};
-  \node[classe] (integ) at (7.9,-5.6) {\centering\textbf{Integration}\nodepart{second}
-    provider : Fournisseur\\ providerAccountEmail : String\\ encryptedCredentialReference : String\\ connectionStatus : StatutConnexion\\ scopes : String[*]\\ lastSynchronization : Date};
-  \node[classe] (draft) at (-9.2,-11.4) {\centering\textbf{EmailDraft}\nodepart{second}
-    generatedContent : String\\ proposedSlots : Creneau[*]\\ approvalStatus : StatutApprobation\\ deliveryStatus : StatutEnvoi\\ sentAt : Date};
-  \node[classe] (email) at (-3.5,-11.4) {\centering\textbf{Email}\nodepart{second}
-    sender : Expediteur\\ recipient : String\\ subject, body : String\\ intent : Intention\\ confidence : Number\\ status : StatutEmail\\ bookingDecision : DecisionReservation\\ draftReply : String\\ extractedEntities : Entites};
-  \node[classe] (rdv) at (2.2,-11.4) {\centering\textbf{Appointment}\nodepart{second}
-    patient : Coordonnees\\ reason : String\\ date : String\\ timeSlot : Creneau\\ status : StatutRDV\\ source : SourceRDV\\ synchronizationStatus : StatutSynchro\\ idempotencyKey : String\\ guestManagementToken : String};
-  \node[classe] (pat) at (7.9,-11.4) {\centering\textbf{Patient}\nodepart{second}
-    name : String\\ email : String\\ phone : String\\ dateOfBirth : String\\ contactPreferences : Preferences};
-  \node[classe] (contact) at (-3.5,-16.9) {\centering\textbf{Contact}\nodepart{second}
-    name, email, phone : String\\ type : TypeContact\\ isRegistered : Boolean\\ lastContactAt : Date};
-  \node[classe] (thread) at (2.2,-16.9) {\centering\textbf{EmailThread}\nodepart{second}
-    threadId : String\\ status : StatutEmail\\ subject : String\\ bookingContext : ContexteReservation\\ lastMessageAt : Date};
-  \draw[asso] (email.south) -- node[mult,pos=0.12,right]{*} node[mult,pos=0.85,right]{0..1} (contact.north);
-  \draw[asso] (contact.east |- contact.text split) -- node[mult,pos=0.12,above]{1} node[mult,pos=0.88,above]{*} (thread.west |- thread.text split);
-  \node[classe] (sub) at (13.6,0) {\centering\textbf{Subscription}\nodepart{second}
-    plan : Formule\\ billingCycle : CycleFacturation\\ priceTND : Number\\ status : StatutAbonnement\\ trialEndsAt, currentPeriodEnd : Date};
-  \node[classe] (pay) at (13.6,-5.6) {\centering\textbf{Payment}\nodepart{second}
-    invoiceNumber : String\\ amountTND : Number\\ provider : Prestataire\\ status : StatutPaiement\\ card : CarteMasquee};
-  \draw[asso] ([xshift=1.2cm]clinic.north) -- ++(0,1.4) -| node[mult,pos=0.04,right]{1} node[mult,pos=0.97,right]{*} (sub.north);
-  \draw[asso] (sub.south) -- node[mult,pos=0.1,right]{1} node[mult,pos=0.9,right]{*} (pay.north);
-  \node[classe] (docu) at (-9.2,-16.9) {\centering\textbf{Document}\nodepart{second}
-    title : String\\ category : CategorieDocument\\ content : String\\ chunks : Fragment[*]};
-  %% Associations
-  \draw[asso] (user.east |- clinic.text split) -- node[mult,pos=0.12,above]{*} node[mult,pos=0.88,above]{1} (clinic.west |- clinic.text split);
-  \draw[asso] (clinic.east |- doctor.text split) -- node[mult,pos=0.12,above]{1} node[mult,pos=0.88,above]{*} (doctor.west |- doctor.text split);
-  \draw[asso] (doctor.east |- sched.text split) -- node[mult,pos=0.12,above]{1} node[mult,pos=0.88,above]{0..1} (sched.west |- sched.text split);
-  \draw[asso] (user.north) -- ++(0,0.6) -| node[mult,pos=0.03,above right]{1} node[mult,pos=0.97,right]{0..1} node[mult,pos=0.5,above,font=\scriptsize\itshape]{compte du praticien} (doctor.north);
-  \draw[asso] (user.south) -- node[mult,pos=0.1,right]{0..1} node[mult,pos=0.9,right]{*} (audit.north);
-  \draw[asso] (doctor.south) -- node[mult,pos=0.1,right]{1} node[mult,pos=0.9,right]{*} (dp.north);
-  \draw[asso] (dp.south east) -- node[mult,pos=0.12,above right]{*} node[mult,pos=0.9,above right]{1} (pat.north west);
-  \draw[asso] (doctor.south east) -- node[mult,pos=0.1,above right]{1} node[mult,pos=0.88,above right]{*} (integ.north west);
-  \draw[asso] (conv.south) -- node[mult,pos=0.1,right]{0..1} node[mult,pos=0.9,right]{*} (email.north);
-  \draw[asso] (email.west |- draft.text split) -- node[mult,pos=0.12,above]{1} node[mult,pos=0.88,above]{0..1} (draft.east |- draft.text split);
-  \draw[asso] ([yshift=-1.8cm]email.east |- rdv.text split) -- node[mult,pos=0.12,above]{0..1} node[mult,pos=0.5,below,font=\scriptsize\itshape]{origine} node[mult,pos=0.88,above]{*} ([yshift=-1.8cm]rdv.west |- rdv.text split);
-  \draw[asso] (rdv.east |- pat.text split) -- node[mult,pos=0.12,above]{*} node[mult,pos=0.88,above]{0..1} (pat.west |- pat.text split);
-  %% Praticien -> rendez-vous et e-mails (dans l'espace entre les colonnes)
-  \draw[asso] ([xshift=-0.25cm]doctor.south west) -- ([xshift=-0.25cm]doctor.south west |- rdv.north) node[mult,pos=0.03,left]{1} -- ([xshift=0.25cm]rdv.north west) node[mult,pos=0.5,above]{*};
-  \draw[asso] ([xshift=-0.6cm]doctor.south west) -- ([xshift=-0.6cm]doctor.south west |- email.text split) -- (email.east |- email.text split) node[mult,pos=0.7,above]{*};
-\end{tikzpicture}}
+\diagramme{03_diagramme_de_classes_conceptuel}
 \caption{Diagramme de classes global}\label{fig:classes-global}
 \end{figure}
 
-Les principales classes du modèle sont les suivantes :
+Lors de l'implémentation, ces classes sont réalisées par des collections d'une base orientée documents, reliées par des références et identifiées par les identifiants que génère MongoDB. L'héritage y est remplacé par le rôle enregistré dans chaque compte. Toutes les collections, à l'exception du cabinet lui-même, portent l'identifiant du cabinet (\texttt{tenantId} ou \texttt{clinicId}). L'annexe~\ref{anx:modele} recense leurs structures imbriquées (tableau~\ref{tab:types-imbriques}) et les valeurs de leurs énumérations (tableau~\ref{tab:enumerations}). Les diagrammes de classes des sprints (figures~\ref{fig:classes-s1}, \ref{fig:classes-s2}, \ref{fig:classes-s3} et~\ref{fig:classes-s5}) sont des extraits de ce diagramme, limités aux classes que chaque sprint met en \oe uvre. Les principales collections sont les suivantes :
 
 \begin{itemize}
   \item \textbf{Clinic} représente un cabinet, c'est-à-dire un client (\textit{tenant}) de la plateforme. Elle porte les informations du cabinet, les paramètres de l'assistant et la configuration des intégrations ; les secrets qu'elle contient sont chiffrés.
@@ -251,64 +147,10 @@ Les principales classes du modèle sont les suivantes :
   \item \textbf{Subscription} représente l'abonnement d'un cabinet à une formule, et \textbf{Payment} un paiement de cet abonnement, avec sa facture.
 \end{itemize}
 
-{\small
-\begin{longtable}{|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}p{9.0cm}|}
-\caption{Structures imbriquées du modèle de données}\label{tab:types-imbriques}\\
-\hline
-\rowcolor{tabhead}\textbf{Type} & \textbf{Utilisé par} & \textbf{Champs} \\ \hline
-\endfirsthead
-\hline
-\rowcolor{tabhead}\textbf{Type} & \textbf{Utilisé par} & \textbf{Champs} \\ \hline
-\endhead
-ParametresIA & Clinic & niveau d'autonomie, seuil de confiance (0,85 par défaut), téléphone et adresse d'escalade des urgences \\ \hline
-ConfigIntegrations & Clinic & Google Workspace : identifiant client, secret chiffré, URI de redirection, activation de Gmail et de Calendar ; WhatsApp : numéro, jeton d'accès chiffré, identifiants du compte Meta \\ \hline
-Horaires, Tarif & Clinic & horaires d'ouverture par jour ; nom, prix en dinars et description des prestations \\ \hline
-ReglesReservation & Doctor & réservation en ligne autorisée, réservation sans compte autorisée, confirmation requise, délai minimal de prévenance (2 h), horizon maximal de réservation (60 jours) \\ \hline
-HoraireJour & InternalSchedule & jour, activité, heures de début et de fin, pause éventuelle (12~h~30 -- 14~h par défaut) \\ \hline
-Conge, Pause & InternalSchedule & intitulé, date ou heure de début et de fin, type \\ \hline
-ReglesAgenda & InternalSchedule & activation de la protection contre les doubles réservations, nombre maximal de rendez-vous simultanés, réservation le week-end \\ \hline
-Expediteur, Entites & Email & nom, adresse et téléphone de l'expéditeur ; jour, heure, prestation, mots-clés d'urgence et téléphone extraits \\ \hline
-Creneau & Appointment, EmailDraft, Conversation & date, heure de début et heure de fin \\ \hline
-ContexteReservation & EmailThread & praticien, date, heure, motif, créneaux proposés, rendez-vous en cours, information attendue (praticien ou créneau) \\ \hline
-Coordonnees, Preferences & Appointment, Patient & nom, adresse et téléphone ; canaux de contact acceptés (e-mail, SMS, WhatsApp) \\ \hline
-Fragment & Document & texte du passage, position, vecteur de représentation (réservé à une recherche sémantique ultérieure) \\ \hline
-CarteMasquee & Payment & marque, quatre derniers chiffres, mois et année d'expiration de la carte \\ \hline
-\end{longtable}}
-
-{\small
-\begin{longtable}{|>{\raggedright\arraybackslash}p{3.3cm}|>{\raggedright\arraybackslash}p{11.3cm}|}
-\caption{Énumérations du modèle de données}\label{tab:enumerations}\\
-\hline
-\rowcolor{tabhead}\textbf{Énumération} & \textbf{Valeurs} \\ \hline
-\endfirsthead
-\hline
-\rowcolor{tabhead}\textbf{Énumération} & \textbf{Valeurs} \\ \hline
-\endhead
-Role & \texttt{SUPER\_ADMIN}, \texttt{ADMIN}, \texttt{PRATICIEN}, \texttt{PATIENT} \\ \hline
-TypeCabinet & \texttt{MEDICAL}, \texttt{JURIDIQUE} \\ \hline
-NiveauAutonomie & \texttt{HUMAN\_IN\_THE\_LOOP} (par défaut), \texttt{SEMI\_AUTONOMOUS}, \texttt{FULL\_AUTONOMOUS} \\ \hline
-Intention & \texttt{APPOINTMENT}, \texttt{PRICING}, \texttt{EMERGENCY}, \texttt{ADMINISTRATIVE}, \texttt{SPAM}, \texttt{UNCERTAIN}, \texttt{CANCEL}, \texttt{RESCHEDULE} \\ \hline
-StatutEmail & \texttt{RECEIVED}, \texttt{NEEDS\_CLARIFICATION}, \texttt{WAITING\_FOR\_REPLY}, \texttt{PENDING\_VALIDATION}, \texttt{SENT}, \texttt{FAILED}, \texttt{ESCALATED\_EMERGENCY}, \texttt{VALIDATED\_AND\_SENT}, \texttt{MANUAL\_OVERRIDE}, \texttt{DISMISSED} \\ \hline
-DecisionReservation & \texttt{DIRECT\_CONFIRMATION}, \texttt{PROPOSE\_ALTERNATIVES}, \texttt{NEED\_TIME\_PROPOSE\_SLOTS}, \texttt{NEED\_PRACTITIONER}, \texttt{NEEDS\_CLARIFICATION}, \texttt{RESCHEDULED}, \texttt{CANCELLED}, \texttt{EMERGENCY}, \texttt{HUMAN\_REVIEW} \\ \hline
-TypeContact & \texttt{REGISTERED\_PATIENT}, \texttt{EXTERNAL\_CONTACT} \\ \hline
-StatutTraitement & \texttt{RECEIVED}, \texttt{CLASSIFIED}, \texttt{DRAFT\_GENERATED}, \texttt{AWAITING\_APPROVAL}, \texttt{SENT}, \texttt{FAILED}, \texttt{UNRESOLVED\_MAILBOX} \\ \hline
-StatutApprobation & \texttt{PENDING}, \texttt{APPROVED}, \texttt{REJECTED}, \texttt{AUTO\_SENT}, \texttt{EDITED} \\ \hline
-StatutRDV & \texttt{SCHEDULED}, \texttt{CONFIRMED}, \texttt{CANCELLED}, \texttt{RESCHEDULED}, \texttt{COMPLETED}, \texttt{NO\_SHOW}, \texttt{REJECTED} \\ \hline
-SourceRDV & \texttt{EMAIL\_AI}, \texttt{WHATSAPP\_AI}, \texttt{MANUAL\_SECRETARY}, \texttt{MANUAL\_CABINET}, \texttt{PATIENT\_PORTAL}, \texttt{PUBLIC\_GUEST} \\ \hline
-StatutSynchro & \texttt{SYNCED}, \texttt{PENDING}, \texttt{FAILED}, \texttt{DISABLED} \\ \hline
-Fournisseur & \texttt{GOOGLE}, \texttt{OUTLOOK}, \texttt{WHATSAPP} \\ \hline
-StatutConnexion & \texttt{CONNECTED}, \texttt{DISCONNECTED}, \texttt{REVOKED}, \texttt{SYNC\_ERROR}, \texttt{PENDING} \\ \hline
-EtatConversation & \texttt{ACTIVE}, \texttt{WAITING\_PATIENT\_REPLY}, \texttt{SLOT\_PROPOSED}, \texttt{CONFIRMED}, \texttt{CLOSED} \\ \hline
-StatutPraticien, StatutRelation & \texttt{ACTIVE}, \texttt{INACTIVE}, \texttt{ON\_LEAVE} ; \texttt{ACTIVE}, \texttt{ARCHIVED}, \texttt{BLOCKED} \\ \hline
-CategorieDocument & \texttt{TARIFS\_CNAM}, \texttt{PROTOCOLES}, \texttt{ORDONNANCES}, \texttt{CONSENTEMENT}, \texttt{ADMINISTRATIF}, \texttt{TARIFS}, \texttt{HORAIRES}, \texttt{PROCEDURES}, \texttt{PIECES\_REQUISES}, \texttt{SPECIALITES}, \texttt{AUTRE} \\ \hline
-Formule, CycleFacturation & \texttt{STARTER}, \texttt{PRO}, \texttt{ENTERPRISE} ; \texttt{MONTHLY}, \texttt{YEARLY} \\ \hline
-StatutAbonnement & \texttt{TRIALING}, \texttt{ACTIVE}, \texttt{PAST\_DUE}, \texttt{CANCELED} \\ \hline
-StatutPaiement, Prestataire & \texttt{PENDING}, \texttt{SUCCEEDED}, \texttt{FAILED}, \texttt{REFUNDED}, \texttt{CANCELED} ; \texttt{SIMULATION}, \texttt{STRIPE}, \texttt{PAYPAL} \\ \hline
-\end{longtable}}
-
-Les statuts d'un rendez-vous suivent un cycle de vie contrôlé : un rendez-vous \texttt{SCHEDULED} peut être confirmé, annulé ou refusé ; un rendez-vous \texttt{CONFIRMED} peut être annulé, remplacé lors d'un déplacement (\texttt{RESCHEDULED}) ou clôturé, après son heure, comme réalisé (\texttt{COMPLETED}) ou non honoré (\texttt{NO\_SHOW}) ; les autres statuts sont terminaux. Certaines valeurs préparent des évolutions et ne sont pas encore produites par l'application, notamment le niveau d'autonomie \texttt{SEMI\_AUTONOMOUS} et le fournisseur \texttt{OUTLOOK}.
+Les statuts d'un rendez-vous suivent un cycle de vie contrôlé : un rendez-vous \texttt{SCHEDULED} peut être confirmé, annulé ou refusé ; un rendez-vous \texttt{CONFIRMED} peut être annulé, remplacé lors d'un déplacement (\texttt{RESCHEDULED}) ou clôturé, après son heure, comme réalisé (\texttt{COMPLETED}) ou non honoré (\texttt{NO\_SHOW}) ; les autres statuts sont terminaux. Le niveau d'autonomie \texttt{SEMI\_AUTONOMOUS} correspond à l'envoi automatique soumis au seuil de confiance du cabinet. Certaines valeurs préparent des évolutions et ne sont pas proposées par l'interface, notamment le niveau \texttt{FULL\_AUTONOMOUS} et le fournisseur \texttt{OUTLOOK}.
 
 
+\pagebreak
 \section{Structure et découpage du projet}
 
 
@@ -318,6 +160,7 @@ Le backlog regroupe l'ensemble des fonctionnalités attendues, organisées en si
 
 \begin{itemize}
   \item \textbf{Terminée} : la fonctionnalité est implémentée et exploitable ;
+  \item \textbf{Configurée} : la configuration est écrite et versionnée, mais elle n'a pas encore été exécutée avec succès sur le service externe visé ;
   \item \textbf{Non réalisée} : la fonctionnalité a été identifiée mais son développement n'a pas commencé.
 \end{itemize}
 
@@ -361,9 +204,10 @@ Clôture & -- & Corrections, préparation de la version finale, rédaction du ra
 \textbf{Total} &  &  & \textbf{16 semaines (4 mois)} \\ \hline
 \end{longtable}}
 
+\enlargethispage{2\baselineskip}
 La durée de chaque sprint a été fixée en fonction de la charge et de l'incertitude des fonctionnalités qu'il regroupe. Les sprints 2, 3 et 4 durent trois semaines : le sprint 2 porte le module d'analyse des messages et le routage des e-mails entre praticiens, le sprint 3 le calcul des disponibilités et la réservation en ligne, et le sprint 4 dépend de services externes (Google, WhatsApp) et de leurs mécanismes d'autorisation. Les autres sprints, au périmètre mieux maîtrisé, durent deux semaines ; une dernière semaine est réservée à la clôture.
 
 
 \sectionsansnum{Conclusion}
 
-Ce chapitre a identifié sept acteurs et spécifié leurs besoins fonctionnels, ainsi que les exigences non fonctionnelles imposées par la sensibilité des domaines médical et juridique, au premier rang desquelles le contrôle humain et la priorité aux urgences. Les diagrammes de cas d'utilisation et de classes globaux ont fixé le périmètre fonctionnel et le modèle de données, et le backlog de cinquante et une user stories a été réparti en six sprints regroupés en trois releases. Le chapitre suivant présente l'architecture retenue, les technologies utilisées et l'environnement de travail.
+Ce chapitre a identifié sept acteurs et spécifié leurs besoins fonctionnels, ainsi que les exigences non fonctionnelles imposées par la sensibilité des domaines médical et juridique, au premier rang desquelles le contrôle humain et la priorité aux urgences. Les diagrammes de cas d'utilisation et de classes globaux ont fixé le périmètre fonctionnel et le modèle de données, et le backlog de cinquante-trois user stories a été réparti en six sprints regroupés en trois releases. Le chapitre suivant présente l'architecture retenue, les technologies utilisées et l'environnement de travail.

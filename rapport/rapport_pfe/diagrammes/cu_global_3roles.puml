@@ -1,0 +1,119 @@
+@startuml
+left to right direction
+
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam defaultFontColor black
+skinparam ArrowColor black
+skinparam nodesep 15
+skinparam ranksep 60
+skinparam actor {
+  BackgroundColor white
+  BorderColor black
+}
+skinparam usecase {
+  BackgroundColor #F5F5F5
+  BorderColor black
+}
+skinparam rectangle {
+  BackgroundColor white
+  BorderColor black
+}
+skinparam note {
+  BackgroundColor #EEEEEE
+  BorderColor black
+}
+
+' Acteurs principaux
+actor "Patient" as Patient
+actor "Médecin" as Medecin
+actor "Admin" as Admin
+
+rectangle "SecrétaireDalenda" {
+  ' Patient
+  usecase "Rechercher un médecin\net ses créneaux" as UC_Rechercher #DFE9F6
+  usecase "Réserver un rendez-vous" as UC_Reserver #DFE9F6
+  usecase "Gérer son rendez-vous\npar lien sécurisé" as UC_Lien #DFE9F6
+  usecase "Consulter son\nespace patient" as UC_Espace #DFE9F6
+
+  ' Médecin
+  usecase "Gérer les rendez-vous" as UC_GererRdv #E2EDE3
+  usecase "Consulter les\ne-mails analysés" as UC_Emails #E2EDE3
+  usecase "Valider ou modifier\nun brouillon" as UC_Brouillon #E2EDE3
+  usecase "Gérer ses disponibilités" as UC_Dispo #E2EDE3
+  usecase "Gérer la base\nde connaissances" as UC_Base #E2EDE3
+  usecase "S'inscrire et\ncréer le cabinet" as UC_Inscrire #E2EDE3
+
+  ' Patient, Médecin et Admin
+  usecase "S'authentifier" as UC_Auth #EAEBED
+
+  ' Admin
+  usecase "Paramétrer le cabinet\net l'assistant" as UC_Parametrer #EAEBED
+  usecase "Connecter Google\net WhatsApp" as UC_Connecter #EDE4F2
+  usecase "Consulter le\njournal d'audit" as UC_Audit #EAEBED
+  usecase "Superviser la plateforme\n(cabinets, utilisateurs)" as UC_Superviser #EDE4F2
+
+  ' n8n et Google
+  usecase "Transmettre un\ne-mail reçu" as UC_Transmettre #FAECDD
+  usecase "Envoyer les rappels\nde la veille" as UC_Rappels #FAECDD
+  usecase "Transmettre une\nalerte d'urgence" as UC_Alerte #FAECDD
+  usecase "Synchroniser l'agenda" as UC_Sync #FAECDD
+
+  ' Cas inclus
+  usecase "Calculer les créneaux\ndisponibles" as UC_Creneaux #DBECEF
+  usecase "Analyser et\nclasser l'e-mail" as UC_Analyser #DBECEF
+}
+
+' Acteurs secondaires (systèmes externes)
+rectangle "n8n\n(workflows)" as N8N <<système>> #FAECDD
+rectangle "Google\n(Gmail, Calendar)" as Google <<système>> #F8E1E4
+
+note "Sauf l'inscription, la recherche, la réservation,\nla gestion par lien et l'espace patient (invité),\ntous les cas nécessitent une authentification." as Note_Auth
+
+' Associations : Patient
+Patient -- UC_Rechercher
+Patient -- UC_Reserver
+Patient -- UC_Lien
+Patient -- UC_Espace
+Patient -- UC_Auth
+
+' Associations : Médecin
+Medecin -- UC_GererRdv
+Medecin -- UC_Emails
+Medecin -- UC_Brouillon
+Medecin -- UC_Dispo
+Medecin -- UC_Base
+Medecin -- UC_Inscrire
+Medecin -- UC_Auth
+Medecin -- UC_Parametrer
+Medecin -- UC_Audit
+
+' Associations : Admin
+Admin -- UC_Auth
+Admin -- UC_Parametrer
+Admin -- UC_Connecter
+Admin -- UC_Audit
+Admin -- UC_Superviser
+
+' Associations : n8n et Google
+UC_Transmettre --- N8N
+UC_Rappels --- N8N
+UC_Alerte --- N8N
+UC_Sync --- N8N
+UC_Sync --- Google
+UC_Transmettre --- Google
+
+' Relations d'inclusion
+UC_Reserver ..> UC_Creneaux : <<include>>
+UC_GererRdv ..> UC_Creneaux : <<include>>
+UC_Transmettre ..> UC_Analyser : <<include>>
+
+' Liens invisibles (mise en page uniquement)
+Admin -[hidden]- UC_Transmettre
+Admin -[hidden]- UC_Rappels
+Admin -[hidden]- UC_Alerte
+Admin -[hidden]- UC_Sync
+Admin -[hidden]- Note_Auth
+@enduml

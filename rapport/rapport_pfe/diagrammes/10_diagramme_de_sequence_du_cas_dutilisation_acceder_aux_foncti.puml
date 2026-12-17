@@ -1,0 +1,48 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor black
+skinparam ArrowColor black
+skinparam sequenceMessageAlign center
+hide footbox
+
+actor "Praticien" as P0
+participant "Interface" as P1
+participant "protect" as P2
+participant "authorize" as P3
+participant "Route" as P4
+participant "MongoDB" as P5
+
+P0 -> P1 : modifie les paramètres
+activate P1
+P1 -> P2 : PUT /api/clinics/settings + jeton
+activate P2
+P2 -> P2 : jwt.verify(jeton)
+P2 -> P5 : User.findById(id)
+activate P5
+P5 --> P2 : utilisateur
+deactivate P5
+alt jeton absent ou invalide
+P2 --> P1 : 401
+else jeton valide
+P2 -> P3 : next()
+activate P3
+deactivate P2
+alt rôle non autorisé
+P3 --> P1 : 403
+else rôle autorisé
+P3 -> P4 : next()
+activate P4
+deactivate P3
+P4 -> P5 : mise à jour (clinicId)
+activate P5
+P5 --> P4 : cabinet
+deactivate P5
+P4 --> P1 : 200 paramètres
+deactivate P4
+P1 --> P0 : confirmation
+deactivate P1
+end
+end
+@enduml

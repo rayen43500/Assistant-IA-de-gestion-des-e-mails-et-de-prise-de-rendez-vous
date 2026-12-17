@@ -57,9 +57,9 @@ const Card: React.FC<{ className?: string; children: React.ReactNode }> = ({ cla
   <div className={`bg-white rounded-2xl border border-[#E5EAF2] shadow-xs ${className}`}>{children}</div>
 );
 const btn = 'px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors';
-const btnPrimary = `${btn} bg-[#2563EB] hover:bg-blue-700 text-white`;
+const btnPrimary = `${btn} bg-[#1F8073] hover:bg-blue-700 text-white`;
 const btnGhost = `${btn} bg-white border border-[#E5EAF2] hover:bg-slate-50 text-slate-700`;
-const inputCls = 'w-full px-3 py-2 bg-[#F7F9FC] border border-[#E5EAF2] rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#2563EB]';
+const inputCls = 'w-full px-3 py-2 bg-[#F7F9FC] border border-[#E5EAF2] rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#1F8073]';
 
 export const TestModeBanner: React.FC<{ compact?: boolean }> = ({ compact }) => (
   <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800">
@@ -124,7 +124,7 @@ export const PlanPicker: React.FC<{
     <div className="inline-flex p-1 bg-[#F7F9FC] rounded-xl border border-[#E5EAF2]">
       {(['MONTHLY', 'YEARLY'] as const).map((c) => (
         <button key={c} type="button" onClick={() => onChange(value, c)}
-          className={`px-3 py-1.5 rounded-lg text-[11px] font-bold ${cycle === c ? 'bg-[#2563EB] text-white' : 'text-slate-600'}`}>
+          className={`px-3 py-1.5 rounded-lg text-[11px] font-bold ${cycle === c ? 'bg-[#1F8073] text-white' : 'text-slate-600'}`}>
           {c === 'MONTHLY' ? 'Mensuel' : 'Annuel (2 mois offerts)'}
         </button>
       ))}
@@ -134,7 +134,7 @@ export const PlanPicker: React.FC<{
         const selected = p.id === value;
         return (
           <button key={p.id} type="button" onClick={() => onChange(p.id, cycle)}
-            className={`text-left p-4 rounded-2xl border-2 transition-all ${selected ? 'border-[#2563EB] bg-blue-50/50' : 'border-[#E5EAF2] hover:border-blue-200'}`}>
+            className={`text-left p-4 rounded-2xl border-2 transition-all ${selected ? 'border-[#1F8073] bg-blue-50/50' : 'border-[#E5EAF2] hover:border-blue-200'}`}>
             <div className="flex items-center justify-between">
               <span className="text-xs font-black text-[#14213D] flex items-center gap-1">{p.id === 'ENTERPRISE' && <Crown className="w-3.5 h-3.5 text-amber-500" />}{p.name}</span>
               {current === p.id && <span className="text-[9px] font-bold text-blue-600 uppercase">Actuelle</span>}
@@ -211,7 +211,7 @@ export const CheckoutModal: React.FC<{
         <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Moyen de paiement">
           {info.providers.map((p) => (
             <button key={p.id} type="button" role="radio" aria-checked={provider === p.id} onClick={() => { setProvider(p.id); setResult(null); }}
-              className={`p-3 rounded-xl border-2 text-left ${provider === p.id ? 'border-[#2563EB] bg-blue-50/50' : 'border-[#E5EAF2] hover:border-blue-200'}`}>
+              className={`p-3 rounded-xl border-2 text-left ${provider === p.id ? 'border-[#1F8073] bg-blue-50/50' : 'border-[#E5EAF2] hover:border-blue-200'}`}>
               <div className="text-[11px] font-black text-[#14213D]">{p.id === 'SIMULATION' ? 'Carte de test' : p.id === 'STRIPE' ? 'Stripe' : 'PayPal'}</div>
               <div className={`text-[9px] mt-0.5 ${p.configured ? 'text-emerald-600' : 'text-amber-600'}`}>{p.configured ? '● Disponible' : '● Non configuré'}</div>
             </button>
@@ -227,7 +227,7 @@ export const CheckoutModal: React.FC<{
                   const ok = c.label === 'Paiement accepté';
                   return (
                     <button key={c.number} type="button" onClick={() => setCard({ ...card, number: fmtCardNumber(c.number) })}
-                      className={`text-left px-2.5 py-1.5 rounded-lg border text-[10px] ${card.number.replace(/\s/g, '') === c.number ? 'border-[#2563EB] bg-blue-50' : 'border-[#E5EAF2] hover:bg-slate-50'}`}>
+                      className={`text-left px-2.5 py-1.5 rounded-lg border text-[10px] ${card.number.replace(/\s/g, '') === c.number ? 'border-[#1F8073] bg-blue-50' : 'border-[#E5EAF2] hover:bg-slate-50'}`}>
                       <span className="font-mono text-[#14213D]">{c.brand} ···· {c.number.slice(-4)}</span>
                       <span className={`block ${ok ? 'text-emerald-600' : 'text-rose-600'}`}>{ok ? '✓' : '✗'} {c.label}</span>
                     </button>
@@ -236,7 +236,7 @@ export const CheckoutModal: React.FC<{
               </div>
             </div>
             {/* Aperçu de la carte virtuelle */}
-            <div className="relative h-36 rounded-2xl p-4 text-white bg-gradient-to-br from-[#1e3a8a] via-[#2563EB] to-[#7c3aed] shadow-md overflow-hidden">
+            <div className="relative h-36 rounded-2xl p-4 text-white bg-gradient-to-br from-[#144842] via-[#1F8073] to-[#384B6F] shadow-md overflow-hidden">
               <div className="flex justify-between items-start">
                 <span className="text-[10px] font-bold tracking-widest opacity-80">CARTE VIRTUELLE · TEST</span>
                 <span className="text-sm font-black italic">{card.number.startsWith('5') ? 'Mastercard' : 'VISA'}</span>
@@ -598,7 +598,7 @@ export const RealAdminSubscriptions: React.FC = () => {
             {info.data.plans.map((p) => (
               <div key={p.id} className="p-4 rounded-xl border border-[#E5EAF2] bg-[#F7F9FC]">
                 <div className="text-xs font-black text-[#14213D]">{p.name}</div>
-                <div className="text-sm font-black text-[#2563EB] mt-1">{tnd(p.monthlyTND)} <span className="text-[10px] text-slate-500 font-semibold">/ mois</span></div>
+                <div className="text-sm font-black text-[#1F8073] mt-1">{tnd(p.monthlyTND)} <span className="text-[10px] text-slate-500 font-semibold">/ mois</span></div>
                 <div className="text-[10px] text-slate-500">ou {tnd(p.yearlyTND)} / an · {p.maxPractitioners} praticien(s) max.</div>
               </div>
             ))}
@@ -636,7 +636,7 @@ export const RealAdminSubscriptions: React.FC = () => {
                       <td className="p-3 whitespace-nowrap text-slate-600">{fmtDay(s.lastPaymentAt)}</td>
                       <td className="p-3">
                         <div className="flex flex-wrap gap-1">
-                          {s.status !== 'CANCELED' && <button className="px-2 py-1 rounded-lg bg-[#2563EB] text-white text-[10px] font-bold hover:bg-blue-700" onClick={() => setModal({ kind: 'pay', sub: s })}>Encaisser</button>}
+                          {s.status !== 'CANCELED' && <button className="px-2 py-1 rounded-lg bg-[#1F8073] text-white text-[10px] font-bold hover:bg-blue-700" onClick={() => setModal({ kind: 'pay', sub: s })}>Encaisser</button>}
                           {s.status !== 'CANCELED' && <button className="px-2 py-1 rounded-lg border border-[#E5EAF2] text-[10px] font-bold hover:bg-slate-50" onClick={() => setModal({ kind: 'change', sub: s })}>Formule</button>}
                           {s.status !== 'CANCELED' && !s.cancelAtPeriodEnd && <button className="px-2 py-1 rounded-lg border border-[#E5EAF2] text-[10px] font-bold hover:bg-slate-50" onClick={() => act(s, 'cancel', `Résilier l’abonnement de ${s.clinic} à la fin de la période ?`)}>Résilier</button>}
                           {(s.cancelAtPeriodEnd || s.status === 'CANCELED') && <button className="px-2 py-1 rounded-lg border border-[#E5EAF2] text-[10px] font-bold hover:bg-slate-50" onClick={() => act(s, 'reactivate')}>Réactiver</button>}

@@ -1,0 +1,59 @@
+%% Diagramme de cas d'utilisation global -- à inclure avec \input{diagrammes/cu_global}
+%% dans \resizebox{\textwidth}{!}{...} (utilise le pic « acteur » défini dans main.tex).
+\begin{tikzpicture}[
+  font=\footnotesize,
+  uc/.style={draw,ellipse,thick,align=center,minimum width=4.3cm,minimum height=0.9cm,inner sep=1pt,fill=bandeau!6},
+  gen/.style={-{Triangle[open,length=3mm,width=3mm]},thick},
+  inc/.style={-{Stealth[length=2mm]},dashed},
+  inclbl/.style={font=\scriptsize,fill=white,inner sep=1pt}]
+  \draw[thick,rounded corners=4pt] (2.9,1.0) rectangle (17.4,-15.6);
+  \node[anchor=north,font=\small\bfseries] at (10.15,0.85) {SecrétaireDalenda};
+  %% Acteurs
+  \pic at (1.2,-1.2) {acteur};  \node[below] at (0.95,-1.75) {Praticien};
+  \pic at (1.2,-10.8) {acteur}; \node[below,align=center] at (1.2,-11.35) {Administrateur\\de cabinet};
+  \pic at (1.2,-13.9) {acteur}; \node[below,align=center] at (1.2,-14.45) {Super-\\administrateur};
+  \draw[gen] (1.2,-10.1) -- (1.2,-2.35);
+  \draw[gen] (1.2,-13.2) -- (1.2,-12.3);
+  \pic at (19.6,-1.2) {acteur};  \node[below,align=center] at (19.6,-1.75) {Patient / client\\(avec compte)};
+  \pic at (19.6,-4.7) {acteur};  \node[below,align=center] at (19.6,-5.25) {Visiteur\\(sans compte)};
+  \pic at (19.6,-10.0) {acteur}; \node[below,align=center] at (19.6,-10.55) {Moteur de\\workflows (n8n)};
+  \pic at (19.6,-13.2) {acteur}; \node[below,align=center] at (19.6,-13.75) {Google\\(Gmail, Calendar)};
+  \draw[gen] (19.6,-2.75) -- (19.6,-4.0);
+  %% Cas d'utilisation
+  \node[uc] (au) at (10.4,-0.5) {S'inscrire et s'authentifier};
+  \node[uc] (p1) at (6.2,-1.7) {Superviser les e-mails analysés};
+  \node[uc] (p2) at (6.2,-2.9) {Valider ou modifier\\un brouillon};
+  \node[uc] (p3) at (6.2,-4.1) {Gérer les rendez-vous};
+  \node[uc] (p4) at (6.2,-5.3) {Gérer ses disponibilités};
+  \node[uc] (p5) at (6.2,-6.5) {Gérer la base\\de connaissances};
+  \node[uc] (p6) at (6.2,-7.7) {Paramétrer le cabinet\\et l'assistant};
+  \node[uc] (p7) at (6.2,-8.9) {Gérer l'abonnement\\du cabinet};
+  \node[uc] (p8) at (6.2,-10.1) {Consulter le journal d'audit};
+  \node[uc] (a1) at (6.2,-11.5) {Connecter Google\\et WhatsApp};
+  \node[uc] (s1) at (6.2,-13.2) {Superviser la plateforme\\(cabinets, utilisateurs)};
+  \node[uc] (s2) at (6.2,-14.6) {Suivre les abonnements\\et les paiements};
+  \node[uc] (v4) at (14.6,-1.7) {Consulter son espace patient};
+  \node[uc] (v1) at (14.6,-3.1) {Rechercher un praticien\\et ses créneaux};
+  \node[uc] (v2) at (14.6,-4.5) {Réserver un rendez-vous};
+  \node[uc] (c1) at (14.6,-6.1) {Calculer les créneaux\\disponibles};
+  \node[uc] (v3) at (14.6,-7.6) {Gérer son rendez-vous\\par lien sécurisé};
+  \node[uc] (w2) at (14.6,-9.2) {Envoyer les rappels\\de la veille};
+  \node[uc] (w4) at (14.6,-10.4) {Obtenir le résumé quotidien};
+  \node[uc] (w3) at (14.6,-11.6) {Synchroniser l'agenda};
+  \node[uc] (w1) at (14.6,-12.8) {Transmettre un e-mail reçu};
+  \node[uc] (w0) at (14.6,-14.6) {Analyser et classer l'e-mail};
+  %% Associations
+  \draw (1.55,-1.2) -- (au.west);
+  \foreach \c in {p1,p2,p3,p4,p5,p6,p7,p8} \draw (1.55,-1.2) -- (\c.west);
+  \draw (1.55,-10.8) -- (a1.west);
+  \foreach \c in {s1,s2} \draw (1.55,-13.9) -- (\c.west);
+  \foreach \c in {au,v4} \draw (19.25,-1.2) -- (\c.east);
+  \foreach \c in {v1,v2,v3} \draw (19.25,-4.7) -- (\c.east);
+  \foreach \c in {w1,w2,w3,w4} \draw (19.25,-10.0) -- (\c.east);
+  \foreach \c in {w1,w3} \draw (19.25,-13.2) -- (\c.east);
+  %% Inclusions
+  \draw[inc] (p3.east) -- node[inclbl]{«include»} (c1.west);
+  \draw[inc] (v2) -- node[inclbl]{«include»} (c1);
+  \draw[inc] (v1.west) to[out=200,in=145] node[inclbl,pos=0.45]{«include»} (c1.north west);
+  \draw[inc] (w1) -- node[inclbl]{«include»} (w0);
+\end{tikzpicture}%

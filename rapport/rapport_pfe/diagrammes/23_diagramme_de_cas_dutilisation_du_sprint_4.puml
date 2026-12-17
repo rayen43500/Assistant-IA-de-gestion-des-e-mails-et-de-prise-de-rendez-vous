@@ -1,0 +1,47 @@
+@startuml
+left to right direction
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor black
+skinparam ArrowColor black
+skinparam usecase {
+  BackgroundColor #F5F5F5
+  BorderColor black
+}
+skinparam rectangle {
+  BackgroundColor white
+  BorderColor black
+}
+
+actor "Super-admin" as SuperAdmin
+rectangle "n8n" as N8N <<système>>
+
+rectangle "Sprint 4 - Automatisation et intégrations" {
+  usecase "Connecter le compte Google" as U1
+  usecase "Connecter WhatsApp Business" as U2
+  usecase "Consulter et déconnecter\nles intégrations" as U3
+  usecase "Transmettre un e-mail reçu" as U4
+  usecase "Alerter le praticien\nen cas d'urgence" as U5
+  usecase "Envoyer les rappels\nde la veille" as U6
+  usecase "Autoriser l'accès (OAuth)" as R1
+  usecase "Synchroniser un rendez-vous\navec Google Calendar" as R2
+  usecase "Signaler l'envoi du rappel" as R3
+}
+
+rectangle "Google" as Google <<système>>
+actor "Patient" as Patient
+
+SuperAdmin -- U1
+SuperAdmin -- U2
+SuperAdmin -- U3
+N8N -- U4
+N8N -- U5
+N8N -- U6
+R1 -- Google
+R2 -- Google
+U6 -- Patient
+
+U1 ..> R1 : <<include>>
+U6 ..> R3 : <<include>>
+@enduml

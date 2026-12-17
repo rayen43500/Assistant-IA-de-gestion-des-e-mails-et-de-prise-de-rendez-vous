@@ -1,0 +1,46 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor black
+skinparam ArrowColor black
+skinparam sequenceMessageAlign center
+hide footbox
+
+participant "Google" as P0
+participant "API (routage)" as P1
+participant "Service IA" as P2
+participant "Disponibilités" as P3
+participant "MongoDB" as P4
+
+activate P0
+P0 -> P1 : POST /api/webhooks/google/gmail
+activate P1
+P1 -> P4 : Integration.findOne(boîte réceptrice)
+activate P4
+P4 --> P1 : intégration
+deactivate P4
+alt boîte non reliée
+P1 --> P0 : 202 file non résolue
+else boîte reliée
+P1 -> P4 : Email.findOne(intégration, messageId)
+activate P4
+P4 --> P1 : doublon ?
+deactivate P4
+P1 -> P2 : POST /api/ai/classify
+activate P2
+P2 --> P1 : intention, entités
+deactivate P2
+P1 -> P3 : calculer les créneaux (date demandée)
+activate P3
+P3 --> P1 : 3 créneaux libres
+deactivate P3
+P1 -> P1 : préparer le brouillon
+P1 -> P4 : enregistrer Email, EmailDraft, Conversation
+activate P4
+deactivate P4
+P1 --> P0 : 201 e-mail routé
+deactivate P0
+deactivate P1
+end
+@enduml

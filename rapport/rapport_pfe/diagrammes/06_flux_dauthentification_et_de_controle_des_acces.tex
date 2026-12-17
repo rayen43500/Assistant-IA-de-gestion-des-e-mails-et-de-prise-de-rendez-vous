@@ -1,0 +1,45 @@
+\definecolor{fBleu}{HTML}{1D5FBF}\definecolor{fVert}{HTML}{2E7D32}\definecolor{fViolet}{HTML}{7B3FA0}%
+\definecolor{fOrange}{HTML}{D9730D}\definecolor{fRouge}{HTML}{C8283F}\definecolor{fGris}{HTML}{55606E}%
+\begin{tikzpicture}[font=\footnotesize,
+  et/.style={draw=#1,very thick,rounded corners=4pt,align=center,text width=2.75cm,minimum height=1.2cm,inner sep=2.5pt,fill=#1!13},
+  rej/.style={et=fRouge,text width=2.2cm,minimum height=0.88cm},
+  test/.style={draw=fOrange,very thick,diamond,minimum size=0.65cm,inner sep=0pt,fill=fOrange!15},
+  fl/.style={-{Stealth[length=2.2mm]},very thick,draw=#1,rounded corners=4pt},
+  cond/.style={font=\scriptsize\bfseries,text=#1,inner sep=3pt},
+  phase/.style={fill=#1,text=white,rounded corners=3pt,font=\footnotesize\bfseries,inner sep=4pt,anchor=west},
+  ini/.style={circle,fill=fGris,minimum size=3.2mm,inner sep=0pt},
+  fin/.style={circle,draw=fGris,thick,fill=fGris,minimum size=2.8mm,inner sep=0pt,outer sep=0.9mm,double=white,double distance=0.7mm}]
+  \draw[thick,draw=fBleu!60,rounded corners=6pt,fill=fBleu!4] (-0.85,1.02) rectangle (17.95,-2.0);
+  \draw[thick,draw=fViolet!60,rounded corners=6pt,fill=fViolet!4] (-0.85,-2.8) rectangle (17.95,-5.87);
+  \node[phase=fBleu] at (2.3,1.02) {1. Connexion};
+  \node[phase=fViolet] at (2.3,-2.8) {2. Requête protégée};
+  % connexion
+  \node[ini] (i) at (-0.4,0) {};
+  \node[et=fGris] (l1) at (1.75,0) {\textbf{Identifiants}\\e-mail et\\mot de passe};
+  \node[et=fBleu] (l2) at (5.35,0) {\textbf{\textcolor{fBleu}{Contrôle}}\\empreinte bcrypt,\\compte actif};
+  \node[test] (t0) at (7.85,0) {};
+  \node[et=fVert] (l3) at (10.9,0) {\textbf{\textcolor{fVert}{Jeton JWT}}\\signé, valable\\sept jours};
+  \node[et=fBleu] (l4) at (15.6,0) {\textbf{\textcolor{fBleu}{Navigateur}}\\jeton conservé,\\espace selon le rôle};
+  \node[rej,text width=5.9cm] (r0) at (7.85,-1.42) {\textbf{\textcolor{fRouge}{Rejet 401 ou 403}}\\identifiants invalides ou compte désactivé};
+  \node[fin] (f0) at (4.05,-1.42) {};
+  \draw[fl=fGris] (i) -- (l1); \draw[fl=fGris] (l1) -- (l2); \draw[fl=fBleu] (l2) -- (t0);
+  \draw[fl=fVert] (t0) -- node[cond=fVert,above]{valides} (l3); \draw[fl=fVert] (l3) -- (l4);
+  \draw[fl=fRouge] (t0) -- (r0); \draw[fl=fRouge] (r0) -- (f0);
+  % requête protégée
+  \node[et=fGris] (a) at (1.75,-3.83) {\textbf{Requête}\\jeton dans l'en-tête\\\texttt{Authorization}};
+  \node[et=fViolet] (p) at (5.35,-3.83) {\textbf{\textcolor{fViolet}{\texttt{protect}}}\\jeton vérifié,\\utilisateur chargé};
+  \node[test] (t1) at (7.85,-3.83) {};
+  \node[et=fViolet] (z) at (10.35,-3.83) {\textbf{\textcolor{fViolet}{\texttt{authorize}}}\\rôle vérifié, si\\la route l'exige};
+  \node[test] (t2) at (12.85,-3.83) {};
+  \node[et=fBleu] (r) at (15.6,-3.83) {\textbf{\textcolor{fBleu}{Route}}\\données filtrées\\sur le cabinet};
+  \node[rej,text width=3.5cm] (x1) at (7.85,-5.27) {\textbf{\textcolor{fRouge}{Rejet 401}}\\jeton absent ou invalide};
+  \node[rej,text width=2.6cm] (x2) at (12.5,-5.27) {\textbf{\textcolor{fRouge}{Rejet 403}}\\rôle non autorisé};
+  \node[et=fVert,text width=2.6cm,minimum height=0.88cm] (ok) at (15.6,-5.27) {\textbf{\textcolor{fVert}{Réponse 200}}\\contenu renvoyé};
+  \node[fin] (f1) at (5.25,-5.27) {}; \node[fin] (f2) at (10.45,-5.27) {}; \node[fin] (f3) at (17.5,-5.27) {};
+  \draw[fl=fVert] (l4.south) -- (15.6,-2.38) -- node[cond=fVert,fill=white,pos=0.5]{le jeton accompagne chaque requête} (1.75,-2.38) -- (a.north);
+  \draw[fl=fGris] (a) -- (p); \draw[fl=fViolet] (p) -- (t1); \draw[fl=fVert] (t1) -- (z);
+  \draw[fl=fViolet] (z) -- (t2); \draw[fl=fVert] (t2) -- (r); \draw[fl=fVert] (r.south -| ok) -- (ok);
+  \draw[fl=fRouge] (t1) -- (x1); \draw[fl=fRouge] (x1) -- (f1);
+  \draw[fl=fRouge] (t2) -- (t2 |- x2.north); \draw[fl=fRouge] (x2) -- (f2);
+  \draw[fl=fVert] (ok) -- (f3);
+\end{tikzpicture}%

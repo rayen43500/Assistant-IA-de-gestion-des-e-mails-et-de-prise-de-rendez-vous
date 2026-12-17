@@ -87,7 +87,7 @@ export const PatientFindDoctorTab: React.FC<PatientFindDoctorTabProps> = ({
             placeholder="Rechercher par nom, spécialité, ville..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 bg-[#F7F9FC] border border-[#E8EDF4] rounded-xl text-xs text-[#14213D] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB]"
+            className="w-full pl-9 pr-4 py-2 bg-[#F7F9FC] border border-[#E8EDF4] rounded-xl text-xs text-[#14213D] focus:outline-none focus:ring-2 focus:ring-[#1F8073]/20 focus:border-[#1F8073]"
           />
         </div>
 
@@ -102,7 +102,7 @@ export const PatientFindDoctorTab: React.FC<PatientFindDoctorTabProps> = ({
               onClick={() => setSpecialtyFilter(f.id)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                 specialtyFilter === f.id
-                  ? 'bg-[#2563EB] text-white shadow-2xs'
+                  ? 'bg-[#1F8073] text-white shadow-2xs'
                   : 'bg-[#F7F9FC] border border-[#E8EDF4] text-slate-600 hover:bg-slate-100'
               }`}
             >
@@ -125,7 +125,7 @@ export const PatientFindDoctorTab: React.FC<PatientFindDoctorTabProps> = ({
             className="p-5 bg-white rounded-3xl border border-[#E8EDF4] shadow-xs hover:border-blue-300 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
           >
             <div className="flex items-start gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-blue-100 text-[#2563EB] flex items-center justify-center font-bold text-xl shrink-0">
+              <div className="w-14 h-14 rounded-2xl bg-blue-100 text-[#1F8073] flex items-center justify-center font-bold text-xl shrink-0">
                 {doc.name.split(' ')[1]?.charAt(0) || 'D'}
               </div>
 
@@ -139,7 +139,7 @@ export const PatientFindDoctorTab: React.FC<PatientFindDoctorTabProps> = ({
                   )}
                 </div>
 
-                <div className="text-xs text-[#2563EB] font-bold">{doc.specialty}</div>
+                <div className="text-xs text-[#1F8073] font-bold">{doc.specialty}</div>
 
                 <div className="flex items-center gap-2 text-xs text-slate-500">
                   <MapPin className="w-3.5 h-3.5 shrink-0 text-slate-400" />
@@ -161,7 +161,7 @@ export const PatientFindDoctorTab: React.FC<PatientFindDoctorTabProps> = ({
               </button>
               <button
                 onClick={() => onSelectDoctorForBooking(doc)}
-                className="px-4 py-2.5 bg-[#2563EB] hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs flex items-center gap-1.5 transition-all"
+                className="px-4 py-2.5 bg-[#1F8073] hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs flex items-center gap-1.5 transition-all"
               >
                 <Calendar className="w-4 h-4" />
                 <span>Prendre RDV</span>
@@ -183,12 +183,12 @@ export const PatientFindDoctorTab: React.FC<PatientFindDoctorTabProps> = ({
             </div>
 
             <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-2xl bg-blue-100 text-[#2563EB] flex items-center justify-center font-bold text-2xl shrink-0">
+              <div className="w-16 h-16 rounded-2xl bg-blue-100 text-[#1F8073] flex items-center justify-center font-bold text-2xl shrink-0">
                 {selectedDoctorProfile.name.split(' ')[1]?.charAt(0)}
               </div>
               <div>
                 <h4 className="font-bold text-base text-[#14213D]">{selectedDoctorProfile.name}</h4>
-                <div className="text-xs text-[#2563EB] font-bold">{selectedDoctorProfile.specialty}</div>
+                <div className="text-xs text-[#1F8073] font-bold">{selectedDoctorProfile.specialty}</div>
                 <div className="text-xs text-slate-500 mt-0.5">{selectedDoctorProfile.clinic}</div>
               </div>
             </div>
@@ -209,7 +209,7 @@ export const PatientFindDoctorTab: React.FC<PatientFindDoctorTabProps> = ({
                   setSelectedDoctorProfile(null);
                   onSelectDoctorForBooking(doc);
                 }}
-                className="px-5 py-2.5 bg-[#2563EB] hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs flex items-center gap-1.5"
+                className="px-5 py-2.5 bg-[#1F8073] hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs flex items-center gap-1.5"
               >
                 <Calendar className="w-4 h-4" />
                 <span>Réserver un Créneau</span>

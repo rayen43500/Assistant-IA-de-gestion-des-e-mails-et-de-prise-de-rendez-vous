@@ -14,58 +14,26 @@ Cette première release a pour objectif de construire le socle de la plateforme 
   \item le traitement intelligent des e-mails : réception, identification du contact et du praticien, analyse par le service d'intelligence artificielle, décision de réservation à partir de l'agenda réel, réponse automatique ou soumise au praticien, et escalade des urgences.
 \end{enumerate}
 
-Pour chaque sprint, nous présentons le backlog, la conception, la description des principaux cas d'utilisation et les résultats des tests. Les tests fonctionnels ont été exécutés automatiquement contre l'API réelle, avec une base MongoDB en mémoire et le service d'intelligence artificielle démarré localement ; le script correspondant est fourni avec le rapport.
+Pour chaque sprint, nous présentons les objectifs, la conception, la description des principaux cas d'utilisation et les résultats des tests. Les tests fonctionnels ont été exécutés automatiquement contre l'API réelle, avec une base MongoDB dédiée aux tests et le service d'intelligence artificielle démarré localement ; le script correspondant est fourni avec le rapport.
 
 
 \section{Sprint 1 : Socle multi-cabinet, authentification et rôles}
 
 
-\subsection{Objectifs et backlog du sprint}
+\subsection{Objectifs du sprint}
 
 Ce sprint a pour objectif de sécuriser l'accès à la plateforme, de rattacher chaque utilisateur à un cabinet et d'adapter les fonctionnalités accessibles au rôle de chacun. Il pose également le principe d'isolation des données sur lequel reposent tous les sprints suivants.
 
-{\small
-\begin{longtable}{|>{\raggedright\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{9.6cm}|>{\raggedright\arraybackslash}p{1.6cm}|>{\raggedright\arraybackslash}p{2.0cm}|}
-\caption{Backlog du Sprint 1 : Socle multi-cabinet, authentification et rôles}\label{tab:backlog-s1}\\
-\hline
-\rowcolor{tabhead}\textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Statut} \\ \hline
-\endfirsthead
-\hline
-\rowcolor{tabhead}\textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Statut} \\ \hline
-\endhead
-\lignesgenerees{backlog_s1}
-\end{longtable}}
+Il couvre les user stories US1.1 à US1.7 du backlog global (tableau~\ref{tab:backlog}), où figurent leur priorité et leur état de réalisation.
 
 
 \subsection{Diagramme de classes du Sprint 1}
 
-Le diagramme de classes de la figure~\ref{fig:classes-s1} présente les entités manipulées au cours de ce sprint. Chaque utilisateur appartient à un cabinet ; un utilisateur ayant le rôle praticien est en outre associé à un profil professionnel (\textbf{Doctor}), qui porte notamment son adresse professionnelle et ses paramètres de consultation. L'identifiant de cabinet, porté par toutes les entités créées dans les sprints suivants, assure l'isolation des données.
+Le diagramme de classes de la figure~\ref{fig:classes-s1}, extrait du diagramme global (figure~\ref{fig:classes-global}), présente les classes mises en \oe uvre au cours de ce sprint. Les quatre rôles de la plateforme spécialisent la classe \textbf{Utilisateur} ; le praticien porte en outre ses paramètres de consultation, enregistrés dans un profil professionnel (collection \textbf{Doctor}). Le \textbf{Cabinet} est administré par le super-administrateur, géré par ses propres administrateurs et emploie les praticiens. L'identifiant de cabinet, porté par toutes les entités créées dans les sprints suivants, assure l'isolation des données.
 
 \begin{figure}[H]
 \centering
-\resizebox{0.95\textwidth}{!}{%
-\begin{tikzpicture}[
-  font=\scriptsize,
-  classe/.style={draw,thick,rectangle split,rectangle split parts=2,text width=4.4cm,align=left,inner sep=3pt,fill=white,anchor=north},
-  mult/.style={font=\scriptsize,inner sep=1.5pt}]
-  \node[classe] (clinic) at (0,0) {\centering\textbf{Clinic}
-    \nodepart{second}
-    name : String\\ type : TypeCabinet\\ specialty : String\\ address : Adresse\\ phone, email : String\\ aiSettings : ParametresIA};
-  \node[classe] (user) at (6.4,0) {\centering\textbf{User}
-    \nodepart{second}
-    name : String\\ email : String \{unique\}\\ password : String (haché)\\ role : Role\\ status : StatutCompte\\[2pt]
-    \rule{4.4cm}{0.4pt}\\ + matchPassword() : Boolean};
-  \node[classe] (doctor) at (12.8,0) {\centering\textbf{Doctor}
-    \nodepart{second}
-    name : String\\ professionalEmail : String\\ specialty : String\\ appointmentDuration : Number\\ bufferTime : Number\\ status : StatutPraticien};
-  \draw[thin] (clinic.east |- user.text split) -- node[mult,pos=0.08,above]{1} node[mult,pos=0.5,above,font=\scriptsize\itshape]{appartient à} node[mult,pos=0.93,above]{*} (user.west |- user.text split);
-  \draw[thin] (user.east |- doctor.text split) -- node[mult,pos=0.08,above]{1} node[mult,pos=0.5,above,font=\scriptsize\itshape]{profil} node[mult,pos=0.9,above]{0..1} (doctor.west |- doctor.text split);
-  \draw[thin] (clinic.south) -- ++(0,-0.6) -| node[mult,pos=0.04,right]{1} node[mult,pos=0.97,right]{*} (doctor.south);
-  \node[draw,align=left,font=\scriptsize,anchor=north,fill=gray!6] at (5.2,-4.2)
-    {«enumeration» \textbf{Role}\\ SUPER\_ADMIN\\ ADMIN\\ PRATICIEN\\ PATIENT};
-  \node[draw,align=left,font=\scriptsize,anchor=north,fill=gray!6] at (7.8,-4.2)
-    {«enumeration» \textbf{StatutCompte}\\ ACTIVE\\ INACTIVE};
-\end{tikzpicture}}
+\diagramme{05_diagramme_de_classes_du_sprint_1}
 \caption{Diagramme de classes du Sprint 1}\label{fig:classes-s1}
 \end{figure}
 
@@ -83,66 +51,22 @@ Chaque requête vers une ressource protégée transmet ensuite ce jeton dans l'e
   \item \texttt{authorize} vérifie que le rôle de l'utilisateur figure parmi les rôles autorisés pour la ressource demandée ; dans le cas contraire, la requête est rejetée avec le code \texttt{403}. Les fonctionnalités professionnelles sont ainsi réservées aux rôles praticien, administrateur et super-administrateur.
 \end{itemize}
 
-Les traitements des routes filtrent ensuite systématiquement leurs requêtes sur l'identifiant de cabinet associé à la requête : un utilisateur ne peut ainsi lire ou modifier que les données de son propre cabinet. La figure~\ref{fig:flux-auth} résume ce flux.
+Les traitements des routes filtrent ensuite systématiquement leurs requêtes sur l'identifiant de cabinet associé à la requête : un utilisateur ne peut ainsi lire ou modifier que les données de son propre cabinet. La figure~\ref{fig:flux-auth} résume ce flux, de la connexion à l'accès aux données.
 
 \begin{figure}[H]
 \centering
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[
-  font=\footnotesize,
-  etape/.style={draw,thick,rounded corners=3pt,align=center,text width=3.0cm,minimum height=1.2cm,fill=bandeau!8},
-  rejet/.style={draw,thick,rounded corners=3pt,align=center,text width=2.4cm,minimum height=0.9cm,fill=red!8},
-  fl/.style={-{Stealth[length=2mm]},thick},
-  lab/.style={font=\scriptsize,fill=white,inner sep=1.5pt}]
-  \node[etape] (req) at (0,0) {Requête du client\\avec en-tête\\\texttt{Authorization}};
-  \node[etape] (prot) at (4.2,0) {\texttt{protect}\\vérification du jeton,\\chargement de l'utilisateur};
-  \node[etape] (auth) at (8.4,0) {\texttt{authorize}\\vérification du rôle\\(si la route l'exige)};
-  \node[etape] (route) at (12.6,0) {Traitement de la route\\filtré sur le cabinet\\de l'utilisateur};
-  \node[rejet] (r401) at (4.2,-2.2) {Rejet \texttt{401}\\Non autorisé};
-  \node[rejet] (r403) at (8.4,-2.2) {Rejet \texttt{403}\\Accès interdit};
-  \node[etape,fill=green!8] (ok) at (12.6,-2.2) {Réponse \texttt{200}\\données du cabinet};
-  \draw[fl] (req) -- (prot);
-  \draw[fl] (prot) -- node[lab,above]{jeton valide} (auth);
-  \draw[fl] (auth) -- node[lab,above]{rôle autorisé} (route);
-  \draw[fl] (prot) -- node[lab,right]{absent ou invalide} (r401);
-  \draw[fl] (auth) -- node[lab,right]{rôle non autorisé} (r403);
-  \draw[fl] (route) -- (ok);
-\end{tikzpicture}}
+\diagramme{06_flux_dauthentification_et_de_controle_des_acces}
 \caption{Flux d'authentification et de contrôle des accès}\label{fig:flux-auth}
 \end{figure}
 
 
 \subsection{Raffinement et description des cas d'utilisation}
 
-Cette section présente le diagramme de cas d'utilisation du Sprint 1, puis décrit les scénarios d'inscription, d'authentification et d'accès à une fonctionnalité réservée. Chaque description textuelle est suivie du diagramme de séquence correspondant.
+Cette section présente le diagramme de cas d'utilisation du Sprint 1, puis décrit les scénarios d'inscription, d'authentification et d'accès à une fonctionnalité réservée. Chaque description textuelle est suivie du diagramme de séquence correspondant. Les acteurs sont ceux du diagramme global (figure~\ref{fig:cu-global}) ; l'administrateur de cabinet, qui dispose des cas du praticien et supervise les comptes de son seul cabinet, n'est pas représenté dans les diagrammes des sprints.
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[
-  font=\footnotesize,
-  uc/.style={draw,ellipse,thick,align=center,minimum width=4.6cm,minimum height=0.95cm,inner sep=1pt,fill=bandeau!6},
-  gen/.style={-{Triangle[open,length=3mm,width=3mm]},thick},
-  inc/.style={-{Stealth[length=2mm]},dashed}]
-  \draw[thick,rounded corners=4pt] (2.6,0.9) rectangle (13.6,-7.4);
-  \node[anchor=north,font=\small\bfseries] at (8.1,0.8) {Sprint 1 -- Accès multi-cabinet};
-  \pic at (0.8,-1.2) {acteur}; \node[below] at (0.8,-1.75) {Utilisateur};
-  \pic at (0.8,-4.4) {acteur}; \node[below] at (0.8,-4.95) {Praticien};
-  \pic at (0.8,-6.6) {acteur}; \node[below,align=center] at (0.8,-7.15) {Super-\\administrateur};
-  \draw[gen] (0.8,-3.75) -- (0.8,-2.35);
-  \node[uc] (c1) at (5.4,-0.3) {S'inscrire et créer son cabinet};
-  \node[uc] (c2) at (5.4,-1.5) {S'authentifier};
-  \node[uc] (c3) at (5.4,-2.7) {Consulter son profil};
-  \node[uc] (c4) at (5.4,-4.4) {Accéder aux fonctionnalités\\réservées à son rôle};
-  \node[uc] (c6) at (5.4,-6.6) {Superviser la plateforme};
-  \node[uc] (c5) at (10.9,-3.6) {Contrôler le jeton\\et le rôle};
-  \draw (1.15,-1.2) -- (c1.west); \draw (1.15,-1.2) -- (c2.west); \draw (1.15,-1.2) -- (c3.west);
-  \draw (1.15,-4.4) -- (c4.west);
-  \draw (1.15,-6.6) -- (c6.west);
-  \draw (1.15,-6.6) -- (c4.south west);
-  \draw[inc] (c3) -- node[above,sloped,font=\scriptsize]{«include»} (c5);
-  \draw[inc] (c4) -- node[below,sloped,font=\scriptsize]{«include»} (c5);
-  \draw[inc] (c6.east) -- node[below,sloped,font=\scriptsize]{«include»} (c5.south);
-\end{tikzpicture}
+\diagramme{07_diagramme_de_cas_dutilisation_du_sprint_1}
 \caption{Diagramme de cas d'utilisation du Sprint 1}\label{fig:cu-s1}
 \end{figure}
 
@@ -153,7 +77,7 @@ Cette section présente le diagramme de cas d'utilisation du Sprint 1, puis déc
 \begin{longtable}{|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.2cm}|}
 \caption{Cas d'utilisation : S'inscrire et créer son cabinet}\label{tab:cu-inscription}\\
 \hline
-\textbf{Acteur} & Utilisateur \\ \hline
+\textbf{Acteur} & Praticien \\ \hline
 \textbf{Pré-condition} & L'utilisateur ne possède pas de compte associé à l'adresse électronique saisie. \\ \hline
 \textbf{Post-condition} & Le cabinet et le compte sont créés ; le mot de passe est enregistré sous forme hachée ; un jeton d'authentification est renvoyé. \\ \hline
 \textbf{Scénario nominal} & 1. L'utilisateur saisit son nom, son adresse électronique, son mot de passe, ainsi que le nom et le type de son cabinet.\newline
@@ -173,30 +97,7 @@ Cette section présente le diagramme de cas d'utilisation du Sprint 1, puis déc
 
 \begin{figure}[H]
 \centering
-\scalebox{0.82}{%
-\begin{sequencediagram}
-\newthread{u}{Utilisateur}
-\newinst[1.6]{c}{:Interface}
-\newinst[2.6]{a}{:API (auth)}
-\newinst[3.2]{d}{:MongoDB}
-\begin{call}{u}{saisit ses informations}{c}{espace professionnel}
-\begin{call}{c}{POST /api/auth/register}{a}{201 : utilisateur + jeton}
-\begin{call}{a}{User.findOne(email)}{d}{résultat}
-\end{call}
-\begin{sdblock}{alt}{adresse déjà utilisée}
-\mess{a}{400 : e-mail déjà utilisé}{c}
-\end{sdblock}
-\begin{call}{a}{Clinic.create(nom, type)}{d}{cabinet}
-\end{call}
-\begin{callself}{a}{hachage bcrypt}{}
-\end{callself}
-\begin{call}{a}{User.create(..., clinicId)}{d}{utilisateur}
-\end{call}
-\begin{callself}{a}{signer le jeton (7 jours)}{}
-\end{callself}
-\end{call}
-\end{call}
-\end{sequencediagram}}
+\diagramme{08_diagramme_de_sequence_du_cas_dutilisation_sinscrire_et_creer}
 \caption{Diagramme de séquence du cas d'utilisation « S'inscrire et créer son cabinet »}\label{fig:seq-inscription}
 \end{figure}
 
@@ -225,28 +126,7 @@ Cette section présente le diagramme de cas d'utilisation du Sprint 1, puis déc
 
 \begin{figure}[H]
 \centering
-\scalebox{0.82}{%
-\begin{sequencediagram}
-\newthread{u}{Utilisateur}
-\newinst[1.6]{c}{:Interface}
-\newinst[2.6]{a}{:API (auth)}
-\newinst[3.2]{d}{:MongoDB}
-\begin{call}{u}{saisit ses identifiants}{c}{espace selon le rôle}
-\begin{call}{c}{POST /api/auth/login}{a}{200 : profil + jeton}
-\begin{call}{a}{User.findOne(email).populate(clinic)}{d}{utilisateur}
-\end{call}
-\begin{callself}{a}{matchPassword() (bcrypt)}{}
-\end{callself}
-\begin{sdblock}{alt}{utilisateur inconnu ou mot de passe erroné}
-\mess{a}{401 : identifiants invalides}{c}
-\end{sdblock}
-\begin{callself}{a}{signer le jeton (7 jours)}{}
-\end{callself}
-\end{call}
-\begin{callself}{c}{conserver le jeton, orienter selon le rôle}{}
-\end{callself}
-\end{call}
-\end{sequencediagram}}
+\diagramme{09_diagramme_de_sequence_du_cas_dutilisation_sauthentifier}
 \caption{Diagramme de séquence du cas d'utilisation « S'authentifier »}\label{fig:seq-auth}
 \end{figure}
 
@@ -275,54 +155,14 @@ Cette section présente le diagramme de cas d'utilisation du Sprint 1, puis déc
 
 \begin{figure}[H]
 \centering
-\scalebox{0.74}{%
-\begin{sequencediagram}
-\newthread{u}{Praticien}
-\newinst[1.4]{c}{:Interface}
-\newinst[2.4]{p}{:protect}
-\newinst[1.6]{z}{:authorize}
-\newinst[1.6]{r}{:Route}
-\newinst[1.6]{d}{:MongoDB}
-\begin{call}{u}{modifie les paramètres}{c}{confirmation}
-\begin{call}{c}{PUT /api/clinics/settings + jeton}{p}{200 : paramètres}
-\begin{callself}{p}{jwt.verify(jeton)}{}
-\end{callself}
-\begin{call}{p}{User.findById(id)}{d}{utilisateur}
-\end{call}
-\begin{sdblock}{alt}{jeton absent ou invalide}
-\mess{p}{401}{c}
-\end{sdblock}
-\begin{call}{p}{next()}{z}{}
-\begin{sdblock}{alt}{rôle non autorisé}
-\mess{z}{403}{c}
-\end{sdblock}
-\begin{call}{z}{next()}{r}{}
-\begin{call}{r}{mise à jour (clinicId)}{d}{cabinet}
-\end{call}
-\end{call}
-\end{call}
-\end{call}
-\end{call}
-\end{sequencediagram}}
+\diagramme{10_diagramme_de_sequence_du_cas_dutilisation_acceder_aux_foncti}
 \caption{Diagramme de séquence du cas d'utilisation « Accéder aux fonctionnalités réservées à son rôle »}\label{fig:seq-acces}
 \end{figure}
 
 
 \subsection{Tests et validation du sprint}
 
-La validation du Sprint 1 a été assurée par une campagne de tests fonctionnels exécutée contre l'API. Les scénarios et leurs résultats sont résumés dans le tableau~\ref{tab:tests-s1}.
-
-{\small
-\begin{longtable}{|>{\raggedright\arraybackslash}p{1.85cm}|>{\raggedright\arraybackslash}p{4.4cm}|>{\raggedright\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}p{3.65cm}|>{\raggedright\arraybackslash}p{1.35cm}|}
-\caption{Scénarios de test du Sprint 1}\label{tab:tests-s1}\\
-\hline
-\rowcolor{tabhead}\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Résultat observé} & \textbf{Statut} \\ \hline
-\endfirsthead
-\hline
-\rowcolor{tabhead}\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Résultat observé} & \textbf{Statut} \\ \hline
-\endhead
-\lignesgenerees{tests_s1}
-\end{longtable}}
+La validation du Sprint 1 a été assurée par une campagne de tests fonctionnels exécutée contre l'API. Le détail des scénarios et de leurs résultats figure en annexe~\ref{anx:tests} (tableau~\ref{tab:tests-s1}).
 
 Les seize scénarios sont réussis. L'authentification, le hachage des mots de passe, le contrôle des rôles et l'isolation des données fonctionnent conformément à la conception. Une première exécution de la campagne, le 17 novembre 2026, avait révélé trois anomalies de sécurité, corrigées depuis :
 
@@ -336,56 +176,24 @@ Les seize scénarios sont réussis. L'authentification, le hachage des mots de p
 \section{Sprint 2 : Ingestion, routage et analyse des e-mails}
 
 
-\subsection{Objectifs et backlog du sprint}
+\subsection{Objectifs du sprint}
 
 Ce sprint constitue le c\oe ur fonctionnel du projet. Il couvre tout le parcours d'un e-mail : enregistrement automatique, attribution au praticien destinataire, analyse par le service d'intelligence artificielle, préparation d'un brouillon de réponse, signalement prioritaire des urgences et approbation de la réponse par le praticien.
 
-{\small
-\begin{longtable}{|>{\raggedright\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{9.6cm}|>{\raggedright\arraybackslash}p{1.6cm}|>{\raggedright\arraybackslash}p{2.0cm}|}
-\caption{Backlog du Sprint 2 : Ingestion, routage et analyse des e-mails}\label{tab:backlog-s2}\\
-\hline
-\rowcolor{tabhead}\textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Statut} \\ \hline
-\endfirsthead
-\hline
-\rowcolor{tabhead}\textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Statut} \\ \hline
-\endhead
-\lignesgenerees{backlog_s2}
-\end{longtable}}
+Il couvre les user stories US2.1 à US2.14 du backlog global (tableau~\ref{tab:backlog}), où figurent leur priorité et leur état de réalisation.
 
 
 \subsection{Diagramme de classes du Sprint 2}
 
-Le Sprint 2 introduit les classes \textbf{Email}, \textbf{EmailDraft}, \textbf{Conversation} et \textbf{AuditLog}, et s'appuie sur la classe \textbf{Integration}, qui relie une boîte Gmail à un praticien. La figure~\ref{fig:classes-s2} présente ces classes. Le routeur central ajoute les classes \textbf{Contact}, qui représente l'expéditeur inscrit ou externe, et \textbf{EmailThread}, qui conserve le fil d'une demande et son contexte de réservation ; elles figurent dans le diagramme de classes global.
+Le Sprint 2 introduit la classe \textbf{Email}, reliée au cabinet qui reçoit le message et au praticien qui le traite. La figure~\ref{fig:classes-s2}, extraite du diagramme global (figure~\ref{fig:classes-global}), présente ces classes. L'implémentation répartit ces informations entre plusieurs collections, décrites au chapitre~2 : \textbf{Email} pour le message et son analyse, \textbf{EmailDraft} pour le brouillon, \textbf{Conversation} et \textbf{EmailThread} pour le fil et son contexte de réservation, \textbf{Contact} pour l'expéditeur, inscrit ou externe, et \textbf{Integration} pour le lien entre une boîte Gmail et un praticien.
 
 \begin{figure}[H]
 \centering
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[
-  font=\scriptsize,
-  classe/.style={draw,thick,rectangle split,rectangle split parts=2,text width=4.3cm,align=left,inner sep=3pt,fill=white,anchor=north},
-  mult/.style={font=\scriptsize,inner sep=1.5pt}]
-  \node[classe] (integ) at (0,0) {\centering\textbf{Integration}
-    \nodepart{second} provider : Fournisseur\\ providerAccountEmail : String\\ connectionStatus : StatutConnexion};
-  \node[classe] (doctor) at (0,-3.6) {\centering\textbf{Doctor}
-    \nodepart{second} name : String\\ professionalEmail : String\\ \ldots};
-  \node[classe] (email) at (6.4,0) {\centering\textbf{Email}
-    \nodepart{second} sender : Expediteur\\ recipient : String\\ subject, body : String\\ intent : Intention\\ confidence : Number\\ status : StatutEmail\\ processingStatus : StatutTraitement\\ providerMessageId : String\\ threadId : String\\ draftReply : String\\ extractedEntities : Entites};
-  \node[classe] (draft) at (12.8,0) {\centering\textbf{EmailDraft}
-    \nodepart{second} generatedContent : String\\ proposedSlots : Creneau[*]\\ approvalStatus : StatutApprobation\\ deliveryStatus : StatutEnvoi\\ sentAt : Date};
-  \node[classe] (conv) at (12.8,-4.0) {\centering\textbf{Conversation}
-    \nodepart{second} channel : Canal\\ threadId : String\\ currentState : EtatConversation\\ proposedSlots : Creneau[*]};
-  \node[classe] (audit) at (0,-6.6) {\centering\textbf{AuditLog}
-    \nodepart{second} action : String\\ resource : String\\ resourceId : String\\ details : Mixed\\ timestamp : Date};
-  \draw[thin] (integ.south) -- node[mult,pos=0.15,right]{*} node[mult,pos=0.85,right]{1} (doctor.north);
-  \draw[thin] (integ.east |- integ.text split) -- node[mult,pos=0.1,above]{0..1} node[mult,pos=0.5,below,font=\scriptsize\itshape]{reçu via} node[mult,pos=0.9,above]{*} (email.west |- integ.text split);
-  \draw[thin] (doctor.east) -- node[mult,pos=0.1,above]{0..1} node[mult,pos=0.5,below,font=\scriptsize\itshape]{destinataire} node[mult,pos=0.9,above]{*} (email.west |- doctor.east);
-  \draw[thin] (email.east |- draft.text split) -- node[mult,pos=0.1,above]{1} node[mult,pos=0.9,above]{0..1} (draft.west |- draft.text split);
-  \draw[thin] (email.east |- conv.text split) -- node[mult,pos=0.1,above]{*} node[mult,pos=0.9,above]{0..1} (conv.west |- conv.text split);
-\end{tikzpicture}}
+\diagramme{11_diagramme_de_classes_du_sprint_2}
 \caption{Diagramme de classes du Sprint 2}\label{fig:classes-s2}
 \end{figure}
 
-Un index unique sur le couple (intégration, identifiant du message chez le fournisseur) garantit qu'un même e-mail reçu deux fois n'est enregistré qu'une seule fois. Le journal d'audit, également introduit dans ce sprint, enregistre l'ingestion, la validation et l'approbation des e-mails.
+Un index unique sur le couple (intégration, identifiant du message chez le fournisseur) garantit qu'un même e-mail reçu deux fois n'est enregistré qu'une seule fois. Le journal d'audit (collection \textbf{AuditLog}), également introduit dans ce sprint, enregistre l'ingestion, la validation et l'approbation des e-mails.
 
 
 \subsection{Conception du routeur central des e-mails}
@@ -396,7 +204,7 @@ Les patients et les clients écrivent à la boîte de réception du cabinet sans
   \item \textbf{filtrage} : les messages émis par la boîte du cabinet elle-même, par des robots ou par des listes de diffusion (adresses de type \texttt{no-reply}, en-têtes de désabonnement ou de campagne) sont ignorés, afin d'éviter toute boucle de réponses ; la relève de la boîte Gmail ne retient que l'onglet principal et les messages reçus après la connexion de la boîte, jamais l'historique ;
   \item \textbf{identification du contact} : l'expéditeur est recherché parmi les patients inscrits ; à défaut, il est enregistré comme contact externe ;
   \item \textbf{reprise de conversation} : si le message appartient à un fil déjà ouvert, le contexte conservé (praticien, date, heure, motif, créneaux proposés) est repris, de sorte que la réponse du patient, par exemple « le premier créneau » ou « Dr Nadia », complète sa demande initiale ;
-  \item \textbf{identification du praticien}, par ordre de fiabilité : alias de réception, lien personnel, nom cité dans le message, nom du cabinet, spécialité ; si aucun praticien ne peut être identifié, une \textbf{demande de précision} listant les praticiens du cabinet est adressée à l'expéditeur ;
+  \item \textbf{identification du praticien}, par ordre de fiabilité : alias de réception, lien personnel, nom cité dans le message, nom du cabinet, spécialité ; si aucun praticien ne peut être identifié, une \textbf{demande de précision} est adressée à l'expéditeur ; la boîte centrale étant commune à la plateforme, elle liste le nom et la spécialité des praticiens actifs de tous les cabinets, sans aucune donnée de patient ;
   \item \textbf{analyse du message} par le service d'intelligence artificielle, complétée par une détection locale des demandes de rendez-vous, d'annulation et de report ;
   \item \textbf{décision} : traitement d'une urgence, annulation, demande de précision, ou décision de réservation calculée à partir de l'agenda réel du praticien (section suivante) ;
   \item \textbf{réponse et enregistrement} : la réponse est envoyée par l'API Gmail, ou conservée comme brouillon soumis au praticien lorsque le cabinet impose la validation humaine ; l'e-mail, le fil de conversation et l'entrée du journal d'audit sont enregistrés, et n8n est notifié de l'événement.
@@ -413,30 +221,7 @@ L'analyse d'un e-mail est confiée au service d'intelligence artificielle, expos
 
 \begin{figure}[H]
 \centering
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[
-  font=\footnotesize,
-  etape/.style={draw,thick,rounded corners=3pt,align=center,text width=2.9cm,minimum height=1.25cm,fill=bandeau!8},
-  dec/.style={draw,thick,diamond,aspect=2.0,align=center,inner sep=1pt,fill=gray!10,font=\scriptsize},
-  res/.style={draw,thick,rounded corners=3pt,align=center,text width=2.4cm,minimum height=0.9cm,font=\scriptsize},
-  fl/.style={-{Stealth[length=2mm]},thick},
-  lab/.style={font=\scriptsize,fill=white,inner sep=1.5pt}]
-  \node[etape] (in) at (0,0) {E-mail reçu\\(objet + corps)};
-  \node[etape] (norm) at (3.6,0) {Normalisation\\(concaténation,\\minuscules)};
-  \node[dec] (inj) at (7.4,0) {Motif\\d'injection ?};
-  \node[etape] (kw) at (11.4,0) {Recherche des\\mots-clés par ordre\\de priorité};
-  \node[etape] (ext) at (15.2,0) {Extraction des\\entités (date,\\heure, téléphone)};
-  \node[res,fill=red!8] (spam) at (7.4,-2.3) {Neutralisé\\confiance 0,99};
-  \node[etape,fill=green!8] (out) at (15.2,-2.6) {Réponse : intention,\\confiance, entités,\\urgence};
-  \node[etape,fill=orange!10] (stat) at (11.4,-2.6) {API : décision\\et statut\\(équation~\ref{eq:statut})};
-  \draw[fl] (in) -- (norm);
-  \draw[fl] (norm) -- (inj);
-  \draw[fl] (inj) -- node[lab,above]{non} (kw);
-  \draw[fl] (inj) -- node[lab,right]{oui} (spam);
-  \draw[fl] (kw) -- (ext);
-  \draw[fl] (ext) -- (out);
-  \draw[fl] (out) -- (stat);
-\end{tikzpicture}}
+\diagramme{12_etapes_de_lanalyse_dun_e_mail}
 \caption{Étapes de l'analyse d'un e-mail}\label{fig:pipeline-ia}
 \end{figure}
 
@@ -478,7 +263,7 @@ où $k \sqsubseteq t$ signifie que le mot-clé $k$ apparaît dans $t$. Deux exce
 \texttt{OTHER} & aucun mot-clé reconnu & 0,70 \\ \hline
 \end{longtable}}
 
-Les mots-clés couvrent les deux types de cabinets : les urgences juridiques (garde à vue, mandat d'arrêt, saisie immédiate) sont détectées au même titre que les urgences médicales. Dans l'API, les intentions \texttt{CANCELLATION}, \texttt{INFORMATION} et \texttt{OTHER} sont ramenées aux intentions \texttt{CANCEL}, \texttt{ADMINISTRATIVE} et \texttt{UNCERTAIN} du modèle de données.
+Les mots-clés couvrent les deux types de cabinets : les urgences juridiques (garde à vue, mandat d'arrêt, saisie immédiate) sont reconnues par le service d'analyse et classées \texttt{EMERGENCY}. Leur traitement diffère toutefois de celui des urgences vitales, comme le précise la section consacrée au traitement des urgences. Dans l'API, les intentions \texttt{CANCELLATION}, \texttt{INFORMATION} et \texttt{OTHER} sont ramenées aux intentions \texttt{CANCEL}, \texttt{ADMINISTRATIVE} et \texttt{UNCERTAIN} du modèle de données.
 
 
 \subsubsection{Extraction des informations}
@@ -502,7 +287,7 @@ Une demande de report réserve d'abord le nouveau créneau, puis annule l'ancien
 
 \subsubsection{Traitement des urgences et choix du statut}
 
-Une urgence n'est retenue que si le message contient un signe vital explicite (douleur thoracique, perte de connaissance, détresse respiratoire, hémorragie, convulsions, idées suicidaires, inconscience, etc.), soit directement dans le texte, soit parmi les mots-clés d'urgence renvoyés par le service d'analyse : le seul mot « urgent » ne suffit pas. Le message reçoit alors une réponse qui oriente l'expéditeur vers le SAMU (190) ou la Protection civile (198), et l'équipe est alertée par le workflow d'escalade. Notons $u$ l'indicateur d'urgence, $d$ la décision et $e$ le fait que la réponse a été effectivement envoyée ; le statut de l'e-mail est :
+Une urgence n'est traitée comme vitale que si le message contient un signe vital explicite (douleur thoracique, perte de connaissance, détresse respiratoire, hémorragie, convulsions, idées suicidaires, inconscience, etc.), soit directement dans le texte, soit parmi les mots-clés d'urgence renvoyés par le service d'analyse : le seul mot « urgent » ne suffit pas. Le message reçoit alors une réponse qui oriente l'expéditeur vers le SAMU (190) ou la Protection civile (198), et l'équipe est alertée par le workflow d'escalade. Cette liste de signes est exclusivement médicale : dans le routeur central, une urgence juridique comme une garde à vue ne déclenche ni consigne automatique ni alerte, et le message est soumis au praticien avec un brouillon. Sur une boîte Gmail reliée à un praticien, elle reçoit le statut d'escalade, mais le brouillon proposé reste rédigé pour une urgence médicale et doit être corrigé avant l'envoi. Une escalade propre aux urgences juridiques fait partie des perspectives. Notons $u$ l'indicateur d'urgence vitale, $d$ la décision et $e$ le fait que la réponse a été effectivement envoyée ; le statut de l'e-mail est :
 \begin{equation}\label{eq:statut}
 \mathrm{statut}(u, d, e) =
 \begin{cases}
@@ -515,7 +300,7 @@ Une urgence n'est retenue que si le message contient un signe vital explicite (d
 \end{equation}
 où $D_f = \{\texttt{DIRECT\_CONFIRMATION}, \texttt{RESCHEDULED}, \texttt{CANCELLED}\}$ regroupe les décisions qui clôturent la demande.
 
-Conformément au cahier des charges, la validation humaine est le réglage par défaut de chaque cabinet : aucune réponse n'est envoyée sans l'approbation du praticien, sauf la consigne d'urgence vitale, et l'e-mail reste en \texttt{PENDING\_VALIDATION} avec son brouillon. Le cabinet peut choisir l'envoi automatique dans les paramètres de l'assistant ; une réponse ne part alors seule que si la confiance de l'analyse atteint le seuil du cabinet. La variable d'environnement \texttt{AUTO\_REPLY\_MODE} du serveur peut imposer la validation humaine à tous les cabinets. Les messages indésirables ne reçoivent jamais de réponse automatique.
+Conformément au cahier des charges, la validation humaine est le réglage par défaut de chaque cabinet : aucune réponse n'est envoyée sans l'approbation du praticien, sauf la consigne d'urgence vitale, et l'e-mail reste en \texttt{PENDING\_VALIDATION} avec son brouillon. Cette validation porte sur la réponse et non sur le rendez-vous : lorsque la demande est complète et que le créneau est libre, l'API enregistre le rendez-vous immédiatement, ce qui réserve le créneau, et le praticien peut ensuite l'annuler depuis son agenda. Le cabinet peut choisir l'envoi automatique dans les paramètres de l'assistant ; une réponse ne part alors seule que si la confiance de l'analyse atteint le seuil du cabinet. La variable d'environnement \texttt{AUTO\_REPLY\_MODE} du serveur peut imposer la validation humaine à tous les cabinets. Les messages indésirables ne reçoivent jamais de réponse automatique.
 
 
 \subsubsection{Fonctionnement en mode dégradé et limites}
@@ -531,34 +316,7 @@ Cette section présente le diagramme de cas d'utilisation du Sprint 2, puis dét
 
 \begin{figure}[H]
 \centering
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[
-  font=\footnotesize,
-  uc/.style={draw,ellipse,thick,align=center,minimum width=4.4cm,minimum height=0.95cm,inner sep=1pt,fill=bandeau!6},
-  inc/.style={-{Stealth[length=2mm]},dashed}]
-  \draw[thick,rounded corners=4pt] (2.6,0.9) rectangle (15.2,-6.6);
-  \node[anchor=north,font=\small\bfseries] at (8.9,0.8) {Sprint 2 -- Traitement des e-mails};
-  \pic at (0.8,-2.6) {acteur}; \node[below] at (0.8,-3.15) {Praticien};
-  \pic at (17.0,-1.0) {acteur}; \node[below,align=center] at (17.0,-1.55) {Google\\(Gmail)};
-  \pic at (17.0,-4.2) {acteur}; \node[below,align=center] at (17.0,-4.75) {Moteur de\\workflows (n8n)};
-  \node[uc] (u1) at (5.6,-0.3) {Consulter les e-mails analysés};
-  \node[uc] (u2) at (5.6,-1.7) {Rechercher et filtrer\\les e-mails};
-  \node[uc] (u3) at (5.6,-3.1) {Approuver ou modifier\\un brouillon};
-  \node[uc] (u4) at (5.6,-4.5) {Consulter les statistiques};
-  \node[uc] (u5) at (5.6,-5.8) {S'authentifier};
-  \node[uc] (w1) at (12.2,-0.6) {Router un e-mail reçu\\vers son praticien};
-  \node[uc] (w2) at (12.2,-2.4) {Analyser et classer l'e-mail};
-  \node[uc] (w4) at (12.2,-3.9) {Transmettre un e-mail reçu};
-  \node[uc] (w3) at (12.2,-5.6) {Proposer des créneaux libres};
-  \draw (1.15,-2.6) -- (u1.west); \draw (1.15,-2.6) -- (u3.west); \draw (1.15,-2.6) -- (u4.west);
-  \draw (16.65,-1.0) -- (w1.east);
-  \draw (16.65,-4.2) -- (w4.east);
-  \draw[inc] (u2) -- node[left,font=\scriptsize]{«extend»} (u1);
-  \draw[inc] (u3.south east) to[out=-20,in=20] node[right,font=\scriptsize]{«include»} (u5.north east);
-  \draw[inc] (w1) -- node[right,font=\scriptsize]{«include»} (w2);
-  \draw[inc] (w4) -- node[right,font=\scriptsize]{«include»} (w2);
-  \draw[inc] (w1.south west) to[out=-130,in=160] node[left,pos=0.75,font=\scriptsize]{«include»} (w3.west);
-\end{tikzpicture}}
+\diagramme{13_diagramme_de_cas_dutilisation_du_sprint_2}
 \caption{Diagramme de cas d'utilisation du Sprint 2}\label{fig:cu-s2}
 \end{figure}
 
@@ -570,7 +328,7 @@ Cette section présente le diagramme de cas d'utilisation du Sprint 2, puis dét
 \caption{Cas d'utilisation : Router un e-mail reçu vers son praticien}\label{tab:cu-routage}\\
 \hline
 \textbf{Acteur} & Google (Gmail) \\ \hline
-\textbf{Pré-condition} & Le praticien a connecté sa boîte Gmail ; un e-mail vient d'y être reçu. \\ \hline
+\textbf{Pré-condition} & La boîte Gmail du praticien est connectée à la plateforme ; un e-mail vient d'y être reçu. \\ \hline
 \textbf{Post-condition} & L'e-mail est enregistré et rattaché au praticien, avec son analyse, un brouillon en attente d'approbation proposant des créneaux libres, et la conversation correspondante. \\ \hline
 \textbf{Scénario nominal} & 1. Google notifie l'API de l'arrivée de l'e-mail, en précisant la boîte réceptrice.\newline
 2. L'API identifie l'intégration connectée correspondant à cette boîte, et donc le praticien et son cabinet.\newline
@@ -589,31 +347,7 @@ Cette section présente le diagramme de cas d'utilisation du Sprint 2, puis dét
 
 \begin{figure}[H]
 \centering
-\scalebox{0.78}{%
-\begin{sequencediagram}
-\newthread{g}{:Google}
-\newinst[2.2]{a}{:API (routage)}
-\newinst[2.4]{i}{:Service IA}
-\newinst[1.8]{v}{:Disponibilités}
-\newinst[1.8]{d}{:MongoDB}
-\begin{call}{g}{POST /api/webhooks/google/gmail}{a}{201 : e-mail routé}
-\begin{call}{a}{Integration.findOne(boîte réceptrice)}{d}{intégration}
-\end{call}
-\begin{sdblock}{alt}{boîte non reliée}
-\mess{a}{202 : file non résolue}{g}
-\end{sdblock}
-\begin{call}{a}{Email.findOne(intégration, messageId)}{d}{doublon ?}
-\end{call}
-\begin{call}{a}{POST /api/ai/classify}{i}{intention, entités}
-\end{call}
-\begin{call}{a}{calculer les créneaux (date demandée)}{v}{3 créneaux libres}
-\end{call}
-\begin{callself}{a}{préparer le brouillon}{}
-\end{callself}
-\begin{call}{a}{Email, EmailDraft, Conversation}{d}{}
-\end{call}
-\end{call}
-\end{sequencediagram}}
+\diagramme{14_diagramme_de_sequence_du_cas_dutilisation_router_un_e_mail_r}
 \caption{Diagramme de séquence du cas d'utilisation « Router un e-mail reçu vers son praticien »}\label{fig:seq-routage}
 \end{figure}
 
@@ -663,29 +397,7 @@ Cette section présente le diagramme de cas d'utilisation du Sprint 2, puis dét
 
 \begin{figure}[H]
 \centering
-\scalebox{0.8}{%
-\begin{sequencediagram}
-\newthread{u}{Praticien}
-\newinst[1.6]{f}{:Interface}
-\newinst[2.6]{a}{:API (e-mails)}
-\newinst[2.0]{gm}{:API Gmail}
-\newinst[2.0]{d}{:MongoDB}
-\begin{call}{u}{modifie et approuve}{f}{confirmation}
-\begin{call}{f}{POST /api/emails/:id/approve}{a}{200 : réponse approuvée}
-\begin{call}{a}{Email.findOne(id, clinicId)}{d}{e-mail}
-\end{call}
-\begin{sdblock}{alt}{e-mail introuvable dans le cabinet}
-\mess{a}{404}{f}
-\end{sdblock}
-\begin{call}{a}{enregistrer (VALIDATED\_AND\_SENT)}{d}{}
-\end{call}
-\begin{call}{a}{envoyer la réponse}{gm}{message envoyé}
-\end{call}
-\begin{call}{a}{EmailDraft (APPROVED), AuditLog}{d}{}
-\end{call}
-\end{call}
-\end{call}
-\end{sequencediagram}}
+\diagramme{15_diagramme_de_sequence_du_cas_dutilisation_approuver_ou_modif}
 \caption{Diagramme de séquence du cas d'utilisation « Approuver ou modifier un brouillon »}\label{fig:seq-valider}
 \end{figure}
 
@@ -696,98 +408,58 @@ La validation du Sprint 2 repose sur trois campagnes complémentaires : les test
 
 \intertitre{Tests unitaires du service d'intelligence artificielle}
 
-{\small
-\begin{longtable}{|>{\raggedright\arraybackslash}p{7.3cm}|>{\raggedright\arraybackslash}p{5.5cm}|>{\raggedright\arraybackslash}p{1.6cm}|}
-\caption{Résultats des tests unitaires du service d'IA (pytest)}\label{tab:pytest}\\
-\hline
-\rowcolor{tabhead}\textbf{Test} & \textbf{Vérification} & \textbf{Statut} \\ \hline
-\endfirsthead
-\hline
-\rowcolor{tabhead}\textbf{Test} & \textbf{Vérification} & \textbf{Statut} \\ \hline
-\endhead
-\texttt{test\_prompt\_injection\_detection} & Détection des tentatives d'injection d'instructions. & Réussi \\ \hline
-\texttt{test\_emergency\_classification} & Classement d'une urgence et présence du numéro du SAMU. & Réussi \\ \hline
-\texttt{test\_appointment\_classification} & Classement d'une demande de rendez-vous. & Réussi \\ \hline
-\texttt{test\_pricing\_classification} & Classement de « Quel est le tarif d'une consultation\ldots » en \texttt{PRICING}. & Réussi \\ \hline
-\texttt{test\_administrative\_classification} & Classement d'une demande administrative. & Réussi \\ \hline
-\texttt{test\_spam\_classification} & Classement d'un message publicitaire. & Réussi \\ \hline
-\texttt{test\_entity\_extraction} & Extraction du jour, de l'heure et du numéro « +216 98 123 456 ». & Réussi \\ \hline
-\texttt{test\_rag\_pipeline} & Réponse de la recherche documentaire. & Réussi \\ \hline
-\texttt{test\_evaluation\_metrics\_\allowbreak exceed\_90\_percent} & Valeurs renvoyées par le point d'accès des métriques. & Réussi \\ \hline
-\texttt{test\_health\_get\_and\_post} & Point de contrôle de l'état du service. & Réussi \\ \hline
-\texttt{test\_classify\_contract} & Format de la réponse de \texttt{/api/ai/classify}. & Réussi \\ \hline
-\texttt{test\_classify\_emergency\_flag} & Indicateur d'urgence dans la réponse. & Réussi \\ \hline
-\texttt{test\_classify\_rejects\_\allowbreak missing\_fields} & Rejet d'une requête incomplète. & Réussi \\ \hline
-\texttt{test\_prompt\_injection\_\allowbreak is\_neutralised\_via\_api} & Neutralisation d'une injection par l'API. & Réussi \\ \hline
-\texttt{test\_analyze\_email\_contract} & Format de la réponse de \texttt{/analyze-email}. & Réussi \\ \hline
-\texttt{test\_extract\_intent\_\allowbreak and\_generate\_reply} & Extraction de l'intention et génération de la réponse. & Réussi \\ \hline
-\texttt{test\_rag\_and\_metrics\_\allowbreak endpoints} & Points d'accès de recherche documentaire et de métriques. & Réussi \\ \hline
-\end{longtable}}
-
-Les dix-sept tests sont réussis (exécution du 29 novembre 2026). Les deux tests qui échouaient lors de la première campagne, liés à la priorité du mot-clé « consultation » et aux numéros écrits avec des espaces, sont passés après correction du moteur. Le test des métriques vérifie uniquement des valeurs fixées dans le code du point d'accès ; il ne mesure pas la performance réelle du moteur.
+Les vingt tests, listés en annexe (tableau~\ref{tab:pytest}), sont réussis (exécution du 14 décembre 2026). Ils vérifient le classement des intentions, la détection des urgences vitales, l'extraction des informations, la neutralisation des injections d'instructions et le format des réponses de l'API. Les deux tests qui échouaient lors de la première campagne, liés à la priorité du mot-clé « consultation » et aux numéros écrits avec des espaces, sont passés après correction du moteur.
 
 \intertitre{Tests du routeur central}
 
-L'équipe a écrit des scénarios de bout en bout du routeur central et de la décision de réservation, exécutés avec une base MongoDB réelle : e-mail complet confirmé directement, praticien manquant demandé à l'expéditeur, réponse du patient complétant le fil, créneau occupé remplacé par des propositions, annulation et report. Ils font partie des soixante-dix-neuf tests du backend présentés au chapitre~6, tous réussis, y compris le test du report, qui vérifie que l'ancien rendez-vous est annulé lorsque le nouveau est confirmé.
+L'équipe a écrit des scénarios de bout en bout du routeur central et de la décision de réservation, exécutés avec une base MongoDB réelle : e-mail complet confirmé directement, praticien manquant demandé à l'expéditeur, réponse du patient complétant le fil, créneau occupé remplacé par des propositions, annulation et report. Ils font partie des cent vingt-huit tests du backend présentés au chapitre~6, tous réussis, y compris le test du report, qui vérifie que l'ancien rendez-vous est annulé lorsque le nouveau est confirmé.
 
 \intertitre{Tests fonctionnels de l'API}
 
-{\small
-\begin{longtable}{|>{\raggedright\arraybackslash}p{1.85cm}|>{\raggedright\arraybackslash}p{4.4cm}|>{\raggedright\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}p{3.65cm}|>{\raggedright\arraybackslash}p{1.35cm}|}
-\caption{Scénarios de test du Sprint 2}\label{tab:tests-s2}\\
-\hline
-\rowcolor{tabhead}\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Résultat observé} & \textbf{Statut} \\ \hline
-\endfirsthead
-\hline
-\rowcolor{tabhead}\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Résultat observé} & \textbf{Statut} \\ \hline
-\endhead
-\lignesgenerees{tests_s2}
-\end{longtable}}
-
-Lors de la dernière exécution de la campagne, le 14 décembre 2026, vingt-cinq des trente et un scénarios sont réussis. Le routeur central demande une précision lorsque le praticien n'est pas identifié, confirme directement une demande complète sur un créneau libre (TEST-28) et propose d'autres créneaux lorsque le créneau demandé vient d'être pris (TEST-29). Les dates relatives sont converties, une tentative d'injection ne déclenche aucune action, l'ingestion sans clé interne est refusée et le fonctionnement en mode dégradé est confirmé. Une réponse validée n'est pas marquée comme envoyée tant que la boîte Gmail n'est pas connectée. Une urgence décrite par d'autres termes que les plus courants, comme « inconscient », est escaladée (TEST-30), et une notification Gmail non authentifiée est refusée (TEST-47). Les six échecs (TEST-40 à TEST-43, TEST-45 et TEST-46) provenaient d'une même erreur du routage par boîte Gmail de praticien : la date demandée était transmise sans conversion au calcul des créneaux, ce qui provoquait une erreur \texttt{500}. Cette anomalie a été corrigée après la campagne, la date étant désormais convertie et contrôlée , et ces scénarios seront réexécutés lors de la prochaine campagne.
+Trente des trente et un scénarios (annexe~\ref{anx:tests}, tableau~\ref{tab:tests-s2}) sont réussis. Le routeur central demande une précision lorsque le praticien n'est pas identifié, confirme directement une demande complète sur un créneau libre (TEST-28) et propose d'autres créneaux lorsque le créneau demandé vient d'être pris (TEST-29). Les dates relatives sont converties, une tentative d'injection ne déclenche aucune action, l'ingestion sans clé interne est refusée et le fonctionnement en mode dégradé est confirmé. Une réponse validée n'est pas marquée comme envoyée tant que la boîte Gmail n'est pas connectée. Les urgences décrites par d'autres termes que ceux de la liste des signes vitaux, comme « inconscient », sont escaladées (TEST-30), et le routage par boîte Gmail de praticien attribue chaque e-mail au bon praticien, détecte les doublons et n'accepte que les notifications authentifiées (TEST-40 à TEST-47). Le seul scénario en échec, TEST-45, approuve un brouillon puis l'envoie : sans boîte Gmail réellement connectée, l'API répond qu'il n'a pas été envoyé et ne le marque pas comme tel, ce qui est le comportement attendu ; l'envoi effectif reste à vérifier avec une boîte Gmail de test connectée.
 
 
 \section{Implémentation}
 
 Cette section présente les principales interfaces réalisées au cours de la Release 1. Elles illustrent l'accès à la plateforme, la configuration d'un cabinet, la console d'administration et le traitement des e-mails par l'assistant.
 
-\intertitre{Page d'accueil de la plateforme}
+\intertitrecapture{Page d'accueil de la plateforme}
 
 La page d'accueil publique présente la solution aux visiteurs. Elle donne accès aux trois parcours principaux : la connexion de l'espace professionnel, la création d'un cabinet et la prise de rendez-vous en ligne par un patient, sans compte.
 
 \capture[\textwidth]{images/r1_accueil.png}{Page d'accueil de la plateforme}
 
-\intertitre{Connexion à l'espace professionnel}
+\intertitrecapture{Connexion à l'espace professionnel}
 
 La fenêtre de connexion permet au praticien, à l'administrateur ou au super-administrateur de saisir ses identifiants. Après vérification par l'API, l'utilisateur est dirigé vers l'espace correspondant à son rôle. Un onglet permet également de créer un compte.
 
 \capture[0.8\textwidth]{images/r1_connexion.png}{Fenêtre de connexion à l'espace professionnel}
 
-\intertitre{Création et configuration d'un cabinet}
+\intertitrecapture{Création et configuration d'un cabinet}
 
 L'assistant de configuration guide la création d'un cabinet en cinq étapes. La première étape choisit le domaine d'activité (médical ou juridique), qui adapte le vocabulaire, les modèles de réponse et les protocoles proposés par l'assistant.
 
 \capture[0.8\textwidth]{images/r1_configuration.png}{Assistant de configuration du cabinet}
 
-\intertitre{Tableau de bord du super-administrateur}
+\intertitrecapture{Tableau de bord du super-administrateur}
 
 Le tableau de bord de la console d'administration présente des indicateurs calculés à partir des données réelles de la plateforme : cabinets, praticiens actifs, utilisateurs, rendez-vous, e-mails reçus et traités par l'assistant, ainsi que l'état des services (API, base de données, service d'IA, boîte Gmail centrale et moteur n8n).
 
 \capture[\textwidth]{images/r1_superadmin.png}{Tableau de bord du super-administrateur}
 
-\intertitre{Gestion des cabinets}
+\intertitrecapture{Gestion des cabinets}
 
 Cet écran liste les cabinets enregistrés avec leur type, leurs coordonnées et leur activité (praticiens, utilisateurs, rendez-vous et e-mails). Le super-administrateur peut y créer un nouveau cabinet médical ou juridique.
 
 \capture[\textwidth]{images/r1_cabinets.png}{Gestion des cabinets dans la console d'administration}
 
-\intertitre{Tableau de bord du praticien}
+\intertitrecapture{Tableau de bord du praticien}
 
 Le tableau de bord du praticien regroupe les rendez-vous du jour, les e-mails reçus et les réponses en attente de validation. Les brouillons proposés par l'assistant sur des demandes sensibles n'y sont jamais envoyés sans l'accord du praticien.
 
 \capture[\textwidth]{images/r1_validation.png}{Tableau de bord du praticien et file de validation}
 
-\intertitre{Boîte de réception intelligente}
+\intertitrecapture{Boîte de réception intelligente}
 
 La messagerie centralisée affiche les e-mails reçus par la boîte du cabinet, classés par l'assistant (rendez-vous, tarifs, urgences, demandes à préciser). Pour chaque message, le praticien consulte l'intention détectée, le niveau de confiance et la proposition de réponse, qu'il peut modifier avant de l'envoyer.
 
@@ -796,4 +468,4 @@ La messagerie centralisée affiche les e-mails reçus par la boîte du cabinet, 
 
 \sectionsansnum{Conclusion}
 
-Au terme de cette première release, la plateforme dispose d'un socle multi-cabinet et de sa fonctionnalité centrale. L'API authentifie les utilisateurs, contrôle leurs rôles et isole les données de chaque cabinet, et l'interface oriente chaque utilisateur vers l'espace correspondant à son rôle. Chaque e-mail reçu est rattaché à son expéditeur et au praticien concerné, sans aucune supposition, puis analysé. Une demande complète sur un créneau libre est confirmée directement ; les autres reçoivent une demande de précision ou une proposition de créneaux réellement libres, et chaque réponse peut être soumise au praticien. Les urgences sont escaladées en priorité. Les tests ont confirmé ces comportements et permis de détecter puis de corriger plusieurs anomalies, notamment de sécurité ; les dernières, sur l'escalade des urgences et sur le routage par boîte Gmail, ont été corrigées dans le code. Le chapitre suivant présente la deuxième release, consacrée aux rendez-vous, à la réservation en ligne et à l'intégration des services externes.
+Au terme de cette première release, la plateforme dispose d'un socle multi-cabinet et de sa fonctionnalité centrale. L'API authentifie les utilisateurs, contrôle leurs rôles et isole les données de chaque cabinet, et l'interface oriente chaque utilisateur vers l'espace correspondant à son rôle. Chaque e-mail reçu est rattaché à son expéditeur et au praticien concerné, sans aucune supposition, puis analysé. Une demande complète sur un créneau libre est confirmée directement ; les autres reçoivent une demande de précision ou une proposition de créneaux réellement libres, et chaque réponse est, par défaut, soumise au praticien. Les urgences vitales sont escaladées en priorité. Les tests ont confirmé ces comportements et permis de détecter puis de corriger plusieurs anomalies, notamment de sécurité ; les dernières, sur l'escalade des urgences et sur le routage par boîte Gmail, ont été corrigées en décembre 2026. Le chapitre suivant présente la deuxième release, consacrée aux rendez-vous, à la réservation en ligne et à l'intégration des services externes.

@@ -1,0 +1,49 @@
+@startuml
+left to right direction
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor black
+skinparam ArrowColor black
+skinparam usecase {
+  BackgroundColor #F5F5F5
+  BorderColor black
+}
+skinparam rectangle {
+  BackgroundColor white
+  BorderColor black
+}
+
+actor "Praticien" as Praticien
+
+rectangle "Sprint 3 - Agenda et réservation" {
+  usecase "Consulter l'agenda" as U1
+  usecase "Définir ses disponibilités" as U2
+  usecase "Annuler un rendez-vous" as U3
+  usecase "Créer un rendez-vous" as U4
+  usecase "Consulter son espace patient" as V2
+  usecase "Rechercher un praticien" as V1
+  usecase "Gérer son rendez-vous\npar lien sécurisé" as V3
+  usecase "Consulter les créneaux\ndisponibles" as V4
+  usecase "Réserver sans compte" as V5
+  usecase "Calculer les créneaux\ndisponibles" as I1
+}
+
+actor "Patient" as Patient
+actor "Visiteur" as Visiteur
+
+Praticien -- U1
+Praticien -- U2
+Praticien -- U3
+Praticien -- U4
+V2 -- Patient
+V1 -- Visiteur
+V3 -- Visiteur
+V4 -- Visiteur
+V5 -- Visiteur
+Patient --|> Visiteur
+
+U4 ..> I1 : <<include>>
+V4 ..> I1 : <<include>>
+V5 ..> I1 : <<include>>
+@enduml

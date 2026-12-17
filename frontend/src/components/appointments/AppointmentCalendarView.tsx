@@ -237,19 +237,19 @@ export const AppointmentCalendarView: React.FC = () => {
           <div className="p-1 bg-white border border-[#E5EAF2] rounded-xl flex items-center text-xs font-bold text-slate-600 shadow-xs">
             <button
               onClick={() => setSelectedView('DAY')}
-              className={`px-3 py-1.5 rounded-lg transition-all ${selectedView === 'DAY' ? 'bg-[#2563EB] text-white shadow-2xs' : 'hover:text-slate-900'}`}
+              className={`px-3 py-1.5 rounded-lg transition-all ${selectedView === 'DAY' ? 'bg-[#1F8073] text-white shadow-2xs' : 'hover:text-slate-900'}`}
             >
               Jour
             </button>
             <button
               onClick={() => setSelectedView('WEEK')}
-              className={`px-3 py-1.5 rounded-lg transition-all ${selectedView === 'WEEK' ? 'bg-[#2563EB] text-white shadow-2xs' : 'hover:text-slate-900'}`}
+              className={`px-3 py-1.5 rounded-lg transition-all ${selectedView === 'WEEK' ? 'bg-[#1F8073] text-white shadow-2xs' : 'hover:text-slate-900'}`}
             >
               Semaine
             </button>
             <button
               onClick={() => setSelectedView('MONTH')}
-              className={`px-3 py-1.5 rounded-lg transition-all ${selectedView === 'MONTH' ? 'bg-[#2563EB] text-white shadow-2xs' : 'hover:text-slate-900'}`}
+              className={`px-3 py-1.5 rounded-lg transition-all ${selectedView === 'MONTH' ? 'bg-[#1F8073] text-white shadow-2xs' : 'hover:text-slate-900'}`}
             >
               Mois
             </button>
@@ -379,7 +379,7 @@ export const AppointmentCalendarView: React.FC = () => {
               <p className="text-xs text-slate-500">Vue horaire détaillée avec contacts patients et pauses</p>
             </div>
             {anchorDate === todayISO && (
-              <span className="text-xs font-bold text-[#2563EB] bg-blue-50 px-3 py-1 rounded-full border border-blue-200">Aujourd'hui</span>
+              <span className="text-xs font-bold text-[#1F8073] bg-blue-50 px-3 py-1 rounded-full border border-blue-200">Aujourd'hui</span>
             )}
           </div>
 
@@ -426,7 +426,7 @@ export const AppointmentCalendarView: React.FC = () => {
                             setCollisionWarning(null);
                             setShowModal(true);
                           }}
-                          className="px-2.5 py-1 text-[11px] font-bold text-[#2563EB] hover:bg-blue-50 rounded-lg"
+                          className="px-2.5 py-1 text-[11px] font-bold text-[#1F8073] hover:bg-blue-50 rounded-lg"
                         >
                           + Réserver
                         </button>
@@ -475,12 +475,12 @@ export const AppointmentCalendarView: React.FC = () => {
                   }}
                   className={`min-h-[72px] p-2 rounded-xl border transition-all cursor-pointer flex flex-col justify-between ${
                     isToday
-                      ? 'border-[#2563EB] bg-blue-50/50 shadow-xs ring-1 ring-[#2563EB]'
+                      ? 'border-[#1F8073] bg-blue-50/50 shadow-xs ring-1 ring-[#1F8073]'
                       : 'border-[#E8EDF4] hover:bg-slate-50'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className={`text-xs font-bold ${isToday ? 'text-[#2563EB]' : 'text-slate-800'}`}>
+                    <span className={`text-xs font-bold ${isToday ? 'text-[#1F8073]' : 'text-slate-800'}`}>
                       {dayNum}
                     </span>
                     {dayApts.length > 0 && (
@@ -513,7 +513,7 @@ export const AppointmentCalendarView: React.FC = () => {
           <div className="bg-white rounded-2xl border border-[#E8EDF4] shadow-2xl w-full max-w-md p-6 animate-in fade-in zoom-in-95 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h2 className="text-sm font-bold text-[#14213D] flex items-center gap-2">
-                <CalendarIcon className="w-4 h-4 text-[#2563EB]" />
+                <CalendarIcon className="w-4 h-4 text-[#1F8073]" />
                 {isEditingSelected ? 'Modifier Rendez-vous' : 'Détails du Rendez-vous'}
               </h2>
               <button
@@ -569,7 +569,7 @@ export const AppointmentCalendarView: React.FC = () => {
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-1.5 bg-[#2563EB] text-white font-bold rounded-xl hover:bg-[#1d4ed8]"
+                    className="px-4 py-1.5 bg-[#1F8073] text-white font-bold rounded-xl hover:bg-[#1A6B61]"
                   >
                     Sauvegarder
                   </button>
@@ -626,7 +626,7 @@ export const AppointmentCalendarView: React.FC = () => {
                     )}
                     <button
                       onClick={() => setIsEditingSelected(true)}
-                      className="px-3 py-1.5 bg-[#2563EB] text-white hover:bg-[#1d4ed8] rounded-xl font-bold text-xs flex items-center gap-1"
+                      className="px-3 py-1.5 bg-[#1F8073] text-white hover:bg-[#1A6B61] rounded-xl font-bold text-xs flex items-center gap-1"
                     >
                       <Edit2 className="w-3.5 h-3.5" /> Modifier
                     </button>

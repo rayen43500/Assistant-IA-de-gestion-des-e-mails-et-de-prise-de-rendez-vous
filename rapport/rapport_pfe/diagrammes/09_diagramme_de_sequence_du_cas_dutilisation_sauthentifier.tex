@@ -1,0 +1,31 @@
+\begin{tikzpicture}[font=\footnotesize]
+  \draw[dashed,gray] (0.00,0) -- (0.00,-9.87);
+  \pic at (0.00,1.05) {acteur}; \node[below,fill=white,inner sep=1.5pt] at (0.00,0.45) {Praticien};
+  \draw[dashed,gray] (4.48,0) -- (4.48,-9.87);
+  \node[dpart] at (4.48,0.38) {Interface};
+  \draw[dashed,gray] (12.28,0) -- (12.28,-9.87);
+  \node[dpart] at (12.28,0.38) {API (auth)};
+  \draw[dashed,gray] (19.00,0) -- (19.00,-9.87);
+  \node[dpart] at (19.00,0.38) {MongoDB};
+  \draw[dbar] (4.37,-0.89) rectangle (4.59,-9.15);
+  \draw[dbar] (12.17,-1.51) rectangle (12.39,-7.61);
+  \draw[dbar] (18.89,-2.13) rectangle (19.11,-2.91);
+  \draw[thick] (-2.56,-4.15) rectangle (16.98,-9.37);
+  \node[draw,thick,anchor=north west,fill=black!8,font=\scriptsize\bfseries,inner sep=2.5pt] (t) at (-2.56,-4.15) {alt};
+  \node[anchor=west,fill=white,font=\scriptsize,inner sep=1.5pt] at ([xshift=3pt]t.east) {[utilisateur inconnu ou mot de passe erroné]};
+  \draw[thick,dashed] (-2.56,-5.57) -- (16.98,-5.57);
+  \node[anchor=north west,fill=white,font=\scriptsize,inner sep=1.5pt] at (-2.46,-5.62) {[identifiants corrects]};
+  \draw[dsync] (0.00,-0.97) -- node[dmsg,yshift=1pt,pos=0.50] {saisit ses identifiants} (4.37,-0.97);
+  \draw[dsync] (4.59,-1.59) -- node[dmsg,yshift=1pt,pos=0.50] {POST /api/auth/login} (12.17,-1.59);
+  \draw[dsync] (12.39,-2.21) -- node[dmsg,yshift=1pt,pos=0.50] {User.findOne(email).populate(clinic)} (18.89,-2.21);
+  \draw[dret] (18.89,-2.83) -- node[dmsg,yshift=1pt,pos=0.50] {utilisateur} (12.39,-2.83);
+  \draw[dsync] (12.39,-3.45) -- ++(0.45,0) -- ++(0,-0.26) -- (12.39,-3.71);
+  \node[font=\footnotesize,fill=white,inner sep=1pt,anchor=west] at (12.91,-3.58) {matchPassword() (bcrypt)};
+  \draw[dret] (12.17,-5.27) -- node[dmsg,yshift=1pt,pos=0.50] {401 identifiants invalides} (4.59,-5.27);
+  \draw[dsync] (12.39,-6.61) -- ++(0.45,0) -- ++(0,-0.26) -- (12.39,-6.87);
+  \node[font=\footnotesize,fill=white,inner sep=1pt,anchor=west] at (12.91,-6.74) {signer le jeton (7 jours)};
+  \draw[dret] (12.17,-7.53) -- node[dmsg,yshift=1pt,pos=0.50] {200 profil + jeton} (4.59,-7.53);
+  \draw[dsync] (4.59,-8.15) -- ++(0.45,0) -- ++(0,-0.26) -- (4.59,-8.41);
+  \node[font=\footnotesize,fill=white,inner sep=1pt,anchor=west] at (5.11,-8.28) {conserver le jeton, orienter selon le rôle};
+  \draw[dret] (4.37,-9.07) -- node[dmsg,yshift=1pt,pos=0.50] {espace selon le rôle} (0.00,-9.07);
+\end{tikzpicture}%

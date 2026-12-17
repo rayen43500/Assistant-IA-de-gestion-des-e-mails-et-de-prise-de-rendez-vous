@@ -61,7 +61,7 @@ export const SuperAdminTopNav: React.FC<SuperAdminTopNavProps> = ({
           <input
             type="text"
             placeholder="Recherche globale : Cabinets, Médecins, Abonnements, IP..."
-            className="w-full pl-10 pr-4 py-2 bg-[#F7F9FC] border border-[#E8EDF4] rounded-xl text-xs text-[#14213D] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] transition-all"
+            className="w-full pl-10 pr-4 py-2 bg-[#F7F9FC] border border-[#E8EDF4] rounded-xl text-xs text-[#14213D] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1F8073]/20 focus:border-[#1F8073] transition-all"
           />
         </div>
       </div>
@@ -78,7 +78,7 @@ export const SuperAdminTopNav: React.FC<SuperAdminTopNavProps> = ({
         {onOpenCreateCabinet && (
           <button
             onClick={onOpenCreateCabinet}
-            className="px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 active:scale-[0.98] text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition-all"
+            className="px-3.5 py-2 rounded-xl bg-[#1F8073] hover:bg-blue-700 active:scale-[0.98] text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition-all"
           >
             <Plus className="w-4 h-4" />
             <span className="hidden sm:inline">Nouveau Cabinet</span>
@@ -89,7 +89,7 @@ export const SuperAdminTopNav: React.FC<SuperAdminTopNavProps> = ({
         <div className="relative">
           <button
             onClick={() => setShowNotifications(!showNotifications)}
-            className="p-2 rounded-xl bg-[#F7F9FC] border border-[#E8EDF4] text-slate-600 hover:text-[#2563EB] hover:bg-slate-100 transition-all relative"
+            className="p-2 rounded-xl bg-[#F7F9FC] border border-[#E8EDF4] text-slate-600 hover:text-[#1F8073] hover:bg-slate-100 transition-all relative"
           >
             <Bell className="w-4 h-4" />
             {notifications.some(n => n.type === 'URGENT') && (
@@ -101,7 +101,7 @@ export const SuperAdminTopNav: React.FC<SuperAdminTopNavProps> = ({
             <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-xl border border-[#E8EDF4] p-4 space-y-3 z-50 animate-in fade-in">
               <div className="flex items-center justify-between border-b border-[#E8EDF4] pb-2.5">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#2563EB]" />
+                  <ShieldCheck className="w-4 h-4 text-[#1F8073]" />
                   <span className="text-xs font-bold text-[#14213D]">Alertes & Audit Système</span>
                 </div>
                 <span className="text-[10px] text-slate-400 font-semibold">{notifications.length} récente(s)</span>
@@ -145,7 +145,7 @@ export const SuperAdminTopNav: React.FC<SuperAdminTopNavProps> = ({
               <div className="text-xs font-bold text-[#14213D] leading-tight truncate max-w-[120px]">
                 {currentUser.name.split(' ')[0]}
               </div>
-              <div className="text-[10px] text-[#2563EB] font-bold">Super Admin</div>
+              <div className="text-[10px] text-[#1F8073] font-bold">Super Admin</div>
             </div>
           </button>
 

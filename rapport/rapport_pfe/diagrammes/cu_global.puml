@@ -1,0 +1,78 @@
+@startuml cu_global
+!theme plain
+left to right direction
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #F2F4F7
+  BorderColor #1F4E79
+}
+
+actor "Praticien" as P
+actor "Administrateur\nde cabinet" as A
+actor "Super-\nadministrateur" as S
+P <|-- A
+A <|-- S
+
+rectangle "SecrétaireDalenda" {
+  usecase "S'inscrire et s'authentifier" as AUTH
+  usecase "Superviser les e-mails analysés" as P1
+  usecase "Valider ou modifier\nun brouillon" as P2
+  usecase "Gérer les rendez-vous" as P3
+  usecase "Gérer ses disponibilités" as P4
+  usecase "Gérer la base\nde connaissances" as P5
+  usecase "Paramétrer le cabinet\net l'assistant" as P6
+  usecase "Gérer l'abonnement\ndu cabinet" as P7
+  usecase "Consulter le journal d'audit" as P8
+  usecase "Connecter Google\net WhatsApp" as A1
+  usecase "Superviser la plateforme\n(cabinets, utilisateurs)" as S1
+  usecase "Suivre les abonnements\net les paiements" as S2
+
+  usecase "Consulter son espace patient" as V4
+  usecase "Rechercher un praticien\net ses créneaux" as V1
+  usecase "Réserver un rendez-vous" as V2
+  usecase "Gérer son rendez-vous\npar lien sécurisé" as V3
+  usecase "Calculer les créneaux\ndisponibles" as C1
+
+  usecase "Envoyer les rappels\nde la veille" as W2
+  usecase "Obtenir le résumé quotidien" as W4
+  usecase "Transmettre un e-mail reçu" as W1
+  usecase "Synchroniser l'agenda" as W3
+  usecase "Analyser et classer l'e-mail" as W0
+}
+
+actor "Patient / client\n(avec compte)" as PA
+actor "Visiteur\n(sans compte)" as V
+actor "Moteur de\nworkflows (n8n)" as N <<système>>
+actor "Google\n(Gmail, Calendar)" as G <<système>>
+V <|-- PA
+
+P -- AUTH
+P -- P1
+P -- P2
+P -- P3
+P -- P4
+P -- P5
+P -- P6
+P -- P7
+P -- P8
+A -- A1
+S -- S1
+S -- S2
+
+AUTH -- PA
+V4 -- PA
+V1 -- V
+V2 -- V
+V3 -- V
+W1 -- N
+W2 -- N
+W3 -- N
+W4 -- N
+W1 -- G
+W3 -- G
+
+P3 ..> C1 : <<include>>
+V1 ..> C1 : <<include>>
+V2 ..> C1 : <<include>>
+W1 ..> W0 : <<include>>
+@enduml

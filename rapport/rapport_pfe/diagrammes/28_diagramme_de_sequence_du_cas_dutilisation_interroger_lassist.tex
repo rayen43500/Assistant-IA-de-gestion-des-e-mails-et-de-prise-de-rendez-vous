@@ -1,0 +1,26 @@
+\begin{tikzpicture}[font=\footnotesize]
+  \draw[dashed,gray] (0.00,0) -- (0.00,-7.65);
+  \pic at (0.00,1.05) {acteur}; \node[below,fill=white,inner sep=1.5pt] at (0.00,0.45) {Praticien};
+  \draw[dashed,gray] (3.67,0) -- (3.67,-7.65);
+  \node[dpart] at (3.67,0.38) {Interface};
+  \draw[dashed,gray] (8.42,0) -- (8.42,-7.65);
+  \node[dpart] at (8.42,0.38) {API (connaissances)};
+  \draw[dashed,gray] (16.37,0) -- (16.37,-7.65);
+  \node[dpart] at (16.37,0.38) {MongoDB};
+  \draw[dbar] (3.56,-0.89) rectangle (3.78,-7.23);
+  \draw[dbar] (8.31,-1.51) rectangle (8.53,-6.61);
+  \draw[dbar] (16.26,-2.13) rectangle (16.48,-2.91);
+  \draw[dbar] (16.26,-3.37) rectangle (16.48,-4.15);
+  \draw[dsync] (0.00,-0.97) -- node[dmsg,yshift=1pt,pos=0.50] {pose une question} (3.56,-0.97);
+  \draw[dsync] (3.78,-1.59) -- node[dmsg,yshift=1pt,pos=0.50] {POST /api/knowledge/ask} (8.31,-1.59);
+  \draw[dsync] (8.53,-2.21) -- node[dmsg,yshift=1pt,pos=0.50] {documents, base, fiche du cabinet (clinicId)} (16.26,-2.21);
+  \draw[dret] (16.26,-2.83) -- node[dmsg,yshift=1pt,pos=0.50] {documents} (8.53,-2.83);
+  \draw[dsync] (8.53,-3.45) -- node[dmsg,yshift=1pt,pos=0.50] {agenda et rendez-vous du praticien} (16.26,-3.45);
+  \draw[dret] (16.26,-4.07) -- node[dmsg,yshift=1pt,pos=0.50] {créneaux} (8.53,-4.07);
+  \draw[dsync] (8.53,-4.69) -- ++(0.45,0) -- ++(0,-0.26) -- (8.53,-4.95);
+  \node[font=\footnotesize,fill=white,inner sep=1pt,anchor=west] at (9.05,-4.82) {découpage et classement BM25};
+  \draw[dsync] (8.53,-5.61) -- ++(0.45,0) -- ++(0,-0.26) -- (8.53,-5.87);
+  \node[font=\footnotesize,fill=white,inner sep=1pt,anchor=west] at (9.05,-5.74) {extraction des phrases};
+  \draw[dret] (8.31,-6.53) -- node[dmsg,yshift=1pt,pos=0.50] {200 réponse, sources} (3.78,-6.53);
+  \draw[dret] (3.56,-7.15) -- node[dmsg,yshift=1pt,pos=0.50] {réponse et sources} (0.00,-7.15);
+\end{tikzpicture}%

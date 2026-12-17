@@ -57,7 +57,7 @@ Style attendu (identique pour tous les diagrammes) : notation UML 2.5 stricte, f
 **Prompt à copier :**
 
 ```text
-Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « MediLawAI », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
+Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « SecrétaireDalenda », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
 
 Diagramme : Principe général de fonctionnement de la solution proposée
 
@@ -113,11 +113,11 @@ Réponds uniquement avec le code PlantUML.
 **Prompt à copier :**
 
 ```text
-Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « MediLawAI », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
+Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « SecrétaireDalenda », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
 
 Diagramme : Diagramme de cas d'utilisation global
 
-Type : diagramme de cas d'utilisation UML (système : « MediLawAI »).
+Type : diagramme de cas d'utilisation UML (système : « SecrétaireDalenda »).
 
 Acteurs :
   - Praticien
@@ -167,7 +167,7 @@ Réponds uniquement avec le code PlantUML.
 **Prompt à copier :**
 
 ```text
-Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « MediLawAI », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
+Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « SecrétaireDalenda », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
 
 Diagramme : Diagramme de classes global
 
@@ -322,7 +322,7 @@ Réponds uniquement avec le code PlantUML.
 **Prompt à copier :**
 
 ```text
-Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « MediLawAI », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
+Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « SecrétaireDalenda », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
 
 Diagramme : Architecture technique de la solution
 
@@ -399,7 +399,7 @@ Réponds uniquement avec le code PlantUML.
 **Prompt à copier :**
 
 ```text
-Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « MediLawAI », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
+Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « SecrétaireDalenda », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
 
 Diagramme : Diagramme de classes du Sprint 1
 
@@ -444,7 +444,7 @@ Réponds uniquement avec le code PlantUML.
 **Prompt à copier :**
 
 ```text
-Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « MediLawAI », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
+Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « SecrétaireDalenda », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
 
 Diagramme : Flux d'authentification et de contrôle des accès
 
@@ -496,7 +496,7 @@ Réponds uniquement avec le code PlantUML.
 **Prompt à copier :**
 
 ```text
-Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « MediLawAI », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
+Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « SecrétaireDalenda », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
 
 Diagramme : Diagramme de cas d'utilisation du Sprint 1
 
@@ -532,7 +532,7 @@ Réponds uniquement avec le code PlantUML.
 **Prompt à copier :**
 
 ```text
-Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « MediLawAI », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
+Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « SecrétaireDalenda », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
 
 Diagramme : Diagramme de séquence du cas d'utilisation « S'inscrire et créer son cabinet »
 
@@ -570,7 +570,7 @@ Réponds uniquement avec le code PlantUML.
 **Prompt à copier :**
 
 ```text
-Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « MediLawAI », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
+Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « SecrétaireDalenda », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
 
 Diagramme : Diagramme de séquence du cas d'utilisation « S'authentifier »
 
@@ -607,7 +607,7 @@ Réponds uniquement avec le code PlantUML.
 **Prompt à copier :**
 
 ```text
-Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « MediLawAI », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
+Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « SecrétaireDalenda », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
 
 Diagramme : Diagramme de séquence du cas d'utilisation « Accéder aux fonctionnalités réservées à son rôle »
 
@@ -650,7 +650,7 @@ Réponds uniquement avec le code PlantUML.
 **Prompt à copier :**
 
 ```text
-Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « MediLawAI », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
+Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « SecrétaireDalenda », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
 
 Diagramme : Diagramme de classes du Sprint 2
 
@@ -710,7 +710,7 @@ Réponds uniquement avec le code PlantUML.
 **Prompt à copier :**
 
 ```text
-Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « MediLawAI », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
+Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « SecrétaireDalenda », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
 
 Diagramme : Étapes de l'analyse d'un e-mail
 
@@ -766,7 +766,7 @@ Réponds uniquement avec le code PlantUML.
 **Prompt à copier :**
 
 ```text
-Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « MediLawAI », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
+Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « SecrétaireDalenda », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
 
 Diagramme : Diagramme de cas d'utilisation du Sprint 2
 
@@ -803,7 +803,7 @@ Réponds uniquement avec le code PlantUML.
 **Prompt à copier :**
 
 ```text
-Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « MediLawAI », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
+Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « SecrétaireDalenda », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
 
 Diagramme : Diagramme de séquence du cas d'utilisation « Router un e-mail reçu vers son praticien »
 
@@ -842,7 +842,7 @@ Réponds uniquement avec le code PlantUML.
 **Prompt à copier :**
 
 ```text
-Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « MediLawAI », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
+Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « SecrétaireDalenda », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
 
 Diagramme : Diagramme de séquence du cas d'utilisation « Approuver ou modifier un brouillon »
 
@@ -880,7 +880,7 @@ Réponds uniquement avec le code PlantUML.
 **Prompt à copier :**
 
 ```text
-Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « MediLawAI », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
+Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « SecrétaireDalenda », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
 
 Diagramme : Diagramme de classes du Sprint 3
 
@@ -939,7 +939,7 @@ Réponds uniquement avec le code PlantUML.
 **Prompt à copier :**
 
 ```text
-Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « MediLawAI », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
+Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « SecrétaireDalenda », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
 
 Diagramme : Diagramme de cas d'utilisation du Sprint 3
 
@@ -977,7 +977,7 @@ Réponds uniquement avec le code PlantUML.
 **Prompt à copier :**
 
 ```text
-Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « MediLawAI », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
+Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « SecrétaireDalenda », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
 
 Diagramme : Diagramme de séquence du cas d'utilisation « Réserver sans compte »
 
@@ -1019,7 +1019,7 @@ Réponds uniquement avec le code PlantUML.
 **Prompt à copier :**
 
 ```text
-Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « MediLawAI », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
+Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « SecrétaireDalenda », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
 
 Diagramme : Diagramme de séquence du cas d'utilisation « Créer un rendez-vous »
 
@@ -1058,7 +1058,7 @@ Réponds uniquement avec le code PlantUML.
 **Prompt à copier :**
 
 ```text
-Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « MediLawAI », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
+Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « SecrétaireDalenda », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
 
 Diagramme : Diagramme de séquence de la connexion du compte Google du cabinet
 
@@ -1096,7 +1096,7 @@ Réponds uniquement avec le code PlantUML.
 **Prompt à copier :**
 
 ```text
-Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « MediLawAI », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
+Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « SecrétaireDalenda », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
 
 Diagramme : Workflow d'ingestion d'un e-mail externe
 
@@ -1149,7 +1149,7 @@ Réponds uniquement avec le code PlantUML.
 **Prompt à copier :**
 
 ```text
-Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « MediLawAI », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
+Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « SecrétaireDalenda », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
 
 Diagramme : Workflow de rappel des rendez-vous la veille
 
@@ -1195,7 +1195,7 @@ Réponds uniquement avec le code PlantUML.
 **Prompt à copier :**
 
 ```text
-Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « MediLawAI », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
+Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « SecrétaireDalenda », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
 
 Diagramme : Diagramme de cas d'utilisation du Sprint 4
 
@@ -1233,7 +1233,7 @@ Réponds uniquement avec le code PlantUML.
 **Prompt à copier :**
 
 ```text
-Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « MediLawAI », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
+Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « SecrétaireDalenda », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
 
 Diagramme : Diagramme de séquence du cas d'utilisation « Envoyer les rappels de la veille »
 
@@ -1269,7 +1269,7 @@ Réponds uniquement avec le code PlantUML.
 **Prompt à copier :**
 
 ```text
-Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « MediLawAI », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
+Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « SecrétaireDalenda », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
 
 Diagramme : Diagramme de classes du Sprint 5
 
@@ -1337,7 +1337,7 @@ Réponds uniquement avec le code PlantUML.
 **Prompt à copier :**
 
 ```text
-Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « MediLawAI », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
+Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « SecrétaireDalenda », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
 
 Diagramme : Cycle de vie d'un abonnement
 
@@ -1384,7 +1384,7 @@ Réponds uniquement avec le code PlantUML.
 **Prompt à copier :**
 
 ```text
-Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « MediLawAI », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
+Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « SecrétaireDalenda », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
 
 Diagramme : Diagramme de cas d'utilisation du Sprint 5
 
@@ -1420,7 +1420,7 @@ Réponds uniquement avec le code PlantUML.
 **Prompt à copier :**
 
 ```text
-Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « MediLawAI », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
+Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « SecrétaireDalenda », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
 
 Diagramme : Diagramme de séquence du cas d'utilisation « Interroger l'assistant »
 
@@ -1454,7 +1454,7 @@ Réponds uniquement avec le code PlantUML.
 **Prompt à copier :**
 
 ```text
-Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « MediLawAI », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
+Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « SecrétaireDalenda », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).
 
 Diagramme : Pipeline d'intégration continue
 

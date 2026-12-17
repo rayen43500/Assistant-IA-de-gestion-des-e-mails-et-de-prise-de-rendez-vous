@@ -11,57 +11,27 @@ Après la mise en place du socle et du traitement intelligent des e-mails, cette
 
 \begin{enumerate}
   \item la gestion des rendez-vous et des disponibilités : agenda interne de chaque praticien, calcul des créneaux réellement libres, prévention des doubles réservations, réservation en ligne sans compte et espace patient ;
-  \item l'automatisation et l'intégration des services externes : workflows n8n, connexion des comptes Google des praticiens (Gmail et Google Calendar) et de leur compte WhatsApp Business.
+  \item l'automatisation et l'intégration des services externes : workflows n8n, connexion du compte Google (Gmail et Google Calendar) et du compte WhatsApp Business du cabinet.
 \end{enumerate}
 
 
 \section{Sprint 3 : Agenda, disponibilités et réservation en ligne}
 
 
-\subsection{Objectifs et backlog du sprint}
+\subsection{Objectifs du sprint}
 
 Ce sprint a pour objectif de fournir à chaque praticien un agenda fiable et de permettre aux patients de réserver eux-mêmes un créneau. La contrainte principale est l'intégrité de l'agenda : un créneau proposé doit être réellement libre, et un même créneau ne doit jamais pouvoir être réservé deux fois, y compris lorsque deux demandes concurrentes arrivent au même instant.
 
-{\small
-\begin{longtable}{|>{\raggedright\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{9.6cm}|>{\raggedright\arraybackslash}p{1.6cm}|>{\raggedright\arraybackslash}p{2.0cm}|}
-\caption{Backlog du Sprint 3 : Agenda, disponibilités et réservation en ligne}\label{tab:backlog-s3}\\
-\hline
-\rowcolor{tabhead}\textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Statut} \\ \hline
-\endfirsthead
-\hline
-\rowcolor{tabhead}\textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Statut} \\ \hline
-\endhead
-\lignesgenerees{backlog_s3}
-\end{longtable}}
+Il couvre les user stories US3.1 à US3.10 du backlog global (tableau~\ref{tab:backlog}), où figurent leur priorité et leur état de réalisation.
 
 
 \subsection{Diagramme de classes du Sprint 3}
 
-Le Sprint 3 introduit l'agenda interne du praticien (\textbf{InternalSchedule}), le patient (\textbf{Patient}), la relation entre praticien et patient (\textbf{DoctorPatient}) et le rendez-vous (\textbf{Appointment}). La figure~\ref{fig:classes-s3} présente ces classes.
+Le Sprint 3 introduit la classe \textbf{RendezVous}, assuré par un \textbf{Praticien}, réservé par un \textbf{Patient} ou par un \textbf{Visiteur}, et éventuellement issu d'un \textbf{Email}. La figure~\ref{fig:classes-s3}, extraite du diagramme global (figure~\ref{fig:classes-global}), présente ces classes. Dans la base de données, le rendez-vous correspond à la collection \textbf{Appointment} ; les horaires du praticien sont détaillés dans son agenda interne (\textbf{InternalSchedule}), et sa relation avec chaque patient est enregistrée dans \textbf{DoctorPatient}. Le visiteur n'a pas de compte : ses coordonnées sont enregistrées avec le rendez-vous et dans une fiche patient du cabinet.
 
 \begin{figure}[H]
 \centering
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[
-  font=\scriptsize,
-  classe/.style={draw,thick,rectangle split,rectangle split parts=2,text width=4.4cm,align=left,inner sep=3pt,fill=white,anchor=north},
-  mult/.style={font=\scriptsize,inner sep=1.5pt}]
-  \node[classe] (sched) at (0,0) {\centering\textbf{InternalSchedule}
-    \nodepart{second} weeklyWorkingHours : HoraireJour[7]\\ breaks : Pause[*]\\ holidays : Conge[*]\\ appointmentDuration : Number\\ bufferTime : Number\\ bookingRules : ReglesAgenda};
-  \node[classe] (doctor) at (6.2,0) {\centering\textbf{Doctor}
-    \nodepart{second} name : String\\ specialty : String\\ appointmentDuration : Number = 30\\ bufferTime : Number = 5\\ bookingSettings : ReglesReservation\\ status : StatutPraticien};
-  \node[classe] (dp) at (12.4,0) {\centering\textbf{DoctorPatient}
-    \nodepart{second} relationshipStatus : StatutRelation\\ medicalNotes : String\\ lastConsultationDate : Date};
-  \node[classe] (rdv) at (6.2,-5.0) {\centering\textbf{Appointment}
-    \nodepart{second} patient : Coordonnees\\ reason : String\\ date : String (AAAA-MM-JJ)\\ timeSlot : Creneau (HH:mm)\\ status : StatutRDV\\ source : SourceRDV\\ synchronizationStatus : StatutSynchro\\ googleEventId : String\\ idempotencyKey : String\\ guestManagementToken : String\\ reminderSent24h : Boolean};
-  \node[classe] (pat) at (12.4,-5.0) {\centering\textbf{Patient}
-    \nodepart{second} name : String\\ email : String\\ phone : String\\ dateOfBirth : String\\ contactPreferences : Preferences};
-  \draw[thin] (sched.east |- doctor.text split) -- node[mult,pos=0.1,above]{0..1} node[mult,pos=0.9,above]{1} (doctor.west |- doctor.text split);
-  \draw[thin] (doctor.east |- dp.text split) -- node[mult,pos=0.1,above]{1} node[mult,pos=0.9,above]{*} (dp.west |- dp.text split);
-  \draw[thin] (dp.south) -- node[mult,pos=0.12,right]{*} node[mult,pos=0.88,right]{1} (pat.north);
-  \draw[thin] (doctor.south) -- node[mult,pos=0.12,right]{0..1} node[mult,pos=0.88,right]{*} (rdv.north);
-  \draw[thin] (rdv.east |- pat.text split) -- node[mult,pos=0.12,above]{*} node[mult,pos=0.88,above]{0..1} (pat.west |- pat.text split);
-\end{tikzpicture}}
+\diagramme{16_diagramme_de_classes_du_sprint_3}
 \caption{Diagramme de classes du Sprint 3}\label{fig:classes-s3}
 \end{figure}
 
@@ -83,9 +53,9 @@ Pour un praticien $d$ et une date $j$, on note :
 
 \intertitre{Règles}
 
-Si la date $j$ appartient à une période de congé du praticien, ou si le jour correspondant est inactif dans sa grille hebdomadaire, aucun créneau n'est proposé. Dans le cas contraire, les créneaux candidats sont générés avec un pas de $\delta + \beta$ :
+Si la date $j$ appartient à une période de congé du praticien, ou si le jour correspondant est inactif dans sa grille hebdomadaire, aucun créneau n'est proposé. Dans le cas contraire, les créneaux candidats sont générés avec un pas égal à la durée $\delta$ d'une consultation :
 \begin{equation}\label{eq:creneaux}
-s_k = o_j + k\,(\delta + \beta), \qquad k \in \mathbb{N}, \qquad s_k + \delta \leq f_j .
+s_k = o_j + k\,\delta, \qquad k \in \mathbb{N}, \qquad s_k + \delta \leq f_j .
 \end{equation}
 L'ensemble des intervalles interdits regroupe la pause du jour, les rendez-vous actifs du praticien, prolongés du temps de battement, et les plages occupées de son agenda Google lorsque celui-ci est connecté :
 \begin{equation}\label{eq:interdits}
@@ -99,7 +69,7 @@ où $[p^{d}_j, p^{f}_j]$ est la pause du jour (12~h~30 -- 14~h par défaut), et 
 \mathrm{libre}(s_k) \iff \forall\, [a, b] \in \mathcal{F}_j,\ \ \neg\big(s_k < b \ \wedge\ s_k + \delta > a\big).
 \end{equation}
 
-Avec les paramètres par défaut, une journée de 8~h~30 à 17~h~30 comporte ainsi quinze créneaux candidats de trente minutes ; ceux qui chevauchent la pause déjeuner sont exclus. Un créneau n'est en outre jamais proposé dans le passé, et une réservation doit être faite au moins une heure à l'avance. Si Google Calendar ne répond pas, le calcul se poursuit sans ses plages occupées, conformément à l'exigence de fonctionnement en mode dégradé.
+Avec les paramètres par défaut, une journée de 8~h~30 à 17~h~30 comporte ainsi dix-huit créneaux candidats de trente minutes, dont trois chevauchent la pause déjeuner et sont exclus ; quinze créneaux restent donc réservables en l'absence de rendez-vous. Le temps de battement n'espace pas les créneaux candidats : il prolonge chaque rendez-vous existant et rend indisponible le créneau qui le suit immédiatement. Un créneau n'est en outre jamais proposé dans le passé, et une réservation doit respecter un délai de prévenance, fixé par défaut à deux heures. Si Google Calendar ne répond pas, le calcul se poursuit sans ses plages occupées, conformément à l'exigence de fonctionnement en mode dégradé.
 
 Le praticien gère sa grille hebdomadaire, ses pauses, ses congés et la durée de ses consultations au moyen des points d'accès \texttt{GET} et \texttt{PUT /api/schedule/me}. Avant tout enregistrement, l'API vérifie la cohérence de la grille : format des heures, heure de fin postérieure à l'heure de début, pause comprise dans les horaires du jour.
 
@@ -128,7 +98,7 @@ Conformément au cahier des charges, un patient ou un client peut réserver un r
 \begin{enumerate}
   \item vérification des champs obligatoires (praticien, date, heure, nom, adresse électronique et téléphone) ;
   \item \textbf{idempotence} : si la requête porte une clé d'idempotence déjà utilisée, le rendez-vous existant est renvoyé au lieu d'en créer un second, ce qui protège contre les doubles envois (double clic, nouvelle tentative après une coupure réseau) ;
-  \item vérification que le praticien est actif, que le créneau demandé figure parmi ses créneaux disponibles (horaires, jours d'ouverture, pauses, congés, délai minimal d'une heure) et qu'aucun rendez-vous actif ne l'occupe ; l'heure de fin est calculée à partir de la durée de consultation du praticien ;
+  \item vérification que le praticien est actif, que le créneau demandé figure parmi ses créneaux disponibles (horaires, jours d'ouverture, pauses, congés, délai de prévenance) et qu'aucun rendez-vous actif ne l'occupe ; l'heure de fin est calculée à partir de la durée de consultation du praticien ;
   \item recherche du patient dans le cabinet à partir de son adresse électronique, ou création de sa fiche, puis création ou mise à jour de la relation entre le praticien et le patient ;
   \item génération d'un \textbf{jeton de gestion} aléatoire de 256 bits ;
   \item enregistrement du rendez-vous avec le statut \texttt{CONFIRMED} et la source \texttt{PUBLIC\_GUEST}, puis lancement asynchrone de sa synchronisation avec Google Calendar ;
@@ -144,33 +114,7 @@ Cette section présente le diagramme de cas d'utilisation du Sprint 3, puis dét
 
 \begin{figure}[H]
 \centering
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[
-  font=\footnotesize,
-  uc/.style={draw,ellipse,thick,align=center,minimum width=4.4cm,minimum height=0.95cm,inner sep=1pt,fill=bandeau!6},
-  inc/.style={-{Stealth[length=2mm]},dashed}]
-  \draw[thick,rounded corners=4pt] (2.4,0.9) rectangle (15.4,-8.6);
-  \node[anchor=north,font=\small\bfseries] at (8.9,0.8) {Sprint 3 -- Agenda et réservation};
-  \pic at (0.8,-2.2) {acteur}; \node[below] at (0.8,-2.75) {Praticien};
-  \pic at (17.2,-1.6) {acteur}; \node[below] at (17.2,-2.15) {Visiteur};
-  \pic at (17.2,-6.6) {acteur}; \node[below] at (17.2,-7.15) {Patient};
-  \node[uc] (p1) at (5.4,-0.3) {Consulter l'agenda};
-  \node[uc] (p2) at (5.4,-1.6) {Définir ses disponibilités};
-  \node[uc] (p3) at (5.4,-2.9) {Créer un rendez-vous};
-  \node[uc] (p4) at (5.4,-4.2) {Annuler un rendez-vous};
-  \node[uc] (c1) at (8.9,-6.6) {Calculer les créneaux\\disponibles};
-  \node[uc] (v1) at (12.4,-0.3) {Rechercher un praticien};
-  \node[uc] (v2) at (12.4,-1.9) {Consulter les créneaux\\disponibles};
-  \node[uc] (v3) at (12.4,-3.9) {Réserver sans compte};
-  \node[uc] (v4) at (12.4,-5.3) {Gérer son rendez-vous\\par lien sécurisé};
-  \node[uc] (v5) at (12.4,-7.8) {Consulter son espace patient};
-  \foreach \c in {p1,p2,p3,p4} \draw (1.15,-2.2) -- (\c.west);
-  \foreach \c in {v1,v2,v3,v4} \draw (16.85,-1.6) -- (\c.east);
-  \draw (16.85,-6.6) -- (v5.east); \draw (16.85,-6.6) -- (v3.east);
-  \draw[inc] (p3.south) to[out=-80,in=170] node[pos=0.55,below left,font=\scriptsize]{«include»} (c1.west);
-  \draw[inc] (v2.west) to[out=200,in=90] node[pos=0.35,above left,font=\scriptsize]{«include»} (c1.north);
-  \draw[inc] (v3.north) -- node[right,font=\scriptsize]{«include»} (v2.south);
-\end{tikzpicture}}
+\diagramme{17_diagramme_de_cas_dutilisation_du_sprint_3}
 \caption{Diagramme de cas d'utilisation du Sprint 3}\label{fig:cu-s3}
 \end{figure}
 
@@ -181,7 +125,7 @@ Cette section présente le diagramme de cas d'utilisation du Sprint 3, puis dét
 \begin{longtable}{|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.2cm}|}
 \caption{Cas d'utilisation : Consulter les créneaux disponibles}\label{tab:cu-dispo}\\
 \hline
-\textbf{Acteur} & Visiteur ou praticien \\ \hline
+\textbf{Acteur} & Visiteur, patient ou praticien \\ \hline
 \textbf{Pré-condition} & Le praticien consulté est actif. \\ \hline
 \textbf{Post-condition} & Les créneaux de la journée sont affichés, chacun étant marqué comme disponible, occupé ou situé pendant la pause. \\ \hline
 \textbf{Scénario nominal} & 1. L'utilisateur choisit un praticien et une date.\newline
@@ -203,9 +147,9 @@ Cette section présente le diagramme de cas d'utilisation du Sprint 3, puis dét
 \begin{longtable}{|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.2cm}|}
 \caption{Cas d'utilisation : Réserver sans compte}\label{tab:cu-resa}\\
 \hline
-\textbf{Acteur} & Visiteur \\ \hline
+\textbf{Acteur} & Visiteur (patient ou client sans compte) \\ \hline
 \textbf{Pré-condition} & Le visiteur a choisi un praticien et un créneau disponible. \\ \hline
-\textbf{Post-condition} & Le rendez-vous est confirmé, le patient et sa relation avec le praticien sont enregistrés, et un lien de gestion est remis au visiteur. \\ \hline
+\textbf{Post-condition} & Le rendez-vous est confirmé, la fiche du patient et sa relation avec le praticien sont enregistrées, et un lien de gestion lui est remis. \\ \hline
 \textbf{Scénario nominal} & 1. Le visiteur saisit son nom, son adresse électronique, son téléphone et le motif de la consultation.\newline
 2. L'interface transmet la réservation, accompagnée d'une clé d'idempotence.\newline
 3. L'API vérifie les champs, le praticien et l'absence de conflit sur le créneau.\newline
@@ -222,34 +166,7 @@ Cette section présente le diagramme de cas d'utilisation du Sprint 3, puis dét
 
 \begin{figure}[H]
 \centering
-\scalebox{0.76}{%
-\begin{sequencediagram}
-\newthread{v}{Visiteur}
-\newinst[1.4]{f}{:Portail}
-\newinst[2.4]{a}{:API (réservation)}
-\newinst[2.2]{d}{:MongoDB}
-\newinst[2.0]{g}{:Google Calendar}
-\begin{call}{v}{choisit un créneau, saisit ses coordonnées}{f}{confirmation + lien}
-\begin{call}{f}{POST /api/public/bookings}{a}{201 : jeton de gestion}
-\begin{call}{a}{Appointment.findOne(clé d'idempotence)}{d}{}
-\end{call}
-\begin{sdblock}{alt}{clé déjà utilisée}
-\mess{a}{200 : rendez-vous existant}{f}
-\end{sdblock}
-\begin{call}{a}{Appointment.findOne(conflit)}{d}{}
-\end{call}
-\begin{sdblock}{alt}{créneau occupé}
-\mess{a}{409}{f}
-\end{sdblock}
-\begin{call}{a}{Patient et DoctorPatient}{d}{}
-\end{call}
-\begin{call}{a}{Appointment.create(CONFIRMED)}{d}{}
-\end{call}
-\begin{call}{a}{créer l'événement (asynchrone)}{g}{}
-\end{call}
-\end{call}
-\end{call}
-\end{sequencediagram}}
+\diagramme{18_diagramme_de_sequence_du_cas_dutilisation_reserver_sans_comp}
 \caption{Diagramme de séquence du cas d'utilisation « Réserver sans compte »}\label{fig:seq-resa}
 \end{figure}
 
@@ -278,68 +195,24 @@ Cette section présente le diagramme de cas d'utilisation du Sprint 3, puis dét
 
 \begin{figure}[H]
 \centering
-\scalebox{0.82}{%
-\begin{sequencediagram}
-\newthread{u}{Praticien}
-\newinst[1.6]{f}{:Interface}
-\newinst[2.6]{a}{:API (rendez-vous)}
-\newinst[3.0]{d}{:MongoDB}
-\begin{call}{u}{saisit le rendez-vous}{f}{rendez-vous affiché}
-\begin{call}{f}{POST /api/appointments}{a}{201 : rendez-vous}
-\begin{call}{a}{Appointment.findOne(conflit)}{d}{résultat}
-\end{call}
-\begin{sdblock}{alt}{créneau déjà réservé}
-\mess{a}{409 : conflit détecté}{f}
-\end{sdblock}
-\begin{call}{a}{Appointment.create(...)}{d}{rendez-vous}
-\end{call}
-\begin{sdblock}{alt}{erreur d'unicité (requête concurrente)}
-\mess{a}{409 : double réservation empêchée}{f}
-\end{sdblock}
-\begin{call}{a}{AuditLog.create(APPOINTMENT\_CREATED)}{d}{}
-\end{call}
-\end{call}
-\end{call}
-\end{sequencediagram}}
+\diagramme{19_diagramme_de_sequence_du_cas_dutilisation_creer_un_rendez_vo}
 \caption{Diagramme de séquence du cas d'utilisation « Créer un rendez-vous »}\label{fig:seq-creer-rdv}
 \end{figure}
 
 
 \subsection{Tests et validation du sprint}
 
-{\small
-\begin{longtable}{|>{\raggedright\arraybackslash}p{1.85cm}|>{\raggedright\arraybackslash}p{4.4cm}|>{\raggedright\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}p{3.65cm}|>{\raggedright\arraybackslash}p{1.35cm}|}
-\caption{Scénarios de test du Sprint 3}\label{tab:tests-s3}\\
-\hline
-\rowcolor{tabhead}\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Résultat observé} & \textbf{Statut} \\ \hline
-\endfirsthead
-\hline
-\rowcolor{tabhead}\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Résultat observé} & \textbf{Statut} \\ \hline
-\endhead
-\lignesgenerees{tests_s3}
-\end{longtable}}
-
-Lors de la dernière exécution, le 14 décembre 2026, vingt-six des vingt-huit scénarios sont réussis. Les deux échecs, TEST-52 et TEST-53, montraient que cinq requêtes de création envoyées simultanément pour le même créneau aboutissaient toutes : les index uniques n'avaient jamais été créés en base. Leur création explicite à la connexion et le verrou par praticien et par jour ont été ajoutés depuis , et ces deux scénarios seront réexécutés lors de la prochaine campagne. Les tests TEST-60 à TEST-62 vérifient le calcul des disponibilités (exclusion de la pause, fermeture du dimanche, jour de congé), et les tests TEST-63 à TEST-72 le parcours complet de réservation sans compte, y compris l'idempotence et l'annulation par lien. Le test TEST-75 vérifie qu'un praticien ne peut pas écrire dans l'agenda d'un collègue. La première exécution de la campagne avait montré que le contrôle de conflit ne tenait pas compte du praticien et que la réservation publique acceptait un horaire situé hors des heures d'ouverture ou un jour de fermeture ; ces deux points sont corrigés (TEST-58, TEST-73 et TEST-74).
+Les vingt-huit scénarios (annexe~\ref{anx:tests}, tableau~\ref{tab:tests-s3}) sont réussis. Le test TEST-52 confirme l'intérêt des deux niveaux de contrôle : sur cinq requêtes de création envoyées simultanément pour le même créneau, une seule aboutit. Avant la création des index au démarrage et l'ajout du verrou par praticien et par jour, plusieurs de ces requêtes aboutissaient. Les tests TEST-60 à TEST-62 vérifient le calcul des disponibilités (exclusion de la pause, fermeture du dimanche, jour de congé), et les tests TEST-63 à TEST-72 le parcours complet de réservation sans compte, y compris l'idempotence et l'annulation par lien. Le test TEST-75 vérifie qu'un praticien ne peut pas écrire dans l'agenda d'un collègue. La première exécution de la campagne avait montré que le contrôle de conflit ne tenait pas compte du praticien et que la réservation publique acceptait un horaire situé hors des heures d'ouverture ou un jour de fermeture ; ces deux points sont corrigés (TEST-58, TEST-73 et TEST-74).
 
 
 \section{Sprint 4 : Automatisation et intégrations}
 
 
-\subsection{Objectifs et backlog du sprint}
+\subsection{Objectifs du sprint}
 
 Ce sprint a pour objectif de confier à n8n les traitements répétitifs et de relier la plateforme aux comptes Google et WhatsApp du cabinet. Conformément au cahier des charges, ni n8n ni Google Calendar ne sont la source de vérité : les rendez-vous, les e-mails et les décisions métier restent gérés par l'API.
 
-{\small
-\begin{longtable}{|>{\raggedright\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{9.6cm}|>{\raggedright\arraybackslash}p{1.6cm}|>{\raggedright\arraybackslash}p{2.0cm}|}
-\caption{Backlog du Sprint 4 : Automatisation et intégrations}\label{tab:backlog-s4}\\
-\hline
-\rowcolor{tabhead}\textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Statut} \\ \hline
-\endfirsthead
-\hline
-\rowcolor{tabhead}\textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Statut} \\ \hline
-\endhead
-\lignesgenerees{backlog_s4}
-\end{longtable}}
+Il couvre les user stories US4.1 à US4.9 du backlog global (tableau~\ref{tab:backlog}), où figurent leur priorité et leur état de réalisation.
 
 
 \subsection{Intégration des comptes Google}
@@ -357,45 +230,20 @@ Les jetons sont ensuite déchiffrés à la demande. Lorsque le jeton d'accès ar
 
 \begin{figure}[H]
 \centering
-\scalebox{0.76}{%
-\begin{sequencediagram}
-\newthread{u}{Administrateur}
-\newinst[1.4]{f}{:Interface}
-\newinst[2.2]{a}{:API (intégrations)}
-\newinst[2.4]{g}{:Google OAuth}
-\newinst[1.8]{d}{:MongoDB}
-\begin{call}{u}{connecte le compte Google}{f}{intégration connectée}
-\begin{call}{f}{GET /api/integrations/google/connect}{a}{URL d'autorisation}
-\begin{callself}{a}{générer et mémoriser state}{}
-\end{callself}
-\end{call}
-\begin{call}{f}{redirection vers Google}{g}{consentement}
-\end{call}
-\begin{call}{g}{GET /google/callback (code, state)}{a}{}
-\end{call}
-\begin{callself}{a}{vérifier state}{}
-\end{callself}
-\begin{call}{a}{échanger le code}{g}{jetons}
-\end{call}
-\begin{callself}{a}{chiffrer les jetons (AES-256-GCM)}{}
-\end{callself}
-\begin{call}{a}{Integration (CONNECTED)}{d}{}
-\end{call}
-\end{call}
-\end{sequencediagram}}
+\diagramme{20_diagramme_de_sequence_de_la_connexion_du_compte_google_du_ca}
 \caption{Diagramme de séquence de la connexion du compte Google du cabinet}\label{fig:seq-oauth}
 \end{figure}
 
 \intertitre{Intégration de WhatsApp Business}
 
-L'administrateur peut également connecter le numéro WhatsApp Business du cabinet, utilisé pour les alertes d'urgence adressées au praticien d'astreinte. Les informations de connexion sont chiffrées avant leur enregistrement, et l'intégration peut être déconnectée à tout moment. L'administrateur fournit le numéro, l'identifiant du numéro attribué par Meta et un jeton d'accès ; l'API les vérifie auprès de l'API WhatsApp Cloud de Meta avant de déclarer l'intégration connectée. Tant que cette vérification n'a pas réussi, l'intégration reste en attente et aucune alerte ne peut être envoyée.
+L'administrateur peut également connecter le numéro WhatsApp Business du cabinet, utilisé pour les alertes d'urgence adressées au praticien d'astreinte. Les informations de connexion sont chiffrées avant leur enregistrement, et l'intégration peut être déconnectée à tout moment. L'administrateur fournit le numéro, l'identifiant du numéro attribué par Meta et un jeton d'accès ; l'API les vérifie auprès de l'API WhatsApp Cloud de Meta avant de déclarer l'intégration connectée. Tant que cette vérification n'a pas réussi, l'intégration reste en attente, le motif du refus est enregistré et aucune alerte ne peut être envoyée.
 
 
 \subsection{Architecture des automatisations}
 
 L'instance n8n s'exécute dans un conteneur dédié, configuré avec le fuseau horaire \texttt{Africa/Tunis} et la langue française, et rattaché au réseau Docker du projet. La répartition des rôles est la suivante : l'API reste la source de vérité, elle lit la boîte du cabinet, décide des réservations et répond aux patients ; n8n orchestre les actions qui gravitent autour (entrée d'e-mails venant d'autres sources, rappels, agenda Google, alertes d'urgence, journal des traitements). Les six workflows sont générés par un script à partir d'une définition unique, versionnés au format JSON dans le dossier \texttt{n8n/workflows} et importés automatiquement dans n8n lorsqu'ils ont changé ; leurs adresses s'appuient sur une variable d'environnement désignant l'API.
 
-Les échanges se font dans les deux sens. Les workflows appellent les points d'accès internes de l'API présentés dans le tableau~\ref{tab:endpoints-n8n}, protégés par une clé partagée transmise dans l'en-tête \texttt{x-internal-key}. En retour, l'API notifie n8n de trois événements métier par des webhooks : un rendez-vous réservé, un e-mail traité et une urgence détectée. Le résumé quotidien de l'activité, qui n'est plus utilisé par les workflows, n'est accessible qu'aux utilisateurs authentifiés et ne porte que sur leur propre cabinet.
+Les échanges se font dans les deux sens. Les workflows appellent les points d'accès internes de l'API présentés dans le tableau~\ref{tab:endpoints-n8n}, protégés par une clé partagée transmise dans l'en-tête \texttt{x-internal-key}. En retour, l'API notifie n8n de trois événements métier par des webhooks : un rendez-vous réservé, un e-mail traité et une urgence détectée. Le résumé quotidien de l'activité, qui n'est plus utilisé par les workflows, n'est accessible qu'aux membres authentifiés du cabinet, ou à n8n avec la clé partagée et l'identifiant du cabinet.
 
 {\small
 \begin{longtable}{|>{\raggedright\arraybackslash}p{6.6cm}|>{\raggedright\arraybackslash}p{4.6cm}|>{\raggedright\arraybackslash}p{3.4cm}|}
@@ -427,28 +275,7 @@ Ce workflow reçoit, par un webhook, un e-mail provenant d'une autre source que 
 
 \begin{figure}[H]
 \centering
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[
-  font=\footnotesize,
-  noeud/.style={draw,thick,rounded corners=6pt,align=center,text width=2.9cm,minimum height=1.2cm,fill=bandeau!8},
-  trig/.style={noeud,fill=orange!12},
-  act/.style={noeud,fill=green!10},
-  dec/.style={draw,thick,diamond,aspect=1.9,align=center,inner sep=1pt,fill=gray!10,font=\scriptsize},
-  fl/.style={-{Stealth[length=2mm]},thick},
-  lab/.style={font=\scriptsize,fill=white,inner sep=1.5pt}]
-  \node[trig] (wh) at (0,-0.8) {Webhook\\\texttt{ingest-email}};
-  \node[trig] (man) at (0,0.8) {Déclenchement\\manuel (test)};
-  \node[noeud] (norm) at (3.7,0) {Normalisation\\de l'e-mail};
-  \draw[fl] (man) -- (norm);
-  \node[noeud] (api) at (7.4,0) {Requête HTTP\\\texttt{POST /api/emails/ingest}\\(clé interne)};
-  \node[dec] (urg) at (11.2,0) {Urgence\\vitale ?};
-  \node[act] (esc) at (15.0,0.9) {Déclencher\\l'escalade};
-  \node[act] (res) at (15.0,-0.9) {Résultat\\(décision, réponse)};
-  \draw[fl] (wh) -- (norm); \draw[fl] (norm) -- (api); \draw[fl] (api) -- (urg);
-  \draw[fl] (urg) |- node[lab,pos=0.25,left]{oui} (esc);
-  \draw[fl] (urg) |- node[lab,pos=0.25,left]{non} (res);
-  \draw[fl] (esc) -- (res);
-\end{tikzpicture}}
+\diagramme{21_workflow_dingestion_dun_e_mail_externe}
 \caption{Workflow d'ingestion d'un e-mail externe}\label{fig:wf-ingestion}
 \end{figure}
 
@@ -459,22 +286,7 @@ Ce workflow est déclenché chaque jour à 8 heures (expression cron \texttt{0 8
 
 \begin{figure}[H]
 \centering
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[
-  font=\footnotesize,
-  noeud/.style={draw,thick,rounded corners=6pt,align=center,text width=2.9cm,minimum height=1.2cm,fill=bandeau!8},
-  trig/.style={noeud,fill=orange!12},
-  act/.style={noeud,fill=green!10},
-  fl/.style={-{Stealth[length=2mm]},thick}]
-  \node[trig] (cron) at (0,0.9) {Planificateur\\(chaque jour à 8 h)};
-  \node[trig] (man) at (0,-0.9) {Déclenchement\\manuel};
-  \node[noeud] (get) at (4.0,0) {Requête HTTP\\\texttt{GET reminders-due}};
-  \node[noeud] (split) at (7.8,0) {Séparation de la\\liste (un élément\\par rendez-vous)};
-  \node[act] (send) at (11.6,0) {Requête HTTP\\\texttt{POST send-reminder}};
-  \node[act] (mail) at (15.4,0) {API : rappel envoyé\\par Gmail, rendez-vous\\marqué};
-  \draw[fl] (cron) -- (get); \draw[fl] (man) -- (get);
-  \draw[fl] (get) -- (split); \draw[fl] (split) -- (send); \draw[fl] (send) -- (mail);
-\end{tikzpicture}}
+\diagramme{22_workflow_de_rappel_des_rendez_vous_la_veille}
 \caption{Workflow de rappel des rendez-vous la veille}\label{fig:wf-rappel}
 \end{figure}
 
@@ -486,37 +298,11 @@ Les trois derniers workflows sont déclenchés par l'API elle-même. Le troisiè
 
 \subsection{Raffinement et description des cas d'utilisation}
 
-Cette section présente le diagramme de cas d'utilisation du Sprint 4, puis détaille les cas « Connecter le compte Google » et « Envoyer les rappels de la veille ».
+Cette section présente le diagramme de cas d'utilisation du Sprint 4, puis détaille les cas « Connecter le compte Google » et « Envoyer les rappels de la veille ». La connexion des intégrations, attribuée au super-administrateur dans le diagramme, est également ouverte à l'administrateur de cabinet.
 
 \begin{figure}[H]
 \centering
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[
-  font=\footnotesize,
-  uc/.style={draw,ellipse,thick,align=center,minimum width=4.6cm,minimum height=0.95cm,inner sep=1pt,fill=bandeau!6},
-  inc/.style={-{Stealth[length=2mm]},dashed}]
-  \draw[thick,rounded corners=4pt] (2.6,0.9) rectangle (14.4,-7.6);
-  \node[anchor=north,font=\small\bfseries] at (8.5,0.8) {Sprint 4 -- Automatisation et intégrations};
-  \pic at (0.8,-1.6) {acteur}; \node[below] at (0.8,-2.15) {Administrateur};
-  \pic at (0.8,-5.4) {acteur}; \node[below,align=center] at (0.8,-5.95) {Moteur de\\workflows (n8n)};
-  \pic at (16.2,-1.6) {acteur}; \node[below] at (16.2,-2.15) {Google};
-  \pic at (16.2,-5.4) {acteur}; \node[below] at (16.2,-5.95) {Patient};
-  \node[uc] (p1) at (5.6,-0.3) {Connecter le compte Google};
-  \node[uc] (p2) at (5.6,-1.5) {Connecter WhatsApp Business};
-  \node[uc] (p3) at (5.6,-2.7) {Consulter et déconnecter\\les intégrations};
-  \node[uc] (w1) at (5.6,-4.2) {Transmettre un e-mail reçu};
-  \node[uc] (w2) at (5.6,-5.4) {Envoyer les rappels\\de la veille};
-  \node[uc] (w3) at (5.6,-6.6) {Alerter le praticien\\en cas d'urgence};
-  \node[uc] (g1) at (11.4,-1.0) {Autoriser l'accès (OAuth)};
-  \node[uc] (g2) at (11.4,-2.6) {Synchroniser un rendez-vous\\avec Google Calendar};
-  \node[uc] (r1) at (11.4,-5.4) {Signaler l'envoi du rappel};
-  \foreach \c in {p1,p2,p3} \draw (1.15,-1.6) -- (\c.west);
-  \foreach \c in {w1,w2,w3} \draw (1.15,-5.4) -- (\c.west);
-  \draw (15.85,-1.6) -- (g1.east); \draw (15.85,-1.6) -- (g2.east);
-  \draw (15.85,-5.4) -- (r1.east);
-  \draw[inc] (p1) -- node[above,font=\scriptsize]{«include»} (g1);
-  \draw[inc] (w2) -- node[above,font=\scriptsize]{«include»} (r1);
-\end{tikzpicture}}
+\diagramme{23_diagramme_de_cas_dutilisation_du_sprint_4}
 \caption{Diagramme de cas d'utilisation du Sprint 4}\label{fig:cu-s4}
 \end{figure}
 
@@ -527,7 +313,7 @@ Cette section présente le diagramme de cas d'utilisation du Sprint 4, puis dét
 \begin{longtable}{|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.2cm}|}
 \caption{Cas d'utilisation : Connecter le compte Google}\label{tab:cu-oauth}\\
 \hline
-\textbf{Acteur} & Administrateur ; acteur secondaire : Google \\ \hline
+\textbf{Acteur} & Super-administrateur ou administrateur de cabinet ; acteur secondaire : Google \\ \hline
 \textbf{Pré-condition} & L'administrateur est authentifié ; les identifiants OAuth du cabinet sont configurés. \\ \hline
 \textbf{Post-condition} & L'intégration Google du cabinet est enregistrée à l'état connecté, avec ses jetons chiffrés. \\ \hline
 \textbf{Scénario nominal} & 1. L'administrateur demande la connexion du compte Google depuis les intégrations.\newline
@@ -568,27 +354,7 @@ Cette section présente le diagramme de cas d'utilisation du Sprint 4, puis dét
 
 \begin{figure}[H]
 \centering
-\scalebox{0.82}{%
-\begin{sequencediagram}
-\newthread{w}{:Workflow n8n}
-\newinst[2.6]{a}{:API (rendez-vous)}
-\newinst[2.2]{d}{:MongoDB}
-\newinst[2.2]{p}{:API Gmail}
-\begin{callself}{w}{déclenchement à 8 h}{}
-\end{callself}
-\begin{call}{w}{GET /reminders-due}{a}{rendez-vous du lendemain}
-\begin{call}{a}{find(date = demain, actif, non rappelé)}{d}{liste}
-\end{call}
-\end{call}
-\begin{sdblock}{loop}{pour chaque rendez-vous}
-\begin{call}{w}{POST /send-reminder}{a}{200}
-\begin{call}{a}{envoyer l'e-mail de rappel}{p}{message envoyé}
-\end{call}
-\begin{call}{a}{save(reminderSent24h)}{d}{}
-\end{call}
-\end{call}
-\end{sdblock}
-\end{sequencediagram}}
+\diagramme{24_diagramme_de_sequence_du_cas_dutilisation_envoyer_les_rappel}
 \caption{Diagramme de séquence du cas d'utilisation « Envoyer les rappels de la veille »}\label{fig:seq-rappel}
 \end{figure}
 
@@ -597,143 +363,86 @@ Cette section présente le diagramme de cas d'utilisation du Sprint 4, puis dét
 
 La validation du Sprint 4 comporte deux volets : les tests des points d'accès de l'API utilisés par les workflows et par les intégrations, et l'exécution de bout en bout des workflows et des intégrations avec des comptes de test.
 
-{\small
-\begin{longtable}{|>{\raggedright\arraybackslash}p{1.85cm}|>{\raggedright\arraybackslash}p{4.4cm}|>{\raggedright\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}p{3.65cm}|>{\raggedright\arraybackslash}p{1.35cm}|}
-\caption{Scénarios de test du Sprint 4}\label{tab:tests-s4}\\
-\hline
-\rowcolor{tabhead}\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Résultat observé} & \textbf{Statut} \\ \hline
-\endfirsthead
-\hline
-\rowcolor{tabhead}\textbf{ID} & \textbf{Scénario de test} & \textbf{Résultat attendu} & \textbf{Résultat observé} & \textbf{Statut} \\ \hline
-\endhead
-\lignesgenerees{tests_s4}
-\end{longtable}}
-
-Sur les dix-huit scénarios exécutés automatiquement le 14 décembre 2026, seize sont réussis. Les tests TEST-76 à TEST-80 vérifient les points d'accès internes utilisés par les workflows, appelés avec la clé partagée, et la propriété essentielle du rappel : un rendez-vous n'est rappelé qu'une seule fois, même si le workflow est exécuté plusieurs fois. Les tests TEST-84 à TEST-93 vérifient l'intégration Google (génération de l'URL d'autorisation, chiffrement du secret, rejet d'un paramètre \texttt{state} invalide), la gestion des intégrations WhatsApp et la restriction de leur configuration à l'administrateur (TEST-93). Les deux échecs portaient sur le résumé quotidien, accessible sans authentification (TEST-82), et sur l'intégration WhatsApp, déclarée connectée sans vérification auprès de Meta (TEST-90) ; ces deux points ont été corrigés depuis, et les scénarios correspondants seront réexécutés lors de la prochaine campagne. Les workflows ont par ailleurs été exécutés dans n8n sur des e-mails de démonstration (captures de la section Implémentation) ; en revanche, les scénarios TEST-94 à TEST-98, qui nécessitent de vrais comptes Google et WhatsApp de test, n'ont pas été exécutés à la date de rédaction.
+Sur les vingt-trois scénarios (annexe~\ref{anx:tests}, tableau~\ref{tab:tests-s4}), les dix-huit qui sont exécutables sans compte externe sont réussis. Les tests TEST-76 à TEST-80 vérifient les points d'accès internes utilisés par les workflows, appelés avec la clé partagée, et la propriété essentielle du rappel : un rendez-vous n'est rappelé qu'une seule fois, même si le workflow est exécuté plusieurs fois. Les tests TEST-84 à TEST-93 vérifient l'intégration Google (génération de l'URL d'autorisation, chiffrement du secret, rejet d'un paramètre \texttt{state} invalide), la gestion des intégrations WhatsApp et la restriction de leur configuration à l'administrateur (TEST-93). Le résumé quotidien n'est accessible qu'avec authentification (TEST-82) et l'intégration WhatsApp n'est déclarée connectée qu'après vérification auprès de Meta (TEST-90). Les workflows ont par ailleurs été exécutés dans n8n sur des e-mails de démonstration (captures de la section Implémentation) ; en revanche, les scénarios TEST-94 à TEST-98, qui nécessitent de vrais comptes Google et WhatsApp de test, n'ont pas été exécutés à la date de rédaction.
 
 
 \section{Implémentation}
 
 Cette section présente les principales interfaces réalisées au cours de la Release 2. Elles illustrent la gestion de l'agenda par le praticien, la réservation en ligne par le patient et la connexion des services externes.
 
-\intertitre{Agenda du praticien}
+\intertitrecapture{Agenda du praticien}
 
 L'agenda présente les rendez-vous du praticien, qu'ils aient été créés manuellement, réservés en ligne ou confirmés par l'assistant à partir d'un e-mail. Le praticien peut y créer un rendez-vous et en modifier le statut.
 
 \capture[\textwidth]{images/r2_agenda.png}{Agenda du praticien}
 
-\intertitre{Gestion des disponibilités}
+\intertitrecapture{Gestion des disponibilités}
 
 Cet écran permet au praticien de définir ses horaires par jour, sa pause déjeuner, la durée de ses consultations et ses périodes d'absence. Ces réglages sont la source du calcul des créneaux proposés aux patients et par l'assistant.
 
 \capture[\textwidth]{images/r2_disponibilites.png}{Gestion des disponibilités}
 
-\intertitre{Dossiers patients}
+\intertitrecapture{Dossiers patients}
 
 Le répertoire des patients regroupe les personnes suivies par le praticien, avec leurs coordonnées et l'historique de leurs rendez-vous. Chaque praticien ne voit que ses propres patients.
 
 \capture[\textwidth]{images/r2_patients.png}{Dossiers patients du praticien}
 
-\intertitre{Espace patient}
+\intertitrecapture{Espace patient}
 
-L'espace patient est accessible sans compte. Il permet de rechercher un praticien, de prendre rendez-vous et de retrouver ses rendez-vous.
+L'espace patient est accessible avec un compte ou, comme sur la capture, en tant qu'invité. Il permet de rechercher un praticien, de prendre rendez-vous, puis de retrouver ses rendez-vous à venir et de les annuler.
 
-\capture[\textwidth]{images/r2_espace_patient.png}{Espace patient}
+\capture[\textwidth]{images/r2_espace_patient.png}{Espace patient : rendez-vous d'un invité}
 
-\intertitre{Recherche d'un praticien}
+\intertitrecapture{Recherche d'un praticien}
 
 Le patient recherche un praticien par nom, spécialité ou ville, puis consulte son profil ou lance directement la réservation.
 
 \capture[\textwidth]{images/r2_recherche.png}{Recherche d'un praticien depuis l'espace patient}
 
-\intertitre{Réservation en ligne sans compte}
+\intertitrecapture{Réservation en ligne sans compte}
 
 La réservation se déroule en cinq étapes. À l'étape du choix du créneau, seuls les créneaux réellement libres sont proposés : ils tiennent compte des horaires, de la pause déjeuner, des absences, des rendez-vous existants et de l'agenda Google du praticien.
 
 \capture[\textwidth]{images/r2_reservation.png}{Choix d'un créneau lors de la réservation en ligne}
 
-\intertitre{Gestion d'un rendez-vous par lien sécurisé}
+\intertitrecapture{Gestion d'un rendez-vous par lien sécurisé}
 
 Après la réservation, le patient reçoit un e-mail de confirmation contenant un lien de gestion personnel. Ce lien ouvre directement la fiche du rendez-vous, sans compte ni mot de passe, et permet de l'annuler, ce qui libère immédiatement le créneau.
 
 \capture[\textwidth]{images/r2_gestion_lien.png}{Gestion d'un rendez-vous par lien sécurisé}
 
-\intertitre{Intégrations du cabinet}
+\intertitrecapture{Intégrations du cabinet}
 
 L'écran des intégrations présente l'état de la boîte Gmail centrale, de la synchronisation Google Calendar et de WhatsApp. Leur configuration est réservée à l'administrateur : le praticien en consulte l'état et peut déclencher une lecture immédiate de la boîte.
 
 \capture[\textwidth]{images/r2_integrations.png}{Intégrations consultées depuis l'espace du praticien}
 
-\intertitre{Configuration de la boîte e-mail centrale}
+\intertitrecapture{Configuration de la boîte e-mail centrale}
 
 Depuis la console d'administration, le super-administrateur renseigne l'adresse Gmail unique du cabinet et les identifiants OAuth Google, puis connecte la boîte. Le secret est chiffré côté serveur et n'est jamais réaffiché.
 
 \capture[\textwidth]{images/r3_boite_centrale.png}{Configuration de la boîte e-mail centrale par le super-administrateur}
 
-\intertitre{Workflows importés dans n8n}
+\intertitrecapture{Workflows importés dans n8n}
 
 Les six workflows sont importés dans n8n à partir des fichiers JSON du dépôt. Les cinq workflows à déclencheur, webhook ou planification, sont publiés et donc actifs ; le workflow de test de bout en bout, déclenché manuellement, reste non publié. Les captures suivantes ont été réalisées sur une instance n8n 2.47 reliée à l'API et au service d'analyse lancés en local, avec une base de démonstration.
 
 \capture[\textwidth]{images/r2_n8n_workflows.png}{Liste des six workflows dans n8n}
 
-\intertitre{Workflow d'ingestion dans l'éditeur}
+\intertitrecapture{Exécution réelle sur un e-mail d'urgence}
 
-L'éditeur présente le workflow d'ingestion décrit à la figure~\ref{fig:wf-ingestion} : les deux déclencheurs (manuel et webhook), la normalisation du message, l'appel au routeur central de l'API, puis l'aiguillage selon la présence d'une urgence vitale.
-
-\capture[\textwidth]{images/r2_n8n_ingestion.png}{Workflow d'ingestion d'un e-mail externe dans l'éditeur de n8n}
-
-\intertitre{Exécution réelle sur un e-mail d'urgence}
-
-Un e-mail signalant une douleur thoracique et une gêne respiratoire a été envoyé au webhook \texttt{ingest-email}. L'API a reconnu l'urgence vitale : l'exécution suit la branche « true » et déclenche le workflow d'escalade. Les nœuds exécutés sont cerclés de vert et le nombre d'éléments transmis est indiqué sur chaque liaison.
+Un e-mail signalant une douleur thoracique et une gêne respiratoire a été envoyé au webhook \texttt{ingest-email} du workflow décrit à la figure~\ref{fig:wf-ingestion}. L'API a reconnu l'urgence vitale : l'exécution suit la branche « true » et déclenche le workflow d'escalade. Les nœuds exécutés sont cerclés de vert et le nombre d'éléments transmis est indiqué sur chaque liaison.
 
 \capture[\textwidth]{images/r2_n8n_execution.png}{Exécution du workflow d'ingestion pour un e-mail d'urgence}
 
-\intertitre{Appel de l'API par le workflow}
+\intertitrecapture{Décision de l'API pour une demande de rendez-vous}
 
-Le panneau du nœud qui appelle l'API, ouvert sur l'exécution d'une demande de rendez-vous, montre l'e-mail reçu en entrée et la configuration de la requête : méthode \texttt{POST}, adresse construite à partir de la variable d'environnement \texttt{BACKEND\_URL} et en-tête \texttt{x-internal-key} alimenté par la variable \texttt{INTERNAL\_API\_KEY}. La clé n'est ainsi jamais écrite dans la définition du workflow ; l'éditeur signale d'ailleurs que les variables d'environnement ne sont pas lisibles depuis l'interface.
-
-\capture[\textwidth]{images/r2_n8n_noeud_api.png}{Paramètres du nœud d'appel de l'API dans une exécution du workflow d'ingestion}
-
-Le nœud « Résultat » de la même exécution extrait de la réponse de l'API la décision prise : le créneau demandé étant libre, la demande est confirmée directement (\texttt{DIRECT\_CONFIRMATION}) auprès du praticien identifié. La réponse au patient reste à l'état de brouillon (\texttt{PENDING\_VALIDATION}) et n'est pas envoyée (\texttt{reponseEnvoyee} à \texttt{false}), conformément au mode de validation par le praticien.
+Le workflow appelle l'API avec l'en-tête \texttt{x-internal-key}, alimenté par une variable d'environnement : la clé n'est jamais écrite dans la définition du workflow. Le nœud « Résultat » extrait de la réponse de l'API la décision prise : le créneau demandé étant libre, la demande est confirmée directement (\texttt{DIRECT\_CONFIRMATION}) auprès du praticien identifié. La réponse au patient reste à l'état de brouillon (\texttt{PENDING\_VALIDATION}) et n'est pas envoyée (\texttt{reponseEnvoyee} à \texttt{false}), conformément au mode de validation par le praticien.
 
 \capture[\textwidth]{images/r2_n8n_resultat.png}{Décision de l'API extraite par le nœud « Résultat »}
 
-\intertitre{Test de bout en bout}
-
-Exécuté manuellement, le workflow de test vérifie l'état de l'API puis soumet les quatre scénarios de traitement au routeur central ; les quatre éléments traversent la chaîne avec succès.
-
-\capture[\textwidth]{images/r2_n8n_test.png}{Exécution manuelle du workflow de test de bout en bout}
-
-\intertitre{Rappels de la veille}
-
-Le workflow de rappel possède deux déclencheurs, la planification quotidienne à 8 heures (fuseau horaire de Tunis) et un déclenchement manuel, suivis de la récupération des rendez-vous du lendemain, de leur séparation et de l'appel d'envoi du rappel pour chacun d'eux.
-
-\capture[\textwidth]{images/r2_n8n_rappel.png}{Workflow de rappel des rendez-vous la veille}
-
-\intertitre{Synchronisation de l'agenda et escalade des urgences}
-
-Le workflow de synchronisation vérifie que l'événement reçu identifie bien un rendez-vous avant de demander à l'API la création de l'événement Google Calendar ; le workflow d'escalade transmet l'alerte d'urgence à l'API.
-
-\begin{figure}[H]\centering
-{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}%
-\begin{minipage}[b]{0.52\textwidth}\centering
-\fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax,trim=560 380 460 470,clip]{images/r2_n8n_agenda.png}}\\[2pt]
-{\small (a) Rendez-vous réservé vers Google Calendar}
-\end{minipage}\hfill
-\begin{minipage}[b]{0.44\textwidth}\centering
-\fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax,trim=760 450 640 560,clip]{images/r2_n8n_urgence.png}}\\[2pt]
-{\small (b) Escalade d'urgence vitale}
-\end{minipage}}
-\caption{Workflows de synchronisation de l'agenda et d'escalade des urgences}
-\end{figure}
-
-\intertitre{Journal des e-mails traités}
-
-Pour chaque e-mail traité, l'API notifie le cinquième workflow, qui aiguille l'événement selon la décision prise vers l'une des quatre branches.
-
-\capture[\textwidth]{images/r2_n8n_journal.png}{Workflow de journalisation des e-mails traités}
-
-\intertitre{Historique des exécutions}
+\intertitrecapture{Historique des exécutions}
 
 L'historique de n8n conserve chaque exécution avec son statut, sa date et sa durée. On y retrouve l'enchaînement provoqué par un seul e-mail : l'exécution du workflow d'ingestion entraîne celle du journal des e-mails traités et, pour un e-mail d'urgence, deux exécutions de l'escalade, l'une déclenchée par le workflow d'ingestion, l'autre par la notification de l'API.
 
@@ -742,4 +451,4 @@ L'historique de n8n conserve chaque exécution avec son statut, sa date et sa du
 
 \sectionsansnum{Conclusion}
 
-Au terme de cette deuxième release, chaque praticien dispose d'un agenda interne à partir duquel sont calculés des créneaux réellement libres, en tenant compte de ses horaires, de ses pauses, de ses congés, de ses rendez-vous et de son agenda Google. L'intégrité de l'agenda repose sur deux niveaux de contrôle, efficaces y compris en cas de requêtes simultanées, et les patients peuvent réserver sans compte puis gérer leur rendez-vous au moyen d'un lien sécurisé. Les praticiens connectent leurs comptes Google et WhatsApp par des mécanismes d'autorisation standard, leurs identifiants étant chiffrés, et les tâches qui gravitent autour du traitement, comme les rappels, la synchronisation de l'agenda et les alertes d'urgence, sont confiées à six workflows n8n déclenchés par planification ou par les événements de l'API. Le chapitre suivant présente la troisième release, consacrée à la base de connaissances, au paramétrage et à la traçabilité, ainsi qu'aux tests, au déploiement et à la supervision de la solution.
+Au terme de cette deuxième release, chaque praticien dispose d'un agenda interne à partir duquel sont calculés des créneaux réellement libres, en tenant compte de ses horaires, de ses pauses, de ses congés, de ses rendez-vous et de son agenda Google. L'intégrité de l'agenda repose sur deux niveaux de contrôle, efficaces y compris en cas de requêtes simultanées, et les patients peuvent réserver sans compte puis gérer leur rendez-vous au moyen d'un lien sécurisé. L'administrateur connecte les comptes Google et WhatsApp du cabinet, dont les identifiants sont chiffrés, et les tâches qui gravitent autour du traitement, comme les rappels, la synchronisation de l'agenda et les alertes d'urgence, sont confiées à six workflows n8n déclenchés par planification ou par les événements de l'API. Le chapitre suivant présente la troisième release, consacrée à la base de connaissances, au paramétrage et à la traçabilité, ainsi qu'aux tests, au déploiement et à la supervision de la solution.

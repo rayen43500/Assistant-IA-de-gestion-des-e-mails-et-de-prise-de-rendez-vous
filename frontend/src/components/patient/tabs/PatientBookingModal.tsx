@@ -133,7 +133,7 @@ export const PatientBookingModal: React.FC<PatientBookingModalProps> = ({
         {/* Top Stepper Header */}
         <div className="p-5 border-b border-[#E8EDF4] bg-[#F7F9FC] flex items-center justify-between shrink-0">
           <div>
-            <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[#2563EB]">
+            <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[#1F8073]">
               <span>Étape {step} sur 5</span>
               <span>•</span>
               <span>Réservation en Ligne</span>
@@ -168,19 +168,19 @@ export const PatientBookingModal: React.FC<PatientBookingModalProps> = ({
                 <div
                   key={dIdx}
                   onClick={() => { setSelectedDoctor(doc); setSelectedDate(''); setSelectedSlot(null); setStep(2); }}
-                  className="p-4 rounded-2xl border border-[#E8EDF4] hover:border-[#2563EB] hover:bg-blue-50/40 cursor-pointer transition-all flex items-center justify-between group"
+                  className="p-4 rounded-2xl border border-[#E8EDF4] hover:border-[#1F8073] hover:bg-blue-50/40 cursor-pointer transition-all flex items-center justify-between group"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-blue-100 text-[#2563EB] flex items-center justify-center font-bold text-sm">
+                    <div className="w-10 h-10 rounded-xl bg-blue-100 text-[#1F8073] flex items-center justify-center font-bold text-sm">
                       <Stethoscope className="w-5 h-5" />
                     </div>
                     <div>
-                      <div className="font-bold text-xs text-[#14213D] group-hover:text-[#2563EB]">{doc.name}</div>
+                      <div className="font-bold text-xs text-[#14213D] group-hover:text-[#1F8073]">{doc.name}</div>
                       <div className="text-[11px] text-slate-500">{doc.specialty}</div>
                       <div className="text-[10px] text-slate-400">{doc.clinic} • {doc.appointmentDuration || 30} min</div>
                     </div>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#2563EB] transition-colors" />
+                  <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#1F8073] transition-colors" />
                 </div>
               ))}
             </div>
@@ -190,7 +190,7 @@ export const PatientBookingModal: React.FC<PatientBookingModalProps> = ({
           {step === 2 && (
             <div className="space-y-4">
               <div className="p-3 bg-blue-50/60 rounded-2xl border border-blue-100 text-xs text-blue-900 flex items-center gap-2.5">
-                <Stethoscope className="w-4 h-4 text-[#2563EB] shrink-0" />
+                <Stethoscope className="w-4 h-4 text-[#1F8073] shrink-0" />
                 <span className="truncate">Praticien : <strong>{selectedDoctor?.name}</strong> ({selectedDoctor?.specialty})</span>
               </div>
 
@@ -205,7 +205,7 @@ export const PatientBookingModal: React.FC<PatientBookingModalProps> = ({
                       onClick={() => { setSelectedDate(d.date); setSelectedSlot(null); setStep(3); }}
                       className={`p-3.5 rounded-2xl border text-center transition-all ${
                         selectedDate === d.date
-                          ? 'border-[#2563EB] bg-blue-50/70 text-[#2563EB] font-bold shadow-xs ring-1 ring-[#2563EB]'
+                          ? 'border-[#1F8073] bg-blue-50/70 text-[#1F8073] font-bold shadow-xs ring-1 ring-[#1F8073]'
                           : 'border-[#E8EDF4] hover:bg-slate-50 text-slate-700 font-semibold'
                       }`}
                     >
@@ -225,7 +225,7 @@ export const PatientBookingModal: React.FC<PatientBookingModalProps> = ({
             <div className="space-y-4">
               <div className="flex items-center justify-between text-xs text-slate-600">
                 <span className="font-bold text-[#14213D] capitalize">{longSelectedDate} avec {selectedDoctor?.name}</span>
-                <button onClick={() => setStep(2)} className="text-[#2563EB] font-bold hover:underline">
+                <button onClick={() => setStep(2)} className="text-[#1F8073] font-bold hover:underline">
                   Changer date
                 </button>
               </div>
@@ -236,7 +236,7 @@ export const PatientBookingModal: React.FC<PatientBookingModalProps> = ({
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Disponible
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB]"></span> Sélectionné
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#1F8073]"></span> Sélectionné
                 </span>
                 <span className="flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-slate-300"></span> Réservé
@@ -261,7 +261,7 @@ export const PatientBookingModal: React.FC<PatientBookingModalProps> = ({
                       onClick={() => setSelectedSlot(slot.time)}
                       className={`p-3 rounded-xl text-xs font-mono font-bold transition-all flex flex-col items-center justify-center gap-0.5 ${
                         isSelected
-                          ? 'bg-[#2563EB] text-white shadow-md shadow-blue-500/20 ring-2 ring-[#2563EB]'
+                          ? 'bg-[#1F8073] text-white shadow-md shadow-blue-500/20 ring-2 ring-[#1F8073]'
                           : isAvailable
                           ? 'bg-emerald-50/80 hover:bg-emerald-100/80 text-emerald-800 border border-emerald-200/80 cursor-pointer'
                           : isReserved
@@ -282,7 +282,7 @@ export const PatientBookingModal: React.FC<PatientBookingModalProps> = ({
                 <div className="pt-2">
                   <button
                     onClick={() => setStep(4)}
-                    className="w-full py-3 bg-[#2563EB] hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md shadow-blue-600/20 flex items-center justify-center gap-2 transition-all"
+                    className="w-full py-3 bg-[#1F8073] hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md shadow-blue-600/20 flex items-center justify-center gap-2 transition-all"
                   >
                     <span>Continuer avec {selectedSlot}</span>
                     <ArrowRight className="w-4 h-4" />
@@ -308,7 +308,7 @@ export const PatientBookingModal: React.FC<PatientBookingModalProps> = ({
                     required
                     value={patientName}
                     onChange={e => setPatientName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-[#F7F9FC] border border-[#E8EDF4] rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB]"
+                    className="w-full px-3.5 py-2.5 bg-[#F7F9FC] border border-[#E8EDF4] rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-[#1F8073]/20 focus:border-[#1F8073]"
                   />
                 </div>
 
@@ -319,7 +319,7 @@ export const PatientBookingModal: React.FC<PatientBookingModalProps> = ({
                     required
                     value={patientPhone}
                     onChange={e => setPatientPhone(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-[#F7F9FC] border border-[#E8EDF4] rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB]"
+                    className="w-full px-3.5 py-2.5 bg-[#F7F9FC] border border-[#E8EDF4] rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-[#1F8073]/20 focus:border-[#1F8073]"
                   />
                 </div>
 
@@ -330,7 +330,7 @@ export const PatientBookingModal: React.FC<PatientBookingModalProps> = ({
                     required
                     value={patientEmail}
                     onChange={e => setPatientEmail(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-[#F7F9FC] border border-[#E8EDF4] rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB]"
+                    className="w-full px-3.5 py-2.5 bg-[#F7F9FC] border border-[#E8EDF4] rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-[#1F8073]/20 focus:border-[#1F8073]"
                   />
                 </div>
 
@@ -340,7 +340,7 @@ export const PatientBookingModal: React.FC<PatientBookingModalProps> = ({
                     type="text"
                     value={reason}
                     onChange={e => setReason(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-[#F7F9FC] border border-[#E8EDF4] rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB]"
+                    className="w-full px-3.5 py-2.5 bg-[#F7F9FC] border border-[#E8EDF4] rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-[#1F8073]/20 focus:border-[#1F8073]"
                   />
                 </div>
 
@@ -394,7 +394,7 @@ export const PatientBookingModal: React.FC<PatientBookingModalProps> = ({
                 <div className="p-3.5 bg-blue-50/70 rounded-2xl border border-blue-200 text-left text-xs space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-[#14213D] flex items-center gap-1.5">
-                      <ShieldCheck className="w-4 h-4 text-[#2563EB]" />
+                      <ShieldCheck className="w-4 h-4 text-[#1F8073]" />
                       Gestion Sans Compte
                     </span>
                     <button
@@ -407,7 +407,7 @@ export const PatientBookingModal: React.FC<PatientBookingModalProps> = ({
                           type: 'success'
                         });
                       }}
-                      className="text-[11px] font-bold text-[#2563EB] hover:underline flex items-center gap-1"
+                      className="text-[11px] font-bold text-[#1F8073] hover:underline flex items-center gap-1"
                     >
                       <Copy className="w-3 h-3" />
                       <span>Copier Lien</span>

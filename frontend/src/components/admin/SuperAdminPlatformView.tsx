@@ -37,7 +37,7 @@ export const SuperAdminPlatformView: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <ShieldAlert className="w-5 h-5 text-rose-600" />
-            <h1 className="text-xl font-black text-[#14213D] tracking-tight">Super Administration SaaS MediLawAI</h1>
+            <h1 className="text-xl font-black text-[#14213D] tracking-tight">Super Administration SaaS SecrétaireDalenda</h1>
           </div>
           <p className="text-xs text-slate-500">
             Supervision multi-tenant, isolation cryptographique et monitoring d'infrastructure globale

@@ -143,7 +143,7 @@ figures.forEach((f, i) => {
 figures.forEach((f, i) => {
   const type = typeFigure(f.titre, f.src);
   md += `\n---\n\n## ${i + 1}. ${f.titre}\n\n- **Chapitre** : ${f.chapitre.replace('chapitre', '')} (étiquette LaTeX \`${f.label}\`)\n- **Fichier à produire** : \`images/conception/${f.fichier}\`\n\n**Prompt à copier :**\n\n\`\`\`text\n`;
-  md += `Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « MediLawAI », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).\n\n`;
+  md += `Tu es un expert UML. Génère le code PlantUML complet (de @startuml à @enduml) du diagramme suivant, pour le rapport de projet « SecrétaireDalenda », un assistant IA de gestion des e-mails et de prise de rendez-vous pour cabinets médicaux et juridiques (frontend React, API Node.js/Express, base MongoDB, service d'IA Python/FastAPI, automatisations n8n, Google Gmail/Calendar).\n\n`;
   md += `Diagramme : ${f.titre}\n\n`;
 
   if (type === 'classes') {

@@ -1,0 +1,42 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor black
+skinparam ArrowColor black
+skinparam sequenceMessageAlign center
+hide footbox
+
+actor "Praticien" as P0
+participant "Interface" as P1
+participant "API (rendez-vous)" as P2
+participant "MongoDB" as P3
+
+P0 -> P1 : saisit le rendez-vous
+activate P1
+P1 -> P2 : POST /api/appointments
+activate P2
+P2 -> P3 : Appointment.findOne(conflit)
+activate P3
+P3 --> P2 : résultat
+deactivate P3
+alt créneau déjà réservé
+P2 --> P1 : 409 conflit détecté
+else créneau libre
+P2 -> P3 : Appointment.create(...)
+activate P3
+alt erreur d'unicité (requête concurrente)
+P2 --> P1 : 409 double réservation empêchée
+else création réussie
+P3 --> P2 : rendez-vous
+deactivate P3
+P2 -> P3 : AuditLog.create(APPOINTMENT_CREATED)
+activate P3
+deactivate P3
+P2 --> P1 : 201 rendez-vous
+deactivate P2
+P1 --> P0 : rendez-vous affiché
+deactivate P1
+end
+end
+@enduml

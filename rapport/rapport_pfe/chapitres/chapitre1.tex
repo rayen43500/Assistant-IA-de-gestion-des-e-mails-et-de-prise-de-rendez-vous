@@ -7,7 +7,7 @@
 
 \sectionsansnum{Introduction}
 
-Ce chapitre situe le projet dans son contexte. Après en avoir précisé le cadre académique, nous décrivons le projet, étudions l'existant, formulons la problématique et présentons la solution retenue. Nous terminons par le formalisme de modélisation et la méthodologie de développement adoptés.
+Ce chapitre situe le projet dans son contexte. Après en avoir précisé le cadre académique, nous décrivons le projet, formulons la problématique, présentons la solution retenue, puis la situons par rapport à l'existant. Nous terminons par le formalisme de modélisation et la méthodologie de développement adoptés.
 
 
 \section{Contexte général}
@@ -19,7 +19,7 @@ Cette matière a pour objectif de mettre en pratique, sur un projet complet, les
 
 \section{Présentation du projet}
 
-Cette section expose l'origine du projet et ses objectifs, analyse les pratiques existantes, puis en déduit la problématique et la solution proposée.
+Cette section expose l'origine du projet et ses objectifs, formule la problématique et la solution proposée, puis compare cette solution aux pratiques et aux outils existants.
 
 
 \subsection{Cadre général}
@@ -35,25 +35,65 @@ C'est dans ce contexte que s'inscrit notre projet : la conception et le dévelop
 
 \subsection{Description du projet}
 
-Baptisé \textbf{MediLawAI}, le projet consiste à réaliser une application web conçue comme une plateforme \textbf{SaaS} multi-cabinet : chaque cabinet y dispose de ses propres utilisateurs, e-mails, rendez-vous et documents. L'assistant y joue le rôle d'un secrétariat disponible en permanence : il traite seul les demandes simples et sans ambiguïté, et laisse au praticien les autres décisions. Le projet s'appuie sur un cahier des charges, présenté avec le périmètre retenu à la section~\ref{sec:cdc}. Les principales réalisations visées sont les suivantes :
+Baptisé \textbf{SecrétaireDalenda}, le projet consiste à réaliser une application web conçue comme une plateforme \textbf{SaaS} multi-cabinet : chaque cabinet y dispose de ses propres utilisateurs, e-mails, rendez-vous et documents. L'assistant y joue le rôle d'un secrétariat disponible en permanence : il analyse chaque demande et prépare la réponse, que le praticien valide par défaut ; si le cabinet active l'envoi automatique, il répond seul aux demandes simples et sans ambiguïté. Le projet s'appuie sur un cahier des charges, présenté avec le périmètre retenu à la section~\ref{sec:cdc}. Les principales réalisations visées sont les suivantes :
 
 \begin{itemize}
   \item \textbf{La gestion multi-cabinet des accès} : inscription, authentification et attribution de l'un des quatre rôles de la plateforme (super-administrateur, administrateur de cabinet, praticien et patient), chaque utilisateur étant rattaché à un cabinet de type médical ou juridique, et trois espaces distincts : administration de la plateforme, espace professionnel et espace patient.
   \item \textbf{Le tri automatique des e-mails entrants} : chaque message est rattaché au praticien concerné, identifié par la boîte réceptrice, par son nom ou par sa spécialité, une demande de précision étant envoyée à l'expéditeur lorsque le praticien ne peut pas être identifié. Le message est ensuite classé selon son intention (demande de rendez-vous, annulation ou report, demande tarifaire, urgence, demande administrative, message indésirable ou cas incertain), avec un score de confiance et des informations extraites telles que la date, l'heure ou un numéro de téléphone.
-  \item \textbf{La réponse aux demandes de rendez-vous} : lorsqu'une demande est complète et que le créneau est libre, le rendez-vous est enregistré et confirmé automatiquement ; dans le cas contraire, la réponse propose des créneaux réellement disponibles. Les annulations et les reports formulés par e-mail sont traités de la même façon, et la validation de chaque réponse par le praticien peut être imposée.
-  \item \textbf{La détection et l'escalade des urgences} : les messages évoquant une situation critique sont placés dans un statut prioritaire, et la réponse proposée oriente l'expéditeur vers le SAMU (190) ou la Protection civile (198).
+  \item \textbf{La réponse aux demandes de rendez-vous} : lorsqu'une demande est complète et que le créneau est libre, le rendez-vous est enregistré et sa confirmation est préparée ; dans le cas contraire, la réponse propose des créneaux réellement disponibles. Les annulations et les reports formulés par e-mail sont traités de la même façon. Par défaut, chaque réponse attend la validation du praticien ; le cabinet peut choisir l'envoi automatique.
+  \item \textbf{La détection et l'escalade des urgences} : les messages évoquant une urgence vitale sont placés dans un statut prioritaire, et la réponse proposée oriente l'expéditeur vers le SAMU (190) ou la Protection civile (198).
   \item \textbf{La gestion des rendez-vous et des disponibilités} : agenda interne de chaque praticien (horaires, pauses, congés), calcul des créneaux réellement libres, création protégée contre les doubles réservations, déplacement et annulation, selon un cycle de vie à statuts.
   \item \textbf{La réservation en ligne sans compte} : un patient ou un client choisit un praticien et un créneau disponible, obtient une confirmation et gère son rendez-vous au moyen d'un lien sécurisé.
-  \item \textbf{L'intégration des services externes} : connexion du compte Google de chaque praticien (Gmail et Google Calendar) par autorisation OAuth et de son compte WhatsApp Business, avec chiffrement des identifiants.
+  \item \textbf{L'intégration des services externes} : connexion, par l'administrateur, du compte Google du cabinet (Gmail et Google Calendar) par autorisation OAuth et de son compte WhatsApp Business, avec chiffrement des identifiants.
   \item \textbf{L'automatisation des processus périodiques} à l'aide de workflows \textbf{n8n} \cite{n8n} : réception des e-mails, rappel des rendez-vous la veille, synchronisation de l'agenda et alerte en cas d'urgence.
   \item \textbf{Une base de connaissances propre à chaque cabinet} (horaires, tarifs, procédures, pièces requises), destinée à alimenter les réponses de l'assistant.
   \item \textbf{La traçabilité et l'industrialisation} : journalisation des actions sensibles, campagne de tests qualité alignée sur la norme ISO/IEC 25010, conteneurisation des services et intégration continue.
 \end{itemize}
 
 
+\subsection{Problématique}
+
+Le secrétariat d'un cabinet médical ou juridique doit traiter un flux continu de demandes hétérogènes, dont la majorité est répétitive mais dont certaines exigent une réaction immédiate. Plusieurs difficultés en découlent :
+
+\begin{itemize}
+  \item \textbf{La gestion manuelle des e-mails} : demandes de rendez-vous, demandes d'information, questions administratives, annulations et messages urgents arrivent dans la même boîte de réception ; leur traitement manuel entraîne des retards, des oublis et une surcharge administrative.
+  \item \textbf{La gestion des rendez-vous} : la recherche manuelle des disponibilités, les conflits et les doubles réservations, les modifications de dernière minute, l'absence de synchronisation entre les agendas et les oublis des patients compliquent l'organisation du cabinet.
+  \item \textbf{La dispersion des canaux de communication} : téléphone, courrier électronique et messagerie instantanée sont utilisés en parallèle, ce qui rend le suivi des échanges difficile.
+  \item \textbf{La surcharge administrative} : les secrétaires et les praticiens consacrent une part importante de leur temps à des tâches répétitives qui pourraient être automatisées.
+\end{itemize}
+
+Le traitement manuel allonge les délais de réponse et rend la détection des urgences dépendante de l'ordre de lecture des messages. Les outils existants, étudiés plus loin dans cette section, n'apportent qu'une réponse partielle : ils gèrent la réservation ou le classement générique des messages, sans comprendre la nature de la demande dans le contexte d'un cabinet.
+
+La problématique de notre projet peut ainsi être formulée de la manière suivante : \textbf{comment automatiser le tri des e-mails d'un cabinet, la préparation des réponses et la gestion des rendez-vous qui en découlent, tout en traitant les urgences en priorité, en laissant à l'humain le contrôle des réponses envoyées et en préservant le service lorsque le module d'intelligence artificielle est indisponible ?}
+
+
+\subsection{Solution proposée}
+
+Pour répondre à cette problématique, nous proposons une plateforme web multi-cabinet qui place un module d'analyse des messages au c\oe ur du traitement, en ne lui confiant que les décisions vérifiables par l'application. La figure~\ref{fig:principe} illustre le principe général de fonctionnement de la solution.
+
+\begin{figure}[H]
+\centering
+\diagramme{01_principe_general_de_fonctionnement_de_la_solution_proposee}
+\caption{Principe général de fonctionnement de la solution proposée}\label{fig:principe}
+\end{figure}
+
+La solution repose sur les principes suivants :
+
+\begin{itemize}
+  \item \textbf{Une analyse automatique de chaque e-mail} : à sa réception, le message est transmis à un service d'intelligence artificielle dédié qui détermine son intention, calcule un score de confiance, extrait les informations utiles et propose un brouillon de réponse. Dans la version réalisée, ce service repose sur un moteur de règles linguistiques et d'expressions régulières ; un modèle d'apprentissage automatique a été expérimenté séparément. Ces deux approches sont détaillées dans la suite du rapport.
+  \item \textbf{Une automatisation encadrée} : l'assistant ne confirme seul un rendez-vous que si le praticien est identifié, la date et l'heure sont explicites et l'API a vérifié que le créneau est libre ; toute demande ambiguë donne lieu à une demande de précision ou à une proposition de créneaux. Par défaut, chaque réponse est soumise à la validation du praticien, à l'exception de la consigne d'urgence vitale ; l'envoi automatique s'active depuis les paramètres de l'assistant.
+  \item \textbf{La priorité aux urgences} : la détection d'une urgence vitale prime sur toute autre catégorie, place le message dans un statut d'escalade et oriente l'expéditeur vers les services d'urgence.
+  \item \textbf{Un fonctionnement en mode dégradé} : si le service d'intelligence artificielle ne répond pas, une analyse locale de secours prend le relais et le message est enregistré, de sorte qu'aucune demande n'est perdue.
+  \item \textbf{La fiabilité de l'agenda} : la création d'un rendez-vous vérifie au préalable que le créneau respecte les horaires du praticien et qu'il n'est pas déjà occupé.
+  \item \textbf{L'automatisation par workflows} : les tâches répétitives, comme la réception des e-mails, les rappels et la synchronisation de l'agenda, sont confiées à des workflows n8n qui communiquent avec l'application au moyen de son API.
+\end{itemize}
+
+Cette approche décharge le cabinet du tri et des réponses répétitives, tout en réservant au praticien les décisions qui ne peuvent pas être vérifiées automatiquement.
+
+
 \subsection{Étude de l'existant}
 
-Avant de concevoir la solution, nous avons analysé la manière dont les demandes des patients et des clients sont habituellement traitées dans un cabinet, ainsi que les outils numériques disponibles pour assister ce traitement.
+Afin de situer la solution proposée par rapport à l'existant, nous avons analysé la manière dont les demandes des patients et des clients sont habituellement traitées dans un cabinet, ainsi que les outils numériques disponibles pour assister ce traitement.
 
 \intertitre{Le traitement manuel des demandes}
 
@@ -89,74 +129,12 @@ Rappels automatiques de rendez-vous & Non & Oui & Non & À programmer \\ \hline
 Validation humaine avant toute réponse & Oui & Sans objet & Sans objet & Non \\ \hline
 \end{longtable}}
 
-Cette comparaison montre qu'aucune des approches étudiées ne réunit à la fois l'analyse du contenu des messages, l'adaptation aux catégories propres à un cabinet, le traitement prioritaire des urgences et le maintien d'un contrôle humain sur les réponses envoyées.
-
-
-\subsection{Problématique}
-
-Le secrétariat d'un cabinet médical ou juridique doit traiter un flux continu de demandes hétérogènes, dont la majorité est répétitive mais dont certaines exigent une réaction immédiate. Plusieurs difficultés en découlent :
-
-\begin{itemize}
-  \item \textbf{La gestion manuelle des e-mails} : demandes de rendez-vous, demandes d'information, questions administratives, annulations et messages urgents arrivent dans la même boîte de réception ; leur traitement manuel entraîne des retards, des oublis et une surcharge administrative.
-  \item \textbf{La gestion des rendez-vous} : la recherche manuelle des disponibilités, les conflits et les doubles réservations, les modifications de dernière minute, l'absence de synchronisation entre les agendas et les oublis des patients compliquent l'organisation du cabinet.
-  \item \textbf{La dispersion des canaux de communication} : téléphone, courrier électronique et messagerie instantanée sont utilisés en parallèle, ce qui rend le suivi des échanges difficile.
-  \item \textbf{La surcharge administrative} : les secrétaires et les praticiens consacrent une part importante de leur temps à des tâches répétitives qui pourraient être automatisées.
-\end{itemize}
-
-Le traitement manuel allonge les délais de réponse et rend la détection des urgences dépendante de l'ordre de lecture des messages. Les outils existants n'apportent qu'une réponse partielle : ils gèrent la réservation ou le classement générique des messages, sans comprendre la nature de la demande dans le contexte d'un cabinet.
-
-La problématique de notre projet peut ainsi être formulée de la manière suivante : \textbf{comment automatiser le tri des e-mails d'un cabinet, la préparation des réponses et la gestion des rendez-vous qui en découlent, tout en traitant les urgences en priorité, en laissant à l'humain le contrôle des réponses envoyées et en préservant le service lorsque le module d'intelligence artificielle est indisponible ?}
-
-
-\subsection{Solution proposée}
-
-Pour répondre à cette problématique, nous proposons une plateforme web multi-cabinet qui place un module d'analyse des messages au c\oe ur du traitement, en ne lui confiant que les décisions vérifiables par l'application. La figure~\ref{fig:principe} illustre le principe général de fonctionnement de la solution.
-
-\begin{figure}[H]
-\centering\hyphenpenalty=10000\exhyphenpenalty=10000
-\begin{tikzpicture}[
-  font=\small,
-  bloc/.style={draw,rounded corners=3pt,thick,align=center,minimum height=1.05cm,text width=2.85cm,fill=bandeau!8},
-  decision/.style={draw,thick,align=center,text width=2.6cm,minimum height=1.05cm,fill=gray!12},
-  fl/.style={-{Stealth[length=2.2mm]},thick},
-  node distance=0.55cm and 0.75cm]
-  \node[bloc] (mail) {E-mail du patient\\ou du client};
-  \node[bloc,right=of mail] (wf) {Réception\\(workflow n8n)};
-  \node[bloc,right=of wf] (ana) {Analyse du message (intention, confiance, entités)};
-  \node[decision,right=of ana] (stat) {Décision\\(praticien, agenda)};
-  \node[bloc,below=1.3cm of stat,fill=red!10] (urg) {Escalade d'urgence\\et alerte};
-  \node[bloc,below=1.3cm of ana] (val) {Confirmation automatique ou validation par le praticien};
-  \node[bloc] (rdv) at (wf |- val) {Rendez-vous enregistré sans double réservation};
-  \node[bloc] (rap) at (mail |- val) {Rappel la veille et synchronisation de l'agenda};
-  \draw[fl] (mail) -- (wf);
-  \draw[fl] (wf) -- (ana);
-  \draw[fl] (ana) -- (stat);
-  \draw[fl] ([xshift=6mm]stat.south) -- node[right,font=\scriptsize]{urgence} ([xshift=6mm]urg.north);
-  \coordinate (m) at ($(ana.south)!0.5!(val.north)$);
-  \draw[fl] ([xshift=-6mm]stat.south) |- node[pos=0.75,above,font=\scriptsize]{réponse} (m) -- (val.north);
-  \draw[fl] (val) -- (rdv);
-  \draw[fl] (rdv) -- (rap);
-\end{tikzpicture}
-\caption{Principe général de fonctionnement de la solution proposée}\label{fig:principe}
-\end{figure}
-
-La solution repose sur les principes suivants :
-
-\begin{itemize}
-  \item \textbf{Une analyse automatique de chaque e-mail} : à sa réception, le message est transmis à un service d'intelligence artificielle dédié qui détermine son intention, calcule un score de confiance, extrait les informations utiles et propose un brouillon de réponse. Dans la version réalisée, ce service repose sur un moteur de règles linguistiques et d'expressions régulières ; un modèle d'apprentissage automatique a été expérimenté séparément. Ces deux approches sont détaillées dans la suite du rapport.
-  \item \textbf{Une automatisation encadrée} : l'assistant ne confirme seul un rendez-vous que si le praticien est identifié, la date et l'heure sont explicites et l'API a vérifié que le créneau est libre ; toute demande ambiguë donne lieu à une demande de précision ou à une proposition de créneaux. L'envoi automatique peut être désactivé depuis les paramètres de l'assistant, chaque réponse étant alors soumise à la validation du praticien.
-  \item \textbf{La priorité aux urgences} : la détection d'une urgence prime sur toute autre catégorie, place le message dans un statut d'escalade et oriente l'expéditeur vers les services d'urgence.
-  \item \textbf{Un fonctionnement en mode dégradé} : si le service d'intelligence artificielle ne répond pas, une analyse locale de secours prend le relais et le message est enregistré, de sorte qu'aucune demande n'est perdue.
-  \item \textbf{La fiabilité de l'agenda} : la création d'un rendez-vous vérifie au préalable que le créneau respecte les horaires du praticien et qu'il n'est pas déjà occupé.
-  \item \textbf{L'automatisation par workflows} : les tâches répétitives, comme la réception des e-mails, les rappels et la synchronisation de l'agenda, sont confiées à des workflows n8n qui communiquent avec l'application au moyen de son API.
-\end{itemize}
-
-Cette approche décharge le cabinet du tri et des réponses répétitives, tout en réservant au praticien les décisions qui ne peuvent pas être vérifiées automatiquement.
+Cette comparaison montre qu'aucune des approches étudiées ne réunit à la fois l'analyse du contenu des messages, l'adaptation aux catégories propres à un cabinet, le traitement prioritaire des urgences et le maintien d'un contrôle humain sur les réponses envoyées. C'est précisément cette combinaison que vise la solution proposée.
 
 
 \subsection{Cahier des charges et périmètre du projet}\label{sec:cdc}
 
-Le projet s'appuie sur un cahier des charges intitulé « MediLawAI -- Plateforme SaaS de secrétariat intelligent et d'automatisation des cabinets médicaux et juridiques ». Ce document décrit la vision cible du produit : une plateforme capable d'agir comme un secrétariat disponible en permanence, qui centralise les communications, les rendez-vous, les agendas et les tâches administratives de plusieurs cabinets.
+Le projet s'appuie sur un cahier des charges intitulé « SecrétaireDalenda -- Plateforme SaaS de secrétariat intelligent et d'automatisation des cabinets médicaux et juridiques ». Ce document décrit la vision cible du produit : une plateforme capable d'agir comme un secrétariat disponible en permanence, qui centralise les communications, les rendez-vous, les agendas et les tâches administratives de plusieurs cabinets.
 
 \intertitre{Objectifs du cahier des charges}
 
@@ -212,10 +190,10 @@ Espace patient et réservation sans compte & Portail public de réservation sans
 Espace d'administration de la plateforme & Espace d'administration relié à l'API : vue d'ensemble, cabinets, praticiens, utilisateurs et journal d'audit ; l'administrateur de cabinet gère les comptes de son cabinet. & Terminée \\ \hline
 Abonnements et facturation & Trois formules avec essai gratuit, souscription et paiement en mode test (cartes de test, Stripe, PayPal), factures, remboursements et indicateurs pour le super-administrateur. Aucun paiement réel n'est possible. & Partielle \\ \hline
 Sécurité & Hachage des mots de passe, jetons signés, contrôle des rôles, limitation du débit, en-têtes de sécurité, journal d'audit, filtre contre l'injection d'instructions et chiffrement AES-256-GCM des jetons OAuth et des secrets, clé partagée sur les points d'accès internes et authentification des notifications Gmail. La gestion des consentements n'est pas réalisée. & Partielle \\ \hline
-Tests, supervision et déploiement & Campagne de tests qualité ISO/IEC 25010 (tests unitaires et d'intégration, analyses de sécurité, tests d'API, de bout en bout, de performance et de portabilité), conteneurisation, intégration continue, déploiement de l'API et exposition de métriques ; leurs limites, notamment le pipeline en attente du compte GitHub et le déploiement incomplet, sont détaillées au chapitre~6. & Partielle \\ \hline
+Tests, supervision et déploiement & Campagne de tests qualité ISO/IEC 25010 (tests unitaires et d'intégration, analyses de sécurité, tests d'API, de bout en bout, de performance et de portabilité), conteneurisation, configuration du pipeline d'intégration continue et du déploiement de l'API, exposition de métriques et tableau de bord de supervision, présentés au chapitre~6. Le pipeline et la mise en ligne ne sont pas encore opérationnels. & Partielle \\ \hline
 \end{longtable}}
 
-La confirmation automatique des rendez-vous s'écarte du principe du cahier des charges selon lequel l'intelligence artificielle ne confirme jamais seule une réservation. Ce choix est encadré : la décision n'est pas prise par le module d'analyse mais par l'API, à partir de l'agenda réel, et uniquement pour une demande complète et sans ambiguïté ; une validation systématique peut être imposée depuis les paramètres de l'assistant ou par la configuration du serveur. Les éléments non réalisés du cahier des charges constituent les perspectives d'évolution du projet, présentées en conclusion générale.
+La confirmation automatique des rendez-vous s'écarte du principe du cahier des charges selon lequel l'intelligence artificielle ne confirme jamais seule une réservation. Ce choix est encadré : la décision n'est pas prise par le module d'analyse mais par l'API, à partir de l'agenda réel, et uniquement pour une demande complète et sans ambiguïté ; par défaut, le praticien valide chaque réponse envoyée, le rendez-vous étant enregistré dès la vérification du créneau et restant annulable. Les éléments non réalisés du cahier des charges constituent les perspectives d'évolution du projet.
 
 
 \section{Présentation de la méthodologie de travail}
@@ -227,17 +205,19 @@ Dans le volet méthodologique, nous abordons le formalisme de modélisation adop
 
 Nous avons adopté \textbf{UML} (Unified Modeling Language), langage standard de modélisation graphique orienté objet \cite{uml}. Les diagrammes complètent la description textuelle et facilitent la compréhension de la structure et du comportement du système.
 
-Nous avons retenu trois types de diagrammes UML :
+Nous avons retenu cinq types de diagrammes UML :
 
 \begin{itemize}
   \item Le \textbf{diagramme de cas d'utilisation}, qui représente les utilisations possibles du système par les différents acteurs, qu'il s'agisse des utilisateurs du cabinet ou des systèmes externes tels que le moteur de workflows.
   \item Le \textbf{diagramme de classes}, qui regroupe les entités nécessaires à l'implémentation du système et les associations entre celles-ci.
   \item Le \textbf{diagramme de séquence}, qui détaille un scénario d'utilisation en ordonnant dans le temps les échanges entre l'interface, l'API, le service d'intelligence artificielle et la base de données.
+  \item Le \textbf{diagramme d'activités}, qui décrit l'enchaînement des étapes d'un traitement, comme l'analyse d'un e-mail ou un workflow n8n.
+  \item Le \textbf{diagramme d'états}, qui représente le cycle de vie d'un objet, comme un abonnement.
 \end{itemize}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.36\textwidth,height=0.78\textheight,keepaspectratio]{images/logo_uml.png}
+\includegraphics[width=0.18\textwidth,height=0.78\textheight,keepaspectratio]{images/logo_uml.png}
 \caption{Logo UML}
 \end{figure}
 
@@ -250,7 +230,26 @@ Notre projet présente plusieurs caractéristiques qui orientent ce choix. Il co
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.71\textwidth,height=0.78\textheight,keepaspectratio]{images/frameworks_agiles.png}
+\definecolor{gA}{HTML}{C8283F}\definecolor{gB}{HTML}{D9600D}\definecolor{gC}{HTML}{B8860B}\definecolor{gD}{HTML}{2E7D32}%
+\definecolor{gE}{HTML}{00798C}\definecolor{gF}{HTML}{1D5FBF}\definecolor{gG}{HTML}{7B3FA0}%
+\begin{tikzpicture}[
+  carte/.style={draw=#1,thick,rounded corners=3pt,fill=#1!9,text width=5.1cm,minimum height=1.12cm,inner sep=3.5pt,align=left,font=\footnotesize}]
+  % roue : angle / couleur / sigle
+  \foreach \a/\c/\t in {90/gA/Scrum,38.57/gB/Kanban,-12.86/gC/Lean,-64.29/gD/XP,-115.71/gE/Crystal,-167.14/gF/DSDM,141.43/gG/FDD}{
+    \fill[\c,draw=white,line width=1.6pt] (\a-25.71:0.95) arc (\a-25.71:\a+25.71:0.95) -- (\a+25.71:2.5) arc (\a+25.71:\a-25.71:2.5) -- cycle;
+    \node[text=white,font=\footnotesize\bfseries,inner sep=0pt] at (\a:1.76) {\t};}
+  \node[align=center,font=\small\bfseries,inner sep=0pt] at (0,0) {Cadres\\agiles};
+  % cartes : nom / position / angle de départ / couleur
+  \node[carte=gA,anchor=west,very thick,fill=gA!18] (c1) at (3.05,2.02) {\textbf{\textcolor{gA}{Scrum}} (cadre retenu)\\sprints, rôles et réunions définis};
+  \node[carte=gB,anchor=west] (c2) at (3.05,0.67) {\textbf{\textcolor{gB}{Kanban}}\\flux de travail visualisé et limité};
+  \node[carte=gC,anchor=west] (c3) at (3.05,-0.67) {\textbf{\textcolor{gC!85!black}{Lean Software Development}}\\élimination des gaspillages};
+  \node[carte=gD,anchor=west] (c4) at (3.05,-2.02) {\textbf{\textcolor{gD}{Extreme Programming}}\\tests et travail en binôme};
+  \node[carte=gG,anchor=east] (c7) at (-3.05,1.64) {\textbf{\textcolor{gG}{Feature-Driven Development}}\\découpage par fonctionnalité};
+  \node[carte=gF,anchor=east] (c6) at (-3.05,-0.19) {\textbf{\textcolor{gF}{\scalebox{0.93}[1]{Dynamic Systems Development}}}\\délais fixes, périmètre ajustable};
+  \node[carte=gE,anchor=east] (c5) at (-3.05,-2.02) {\textbf{\textcolor{gE}{Crystal}}\\adaptée à la taille de l'équipe};
+  \foreach \n/\a/\c/\b in {c1/72/gA/west,c2/30/gB/west,c3/-13/gC/west,c4/-54/gD/west,c5/-126/gE/east,c6/-175/gF/east,c7/137/gG/east}
+    \draw[\c,thick,{Circle[length=1.6mm]}-] (\a:2.42) -- (\n.\b);
+\end{tikzpicture}
 \caption{Types de frameworks agiles}
 \end{figure}
 
@@ -282,7 +281,46 @@ Scrum est un cadre de travail itératif et incrémental organisé autour d'une �
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.86\textwidth,height=0.78\textheight,keepaspectratio]{images/cycle_scrum.png}
+\definecolor{sBleu}{HTML}{1D5FBF}\definecolor{sRouge}{HTML}{C8283F}\definecolor{sVert}{HTML}{2E7D32}%
+\definecolor{sOrange}{HTML}{D9730D}\definecolor{sViolet}{HTML}{7B3FA0}\definecolor{sTurq}{HTML}{00798C}%
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\footnotesize,
+  perso/.pic={\fill[#1] (0,0.31) circle (0.135);\fill[#1,rounded corners=2.2pt] (-0.22,-0.3) -- (-0.22,0.13) -- (0.22,0.13) -- (0.22,-0.3) -- cycle;},
+  bloc/.style={draw=#1,very thick,rounded corners=4pt,fill=#1!11,align=center,inner sep=3pt},
+  role/.style={font=\footnotesize\bfseries,align=center,inner sep=1pt},
+  fl/.style={-{Stealth[length=2.4mm]},very thick,draw=#1}]
+  % backlog produit
+  \node[bloc=sBleu,text width=2.6cm,minimum height=1.9cm] (bp) at (1.45,0) {\textbf{\textcolor{sBleu}{Backlog\\produit}}\\[1pt]besoins priorisés\\(user stories)};
+  \node[align=center] (bes) at (1.45,3.75) {Besoins des utilisateurs,\\cahier des charges};
+  \pic at (1.45,2.3) {perso=sBleu}; \node[role] (po) at (1.45,1.72) {Product Owner};
+  \draw[fl=sBleu] (bes) -- (1.45,2.84);
+  \draw[fl=sBleu] (po) -- (bp);
+  % planification
+  \node[bloc=sOrange,text width=2.75cm,minimum height=1.9cm] (pl) at (5.15,0) {\textbf{\textcolor{sOrange!90!black}{Planification\\du sprint}}\\[1pt]choix des éléments\\réalisables};
+  \foreach \x/\c in {4.32/sVert,4.873/sViolet,5.427/sOrange,5.98/sTurq} \pic at (\x,2.3) {perso=\c};
+  \node[role] (eq) at (5.15,1.72) {Équipe de développement};
+  \draw[fl=sOrange] (eq) -- (pl);
+  % backlog du sprint
+  \node[bloc=sTurq,text width=2.2cm,minimum height=1.9cm] (bs) at (8.6,0) {\textbf{\textcolor{sTurq}{Backlog\\du sprint}}\\[1pt]découpage\\en tâches};
+  \pic at (8.6,2.9) {perso=sRouge}; \node[role] (sm) at (8.6,2.32) {Scrum Master};
+  \node[align=center,font=\scriptsize,inner sep=1pt] at (8.6,1.8) {veille au respect\\du cadre};
+  % boucle du sprint
+  \draw[sBleu!85,line width=3.6mm,-{Triangle[length=5mm,width=7.5mm]}] (bs.east) -- (14.35,0);
+  \draw[sBleu!85,line width=3.6mm,-{Triangle[length=5mm,width=7.5mm]}] (11.9,0) arc (-90:212:1.3);
+  \draw[sRouge!85,line width=2mm,-{Triangle[length=3.2mm,width=4.6mm]}] (12.98,2.48) arc (215:-105:0.62);
+  \node[align=center] at (11.9,1.3) {\textbf{\textcolor{sBleu}{Sprint}}\\2 à 3\\semaines};
+  \node[font=\footnotesize\bfseries,text=sRouge] at (13.49,2.84) {24 h};
+  \node[role,text=sRouge] at (13.2,3.85) {Mêlée quotidienne};
+  \node[font=\scriptsize,align=center] at (12,-0.6) {durée et objectif fixes};
+  % fin de sprint
+  \node[bloc=sVert,text width=2.45cm,minimum height=1.3cm] (inc) at (15.8,0) {\textbf{\textcolor{sVert}{Incrément}}\\fonctionnalités\\livrées et testées};
+  \node[bloc=sViolet,text width=2.45cm,minimum height=1.1cm] (rev) at (15.8,2.0) {\textbf{\textcolor{sViolet}{Revue du sprint}}\\démonstration\\et validation};
+  \node[bloc=sRouge,text width=2.45cm,minimum height=1.1cm] (ret) at (15.8,-2.0) {\textbf{\textcolor{sRouge}{Rétrospective}}\\bilan du travail\\de l'équipe};
+  \draw[fl=sViolet] (inc) -- (rev);
+  \draw[fl=sRouge,rounded corners=4pt] (rev.east) -- ++(0.35,0) |- (ret.east);
+  \draw[fl=sBleu] (bp) -- (pl); \draw[fl=sOrange] (pl) -- (bs);
+  \draw[fl=sRouge,dashed,rounded corners=4pt] (ret.west) -- node[above,font=\scriptsize,text=black]{retours et améliorations pour le sprint suivant} (ret.west -| pl) -- (pl.south);
+\end{tikzpicture}}
 \caption{Cycle de vie Scrum}
 \end{figure}
 

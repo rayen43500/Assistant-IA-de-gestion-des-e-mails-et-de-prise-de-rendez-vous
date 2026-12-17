@@ -3,16 +3,16 @@ TEST-77 & Signalement d'un rappel envoyé. & reminderSent24h = true. & true. & R
 TEST-78 & Rendez-vous déjà rappelé. & Exclu. & 1. & Réussi \\ \hline
 TEST-79 & Enregistrement d'un identifiant Google Calendar. & Enregistré. & evt\_\allowbreak{}123abc. & Réussi \\ \hline
 TEST-80 & Synchronisation d'un rendez-vous inexistant. & 404. & 404. & Réussi \\ \hline
-TEST-81 & Résumé quotidien (authentifié). & Compteurs. & 200, 2 RDV, 7 en attente, 3 urgences. & Réussi \\ \hline
-TEST-82 & Résumé quotidien sans authentification. & Refusé. & 200 : accès sans authentification (corrigé depuis). & Échec \\ \hline
+TEST-81 & Résumé quotidien (authentifié). & Compteurs. & 200, 2 RDV, 8 en attente, 3 urgences. & Réussi \\ \hline
+TEST-82 & Résumé quotidien sans authentification. & Refusé. & 401. & Réussi \\ \hline
 TEST-83 & Validité des fichiers de workflows. & Tous les JSON valides. & 6 fichiers (5 nœuds, 3 nœuds, 6 nœuds, 7 nœuds, 2 nœuds, 6 nœuds). & Réussi \\ \hline
 TEST-84 & État de l'intégration Google. & Statut renvoyé. & 200, connecté : false. & Réussi \\ \hline
-TEST-85 & Connexion Google sans identifiants propres au cabinet. & 400 explicite ou URL avec un identifiant client réel. & 200, URL, client\_\allowbreak{}id renseigné. & Réussi \\ \hline
+TEST-85 & Connexion Google sans identifiants propres au cabinet. & 400 explicite ou URL avec un identifiant client réel. & 400, Client ID / Client Secret Google manquants. Renseignez-les dans Paramètres $>$ Int. & Réussi \\ \hline
 TEST-86 & Enregistrement des identifiants OAuth Google. & Secret chiffré (AES-256-GCM). & 200, secret chiffré. & Réussi \\ \hline
 TEST-87 & Génération de l'URL d'autorisation Google. & URL avec portées Gmail/Calendar et paramètre state. & 200, 6 portées, state présent. & Réussi \\ \hline
 TEST-88 & Retour OAuth avec un state invalide. & 403. & 403. & Réussi \\ \hline
-TEST-89 & Connexion WhatsApp Business. & Intégration enregistrée, identifiants chiffrés. & 200, statut CONNECTED, chiffré true. & Réussi \\ \hline
-TEST-90 & Vérification du compte WhatsApp auprès de Meta. & Pas d'état connecté sans validation par Meta. & État connecté avec un jeton fictif (corrigé depuis). & Échec \\ \hline
+TEST-89 & Connexion WhatsApp Business. & Intégration enregistrée, identifiants chiffrés. & 200, statut PENDING, chiffré true. & Réussi \\ \hline
+TEST-90 & Vérification du compte WhatsApp auprès de Meta. & Pas d'état connecté sans validation par Meta. & statut PENDING avec un jeton fictif. & Réussi \\ \hline
 TEST-91 & Déconnexion WhatsApp. & 200. & 200. & Réussi \\ \hline
 TEST-92 & Accès aux intégrations par un patient. & 403. & 403. & Réussi \\ \hline
 TEST-93 & Modification des identifiants Google par un praticien. & 403 (réservé à l'administrateur). & 403. & Réussi \\ \hline

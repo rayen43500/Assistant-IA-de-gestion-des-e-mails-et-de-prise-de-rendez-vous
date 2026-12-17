@@ -1,0 +1,30 @@
+\begin{tikzpicture}[font=\footnotesize]
+  \draw[dashed,gray] (0.00,0) -- (0.00,-8.55);
+  \node[dpart] at (0.00,0.38) {Workflow n8n};
+  \draw[dashed,gray] (4.64,0) -- (4.64,-8.55);
+  \node[dpart] at (4.64,0.38) {API (rendez-vous)};
+  \draw[dashed,gray] (11.71,0) -- (11.71,-8.55);
+  \node[dpart] at (11.71,0.38) {MongoDB};
+  \draw[dashed,gray] (14.15,0) -- (14.15,-8.55);
+  \node[dpart] at (14.15,0.38) {API Gmail};
+  \draw[dbar] (-0.11,-0.89) rectangle (0.11,-7.83);
+  \draw[dbar] (4.53,-1.81) rectangle (4.75,-3.83);
+  \draw[dbar] (4.53,-5.19) rectangle (4.75,-7.83);
+  \draw[dbar] (11.60,-2.43) rectangle (11.82,-3.21);
+  \draw[dbar] (11.60,-7.05) rectangle (11.82,-7.45);
+  \draw[dbar] (14.04,-5.81) rectangle (14.26,-6.59);
+  \draw[thick] (-4.69,-4.15) rectangle (14.70,-8.05);
+  \node[draw,thick,anchor=north west,fill=black!8,font=\scriptsize\bfseries,inner sep=2.5pt] (t) at (-4.69,-4.15) {loop};
+  \node[anchor=west,fill=white,font=\scriptsize,inner sep=1.5pt] at ([xshift=3pt]t.east) {[pour chaque rendez-vous]};
+  \draw[dsync] (0.11,-0.97) -- ++(0.45,0) -- ++(0,-0.26) -- (0.11,-1.23);
+  \node[font=\footnotesize,fill=white,inner sep=1pt,anchor=west] at (0.63,-1.10) {déclenchement à 8 h};
+  \draw[dsync] (0.11,-1.89) -- node[dmsg,yshift=1pt,pos=0.50] {GET /reminders-due} (4.53,-1.89);
+  \draw[dsync] (4.75,-2.51) -- node[dmsg,yshift=1pt,pos=0.50] {find(date = demain, actif, non rappelé)} (11.60,-2.51);
+  \draw[dret] (11.60,-3.13) -- node[dmsg,yshift=1pt,pos=0.50] {liste} (4.75,-3.13);
+  \draw[dret] (4.53,-3.75) -- node[dmsg,yshift=1pt,pos=0.50] {rendez-vous du lendemain} (0.11,-3.75);
+  \draw[dsync] (0.11,-5.27) -- node[dmsg,yshift=1pt,pos=0.50] {POST /send-reminder} (4.53,-5.27);
+  \draw[dsync] (4.75,-5.89) -- node[dmsg,yshift=1pt,pos=0.37] {envoyer l'e-mail de rappel} (14.04,-5.89);
+  \draw[dret] (14.04,-6.51) -- node[dmsg,yshift=1pt,pos=0.50] {message envoyé} (4.75,-6.51);
+  \draw[dsync] (4.75,-7.13) -- node[dmsg,yshift=1pt,pos=0.50] {save(reminderSent24h)} (11.60,-7.13);
+  \draw[dret] (4.53,-7.75) -- node[dmsg,yshift=1pt,pos=0.50] {200} (0.11,-7.75);
+\end{tikzpicture}%

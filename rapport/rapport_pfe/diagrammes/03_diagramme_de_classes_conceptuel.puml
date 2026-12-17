@@ -1,0 +1,124 @@
+@startuml
+hide circle
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor white
+  HeaderBackgroundColor #DCE7F7
+  BorderColor #3A6EA5
+}
+class Utilisateur {
+  - id : int
+  - nom : String
+  - email : String
+  - motDePasse : String
+  - statut : String
+  + seConnecter() : boolean
+  + modifierProfil() : void
+}
+class SuperAdmin {
+  + gererCabinets() : void
+  + suivrePaiements() : void
+}
+class AdminCabinet {
+  + gererMembres() : void
+  + gererIntegrations() : void
+}
+class Praticien {
+  - profession : String
+  - specialite : String
+  - dureeConsultation : int
+  - tempsBattement : int
+  - horaires : String
+  + definirHoraires() : void
+  + validerReponse() : void
+}
+class Patient {
+  - telephone : String
+  - dateNaissance : Date
+  + reserver() : void
+}
+class Document {
+  - id : int
+  - titre : String
+  - categorie : String
+  - contenu : String
+  + indexer() : void
+}
+class Cabinet {
+  - id : int
+  - nom : String
+  - type : String
+  - adresse : String
+  - telephone : String
+  - email : String
+  - modeReponse : String
+  - seuilConfiance : float
+  - integrations : String
+  + configurer() : void
+}
+class Email {
+  - id : int
+  - expediteur : String
+  - objet : String
+  - contenu : String
+  - intention : String
+  - scoreConfiance : float
+  - brouillon : String
+  - statutValidation : String
+  + analyser() : void
+  + envoyerReponse() : void
+}
+class RendezVous {
+  - id : int
+  - date : Date
+  - debut : Time
+  - fin : Time
+  - motif : String
+  - statut : String
+  - source : String
+  + confirmer() : void
+  + annuler() : void
+}
+class Paiement {
+  - id : int
+  - montant : float
+  - moyen : String
+  - statut : String
+  - numeroFacture : String
+  - date : Date
+  + rembourser() : void
+  + telechargerFacture() : void
+}
+class Abonnement {
+  - id : int
+  - formule : String
+  - periodicite : String
+  - prix : float
+  - statut : String
+  + souscrire() : void
+  + changerFormule() : void
+}
+class Visiteur {
+  - id : int
+  - nom : String
+  - email : String
+  - telephone : String
+  + reserver() : void
+}
+Utilisateur <|-- SuperAdmin
+Utilisateur <|-- AdminCabinet
+Utilisateur <|-- Praticien
+Utilisateur <|-- Patient
+SuperAdmin "1" -- "0..*" Cabinet : administre
+AdminCabinet "0..*" -- "1" Cabinet : gère
+Praticien "1..*" -- "1" Cabinet : emploie
+Praticien "0..1" -- "0..*" Email : traite
+Praticien "1" -- "0..*" RendezVous : assure
+Patient "0..1" -- "0..*" RendezVous : réserve
+RendezVous "0..*" -- "0..1" Visiteur : réserve
+Document "0..*" -- "1" Cabinet : possède
+Cabinet "1" -- "0..*" Email : reçoit
+Email "0..1" -- "0..1" RendezVous : génère
+Paiement "0..*" -- "1" Abonnement : contient
+Cabinet "1" -- "0..*" Abonnement : souscrit
+@enduml
